@@ -1,0 +1,12 @@
+.DS_Store
+*.log
+.pio/
+.vscode/
+node_modules/
+*.bin
+*.elf
+*.map
+firmware/include/LocalPin.h
+firmware/initial-pin.txt
+__pycache__/
+.env
