@@ -7,7 +7,7 @@ struct Rgb { uint8_t r, g, b; };
 
 struct LightConfig {
     Rgb color;
-    uint8_t brightness, callBrightness, count, effect, speed, layout;
+    uint8_t brightness, callBrightness, count, effect, speed, layout, reversed;
 };
 
 enum class Mode { Normal, Call, Charging, Sleep, LayoutTest, Find };
@@ -72,7 +72,9 @@ inline void render(Rgb* out, const LightConfig& cfg, Mode mode, uint32_t nowMs) 
 
     for (unsigned i = 0; i < count; ++i) {
         const unsigned bar = i / 8;
-        const bool reverse = cfg.layout == 2 || (cfg.layout == 1 && bar % 2);
+        // Özel düzende her bit bir çubuğa ait. En düşük bit veri girişindeki çubuktur.
+        const bool reverse = cfg.layout == 2 || (cfg.layout == 1 && bar % 2) ||
+                             (cfg.layout == 3 && ((cfg.reversed >> bar) & 1u));
         const unsigned y = reverse ? 7 - i % 8 : i % 8;
         Rgb pixel = base;
         if (mode == Mode::LayoutTest) {

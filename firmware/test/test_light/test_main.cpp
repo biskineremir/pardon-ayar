@@ -16,7 +16,7 @@ static void checkFrame(const Rgb* frame, unsigned count, Rgb expected) {
 }
 
 static void solidAndLimits() {
-    LightConfig c = {{0, 255, 0}, 37, 125, 32, 0, 5, 0};
+    LightConfig c = {{0, 255, 0}, 37, 125, 32, 0, 5, 0, 0};
     Rgb frame[65] = {};
     frame[64] = {1, 2, 3};
     const uint8_t counts[] = {255, 64, 32, 16, 8, 1, 0};
@@ -26,7 +26,7 @@ static void solidAndLimits() {
         checkFrame(frame, n, {0, 37, 0});
         assert(same(frame[64], {1, 2, 3}));
     }
-    c = {{19, 128, 255}, 255, 125, 32, 255, 0, 0};
+    c = {{19, 128, 255}, 255, 125, 32, 255, 0, 0, 0};
     render(frame, c, Mode::Normal, 0);
     checkFrame(frame, 32, c.color);
     c.brightness = 0;
@@ -45,7 +45,7 @@ static void solidAndLimits() {
 }
 
 static void orientations() {
-    LightConfig c = {{0, 255, 0}, 255, 42, 32, 2, 5, 0};
+    LightConfig c = {{0, 255, 0}, 255, 42, 32, 2, 5, 0, 0};
     Rgb test[64], gradient[64], flow[64], reference[64];
     c.effect = 5;
     render(reference, c, Mode::Normal, 0);
@@ -65,8 +65,37 @@ static void orientations() {
     }
 }
 
+static void perBarDirections() {
+    LightConfig c = {{0, 255, 0}, 25, 42, 32, 0, 5, 3, 0};
+    Rgb test[64], flow[64], solid[64];
+    for (unsigned mask = 0; mask <= 255; ++mask) {
+        c.reversed = uint8_t(mask);
+        for (unsigned n = 8; n <= 64; n += 8) {
+            c.count = uint8_t(n);
+            c.effect = 0;
+            render(solid, c, Mode::Normal, 100);
+            checkFrame(solid, n, {0, 25, 0});
+            render(test, c, Mode::LayoutTest, 0);
+            c.effect = 5;
+            render(flow, c, Mode::Normal, 0);
+            for (unsigned b = 0; b < n / 8; ++b) {
+                const bool flipped = (mask & (1u << b)) != 0;
+                const int lower = 8*b + (flipped ? 7 : 0);
+                const int upper = 8*b + (flipped ? 0 : 7);
+                assert(same(test[lower], {0, 48, 0}));
+                assert(same(test[upper], {48, 0, 0}));
+                for (int y = 0; y < 8; ++y) {
+                    const int index = lower + (flipped ? -y : y);
+                    const int ref = (mask & 1u) ? 7-y : y;
+                    assert(same(flow[index], flow[ref]));
+                }
+            }
+        }
+    }
+}
+
 static void animation() {
-    LightConfig c = {{0, 255, 0}, 255, 42, 16, 0, 1, 0};
+    LightConfig c = {{0, 255, 0}, 255, 42, 16, 0, 1, 0, 0};
     Rgb a[64], b[64];
     for (c.effect = 1; c.effect <= 6; ++c.effect) {
         if (c.effect == 2) continue;
@@ -98,7 +127,7 @@ static uint8_t decode(const uint8_t* bytes) {
 
 static void stripBytes() {
     uint8_t bytes[kFrameSize];
-    LightConfig c = {{0,255,0},37,96,32,0,5,0};
+    LightConfig c = {{0,255,0},37,96,32,0,5,0,0};
     Rgb pixels[64];
     render(pixels,c,Mode::Normal,200);
     const size_t n=encode(pixels,32,bytes);
@@ -123,6 +152,7 @@ int main() {
     stripBytes();
     solidAndLimits();
     orientations();
+    perBarDirections();
     animation();
     std::puts("LightFrame OK");
 }

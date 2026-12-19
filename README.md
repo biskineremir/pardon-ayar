@@ -14,10 +14,10 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 
 ## Önce mevcut cihazı kontrol et
 
-1. iPhone’da [Bluefy](https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055) içinde yukarıdaki HTTPS adresini aç. Bluetooth iznini ver. Mac’te Chrome veya aşağıdaki Python aracı da kullanılabilir. Bir seferde bir bağlantı kullan.
+1. Android’de Chrome, iPhone’da [Bluefy](https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055) içinde yukarıdaki HTTPS adresini aç. Bluetooth iznini ver. Mac’te Chrome veya aşağıdaki Python aracı da kullanılabilir. Bir seferde bir bağlantı kullan.
 2. Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. **Lambaya bağlan** düğmesine dokun. Adı ve masası doğru olan lambayı seç. PIN’i yalnız uygulamada gir.
 3. Sürümü ve mevcut ayarları kaydet. Dört adet [8'li RGB WS2812](https://www.robotistan.com/ws2812-8li-serit-led) art arda bağlıysa toplam 32 seç. “Cihazdan okunan ayar 32 LED” görünmeli.
-4. Dizilim testinde her çubukta alt uç yeşil, üst uç kırmızı yanmalı. Çubukların yönünü buna göre seç. **Düz** renkte yön seçiminin etkisi yoktur.
+4. Dizilim testinde her çubukta alt uç yeşil, üst uç kırmızı yanmalı. Çubukların yönünü buna göre seç. **Düz** renkte yön seçiminin etkisi yoktur. Yeni yazılımda **Her çubuğu ayrı ayarla** seçeneğiyle veriyi üstten alan çubukları işaretle. Bu prototip için 1 ve 4 seçili başlar.
 5. İstasyondan çıkarıp dik tut. Efekti **Düz**, parlaklığı yaklaşık %10 yap. Saf yeşil, kırmızı ve maviyi sırayla seç. Önceki ayarları geri yükle. Bu renk ve parlaklık ayarları kalıcıdır.
 
 Beyaz kalan noktalar için LED sayısını ve renk ayarlarını geri oku. Sabit konumdaki hataları, yalnız yüksek parlaklıkta görülenleri ve rastgele titreşimleri ayrı kaydet. İlk beyaz nokta, 16 ile 17 arasındaki birleşim ve çubuk sınırları özellikle önemli. Düzenli beyaz nokta gözlemi tek başına LED modelini veya arızanın kaynağını belirlemez.

@@ -29,6 +29,12 @@ Yeni sürüm ayarları NVS içinde `pardon_v5/cfg` kaydında tutar. 4.x ayarlar�
 
 [Işık kodu](include/LightFrame.h) 32 noktayı aynı zaman örneğiyle hesaplar. [Veri kodu](include/StripFrame.h) tüm renkleri aynı oranda sınırlar ve tek karede gönderir. Beslemenin yük altında yeterli olduğunu ayrıca ölç.
 
+### Çubukların yönü
+
+Bu prototipin ilk ayarı 32 LED ve çubuğa özel yöndür. Uçları, ESP32’ye bağlı çubuktan başlayıp kabloyu takip ederek sırala. Düz bağlantı testinde yeşil sırasıyla üstte, altta, altta ve üstte görünüyorsa **Her çubuğu ayrı ayarla** altında yalnız 1 ve 4 işaretli olmalı. Dördüncü uç, dört çubuktaki iki yeşil üst uçtan ve ilk üçünün testinden çıkarıldı. Kurulumdan sonra dört alt ucun da yeşil olduğunu tekrar kontrol et.
+
+BLE ayarında `dz=3` bağımsız yön seçimini etkinleştirir. `ym` bir bayttır. En düşük bit ilk çubuk, ikinci bit ikinci çubuktur. Bir bitin 1 olması, o çubuğun veriyi üstten aldığını belirtir. Bu prototipin değeri `ym=9`. 4.x yazılımına yalnızca önceki üç seçenek sunulur.
+
 ## İlk deneme ve geri dönüş
 
 1. Daha önce kullanılan FT232 ile seri bağlantıyı ve kartın [yükleme moduna](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html) girebildiğini doğrula. Kartın bağlantı şemasını esas al. Flash boyutunu ve bölüm tablosunu kaydet. Tam flash yedeği alıp yeniden okuyarak karşılaştır. Uygulama dosyası tek başına tam yedek yerine geçmez.
