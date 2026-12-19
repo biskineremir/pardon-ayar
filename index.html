@@ -63,7 +63,7 @@
   <h2>Bağlantı</h2>
   <button id="btnBaglan">Lambaya bağlan</button>
   <button id="btnListe" class="ikincil gizli" style="margin-top:8px">Lamba görünmedi mi? Tüm cihazlardan seç</button>
-  <p class="not" id="baglantiNotu" role="status">Lambayı telefonun Bluetooth ayarlarından eşleştirmeden burada seç. Başka bir telefona bağlıysa önce o bağlantıyı kapat.</p>
+  <p class="not" id="baglantiNotu" role="status">Lambayı bu sayfadan seç. Başka bir telefona bağlıysa önce o bağlantıyı kapat.</p>
   <p class="not">Lamba sadece şu durumlarda görünür: açıldıktan sonraki ilk 3 dakika, istasyondayken
      veya lambayı hızlıca <b>3 kez ters çevirip düzelttikten</b> sonra (lamba mavi yanıp söner, 3 dk görünür).</p>
   <div id="pinAlani" class="gizli">
@@ -184,6 +184,7 @@
   </details>
   <button id="btnWifi" style="margin-top:10px">Wi-Fi’yi aç</button>
   <div id="wifiBilgi" class="not gizli"></div>
+  <button id="btnWifiKapat" class="ikincil gizli" style="margin-top:8px">Lambanın Wi-Fi ağını kapat</button>
   <p class="not" style="margin-top:14px">Bluetooth ile güncelleme için <b>uygulama .bin dosyasını</b> seç. İşlem birkaç dakika sürebilir.
      Bu sürede telefonu lambanın yanında tut ve ekranı kapatma. Lamba mavi çubukla ilerlemeyi gösterir.</p>
   <input id="dosya" type="file">
@@ -238,7 +239,7 @@ function kapat(s, neden) {
   s.temizlik.forEach(fn => fn());
   s.iptal?.(new Error(neden));
   try { s.cihaz?.gatt?.disconnect(); } catch (_) {}
-  ['pinAlani','wifiBilgi','otaBar',...bolumler].forEach(id => goster(id, false));
+  ['pinAlani','wifiBilgi','btnWifiKapat','otaBar',...bolumler].forEach(id => goster(id, false));
   ['pin','yeniPin','dosya','pilGercek'].forEach(id => $(id).value = '');
   ['dPil','dMod','dRst','dFw'].forEach(id => $(id).textContent = '–');
   $('wifiBilgi').textContent = $('otaYazi').textContent = $('ledDurum').textContent = '';
@@ -250,7 +251,7 @@ function kapat(s, neden) {
   bildir(neden);
 }
 function kilitle(kilit) {
-  document.querySelectorAll('#bolumAyar :is(input,select,button), #bolumDavranis :is(input,button), #bolumKomut :is(input,button), #btnWifi, #dosya, #btnBaglan')
+  document.querySelectorAll('#bolumAyar :is(input,select,button), #bolumDavranis :is(input,button), #bolumKomut :is(input,button), #btnWifi, #btnWifiKapat, #dosya, #btnBaglan')
     .forEach(el => el.disabled = kilit);
   if (!kilit && aktif && !aktif.ota) $('dosya').disabled = true;
   $('btnOta').disabled = kilit || !aktif?.ota || !$('dosya').files.length;
@@ -331,6 +332,7 @@ function durumGeldi(s, metin) {
   if (s !== aktif) return;
   const d = ayristir(metin);
   if (d.wifi === '0') { $('wifiBilgi').textContent = ''; goster('wifiBilgi', false); }
+  if (d.wifi) goster('btnWifiKapat', d.wifi === '1');
   if (d.pil) $('dPil').textContent = parseFloat(d.pil) > 0 ? d.pil + ' V' : ($('po').checked ? 'ölçülemiyor' : 'kapalı');
   if (d.sensor === '0' && d.mod !== 'KAPALI' && !s.sensorUyari) { log('Yön sensörü okunamıyor.'); s.sensorUyari = true; }
   if (d.sensor === '1') s.sensorUyari = false;
@@ -600,7 +602,14 @@ islem('btnWifi', async s => {
   }
   bilgi.append('Bu ağa bağlan, ardından adresi Safari’de aç.');
   goster('wifiBilgi', true);
+  goster('btnWifiKapat', true);
   log('Wi-Fi açıldı.');
+});
+islem('btnWifiKapat', async s => {
+  if (!confirm('Devam eden Wi-Fi aktarımı varsa kesilir. Ağı kapatmak istiyor musun?')) return;
+  await istek(s, 'WIFI_KAPAT', 'OK:WIFI_KAPAT');
+  durumGeldi(s, 'wifi=0');
+  log('Wi-Fi kapandı.');
 });
 for (const [id, komut] of Object.entries({btnBul:'BUL',btnYeniden:'YENIDEN',btnKapat:'KAPAT',btnAc:'AC',btnKalibre:'KALIBRE'})) {
   islem(id, async s => {

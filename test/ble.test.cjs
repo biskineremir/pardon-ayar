@@ -362,3 +362,20 @@ for (const otaSorun of ['kop', 'takıl']) {
     await aktarimiDogrula(p);
   });
 }
+
+if (process.env.LAMP_OTA_BIN) {
+  test('yerel uygulama imajının tüm baytları iPhone köprüsünden aynı sırada geçer', async t => {
+    const p = await ac(t, { eskiYazma: true });
+    const image = require('node:fs').readFileSync(process.env.LAMP_OTA_BIN);
+    await giris(p);
+    await guncelle(p, image);
+    await bekle(p, 'OTA_TAMAM');
+    const [pieces, digest] = await p.evaluate(async () => {
+      const chunks = window.deney.aktarimlar[0];
+      const bytes = new Uint8Array(chunks.flat());
+      return [chunks.length, Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))];
+    });
+    assert.equal(pieces, Math.ceil(image.length / 180));
+    assert.deepEqual(Buffer.from(digest), createHash('sha256').update(image).digest());
+  });
+}
