@@ -1,0 +1,86 @@
+#pragma once
+#include "Hardware.h"
+#include "LightFrame.h"
+#include "Version.h"
+#include "LocalPin.h"
+#include <Arduino.h>
+#include <Preferences.h>
+
+namespace lamp {
+struct Config {
+    uint32_t schema = 1;
+    LightConfig light{{255,98,17},60,96,32,0,5,0};
+    uint16_t confirmMs = 1500, fastSeconds = 180;
+    uint8_t sound = 1, measure = 1;
+    char name[21] = "Masa 1";
+    char pin[9] = LAMP_INITIAL_PIN;
+    float batteryFactor = 1.0f;
+    Vector axis{0,0,1};
+
+    String settings() const {
+        char buffer[220];
+        snprintf(buffer, sizeof(buffer),
+            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ad=%s;fw=%s",
+            light.color.r,light.color.g,light.color.b,light.brightness,light.callBrightness,
+            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,name,LAMP_VERSION);
+        return String(buffer);
+    }
+
+    bool apply(const String& text) {
+        if (!text.length() || text.endsWith(";")) return false;
+        for (unsigned start=0; start<text.length();) {
+            const int end = text.indexOf(';', start);
+            const String part = text.substring(start, end < 0 ? text.length() : unsigned(end));
+            const int split = part.indexOf('=');
+            if (split < 1 || !field(part.substring(0,split),part.substring(split+1))) return false;
+            if (end < 0) break;
+            start = end+1;
+        }
+        return true;
+    }
+
+    bool field(const String& key, const String& val) {
+        if (!val.length()) return false;
+        if (key == "ad") {
+            if (val.length() > 20 || val.indexOf('=') >= 0) return false;
+            for (unsigned i=0; i<val.length(); ++i) if (uint8_t(val[i]) < 32) return false;
+            val.toCharArray(name,sizeof(name));
+            return true;
+        }
+        if (val.length()>8) return false;
+        for (unsigned i=0; i<val.length(); ++i) if (!isDigit(val[i])) return false;
+        const long v = val.toInt();
+        if (key == "pin" && val.length()>=4) val.toCharArray(pin,sizeof(pin));
+        else if (key == "sr" && v<=255) light.color.r=v;
+        else if (key == "sg" && v<=255) light.color.g=v;
+        else if (key == "sb" && v<=255) light.color.b=v;
+        else if (key == "sp" && v<=255) light.brightness=v;
+        else if (key == "kp" && v>=10 && v<=255) light.callBrightness=v;
+        else if (key == "led" && v>=8 && v<=64 && v%8==0) light.count=v;
+        else if (key == "ef" && v<=6) light.effect=v;
+        else if (key == "eh" && v>=1 && v<=10) light.speed=v;
+        else if (key == "dz" && v<=2) light.layout=v;
+        else if (key == "onay" && v>=500 && v<=5000 && v%100==0) confirmMs=v;
+        else if (key == "gec" && v>=30 && v<=1800 && v%30==0) fastSeconds=v;
+        else if (key == "ses" && v<=1) sound=v;
+        else if (key == "po" && v<=1) measure=v;
+        else return false;
+        return true;
+    }
+};
+
+// Önceki yazılımın alanını değiştirme. Bir ayar grubu tek NVS kaydıdır.
+class Storage {
+    Preferences nvs;
+public:
+    bool load(Config& c) {
+        if (!nvs.begin("pardon_v5",false)) return false;
+        if (!nvs.isKey("cfg")) return save(c);
+        if (nvs.getBytesLength("cfg") != sizeof(c) ||
+            nvs.getBytes("cfg",&c,sizeof(c)) != sizeof(c)) return false;
+        return c.schema==1 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
+               c.light.count<=64 && c.light.count%8==0;
+    }
+    bool save(const Config& c) { return nvs.putBytes("cfg",&c,sizeof(c)) == sizeof(c); }
+};
+} // namespace lamp

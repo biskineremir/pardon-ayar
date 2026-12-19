@@ -1,0 +1,50 @@
+# Pardon Lambası
+
+[Ayar sayfasını aç](https://biskineremir.github.io/pardon-ayar/) · [ESP32-C3 kaynak kodu](firmware/) · [Mac ve Linux için denetim aracı](tools/lamba.py)
+
+Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc1 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Donanım üzerindeki işlevler ve yerinde güncelleme henüz doğrulanmadı.
+
+| Dizin | İçerik |
+| --- | --- |
+| [index.html](index.html) | GitHub Pages üzerinden çalışan Web Bluetooth arayüzü |
+| [firmware](firmware/) | PlatformIO projesi, ışık, sensörler, BLE ve yerel Wi-Fi güncellemesi |
+| [tools/lamba.py](tools/lamba.py) | Seçilen lambanın durumunu okuma, 32 LED ayarı ve yön testi |
+| [test/ble.test.cjs](test/ble.test.cjs) | İzole Chromium ve taklit Bluetooth ile bağlantı ve aktarım testleri |
+| [firmware/test](firmware/test) | Masaüstünde çalışan C++ ışık ve kablo veri testleri |
+
+## Önce mevcut cihazı kontrol et
+
+1. iPhone’da [Bluefy](https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055) içinde yukarıdaki HTTPS adresini aç. Bluetooth iznini ver. Mac’te Chrome veya aşağıdaki Python aracı da kullanılabilir. Bir seferde bir bağlantı kullan.
+2. Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. **Lambaya bağlan** düğmesine dokun. Adı ve masası doğru olan lambayı seç. PIN’i yalnız uygulamada gir.
+3. Sürümü ve mevcut ayarları kaydet. Dört adet [8'li RGB WS2812](https://www.robotistan.com/ws2812-8li-serit-led) art arda bağlıysa toplam 32 seç. “Cihazdan okunan ayar 32 LED” görünmeli.
+4. Dizilim testinde her çubukta alt uç yeşil, üst uç kırmızı yanmalı. Çubukların yönünü buna göre seç. **Düz** renkte yön seçiminin etkisi yoktur.
+5. İstasyondan çıkarıp dik tut. Efekti **Düz**, parlaklığı yaklaşık %10 yap. Saf yeşil, kırmızı ve maviyi sırayla seç. Önceki ayarları geri yükle. Bu renk ve parlaklık ayarları kalıcıdır.
+
+Beyaz kalan noktalar için LED sayısını ve renk ayarlarını geri oku. Sabit konumdaki hataları, yalnız yüksek parlaklıkta görülenleri ve rastgele titreşimleri ayrı kaydet. İlk beyaz nokta, 16 ile 17 arasındaki birleşim ve çubuk sınırları özellikle önemli. Düzenli beyaz nokta gözlemi tek başına LED modelini veya arızanın kaynağını belirlemez.
+
+### Mac / Linux
+
+Python 3.12 ve [Bleak](https://bleak.readthedocs.io/) gerekir. Aşağıdaki örneklerde `uv` paketleri ayrı bir ortamda kurar.
+
+```sh
+uv run --python 3.12 --with bleak python tools/lamba.py
+uv run --python 3.12 --with bleak python tools/lamba.py --ayar
+uv run --python 3.12 --with bleak python tools/lamba.py --led32 --yon-testi
+```
+
+İlk komut yalnız durum ve kanal bilgilerini okur. İkincisi PIN doğrulamasıyla ayarları okur. Üçüncüsü gerekirse 32 LED ayarını kalıcı yazar, geri okur ve yön testini ister. Hedef kesin olarak belirlenemiyorsa işlem durur. PIN komut satırına eklenmez.
+
+## Geliştirme ve test
+
+Her işi ayrı bir dalda tut. Canlı arayüz `main` dalından yayımlanır. Üretim için birleştirmeden önce [donanım kontrol listesini](firmware/README.md) tamamla.
+
+```sh
+npm install --no-save --package-lock=false playwright-core@1.66.1
+node --test test/ble.test.cjs
+c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_light/test_main.cpp -o /tmp/pardon-light-test
+/tmp/pardon-light-test
+```
+
+Chrome kurulu olmalı veya `CHROMIUM_PATH` tanımlanmalı. Tam boyutlu yerel imajı taklit Bluetooth bağlantısında sınamak için `LAMP_OTA_BIN` ortam değişkenine uygulama dosyasının yolunu ver. Test sırasında dosya yerel tarayıcı içinde kalır.
+
+PIN, cihaz yedeği, derlenmiş dosya ve gerçek müşteri kayıtlarını paylaşma. [Derleme ve geçiş notları](firmware/README.md)

@@ -1,0 +1,46 @@
+# Pardon Lambası · ESP32-C3 · 5.0.0-rc1
+
+**Test sürümü.** iPhone ile Bluetooth bağlantısı ve PIN girişi mevcut `4.3.3-idf` sürümünde doğrulandı. Bu yeni yazılım henüz gerçek kartta çalıştırılmadı. İlk denemeyi yedeği alınmış tek bir test lambasında yap.
+
+## Derleme
+
+Depo kökünde [PlatformIO](https://platformio.org/) ile çalıştır.
+
+```sh
+cd firmware
+pio run -e pardon_c3
+```
+
+[platformio.ini](platformio.ini) Arduino, NimBLE ve 4 MB DIO flash ile `esp32-c3-devkitm-1` profilini kullanır. Standart çıktı `.pio/build/pardon_c3/firmware.bin` dosyasıdır. [Derleme denetimi](optimize.py) ESP32-C3 hedefini, `pardon_lamba` kimliğini, SHA-256 özetini ve `default.csv` için 1.310.720 baytlık sınırı kontrol eder. Gerçek kartın bölüm tablosunu ayrıca doğrula.
+
+**PIN ve ayarlar.** [pin.py](pin.py) ilk derlemede bu çalışma kopyasına özel sekiz rakamlı bir PIN üretir. `initial-pin.txt` ve `include/LocalPin.h` yerelde kalır. Aynı imajla kurulan cihazlar aynı başlangıç PIN’ini kullanır. PIN’i içeren derleme çıktılarını ve cihaz yedeklerini paylaşma.
+
+Yeni sürüm ayarları NVS içinde `pardon_v5/cfg` kaydında tutar. 4.x ayarlarını içe aktarmaz. Geçiş öncesi masa adını, renkleri, parlaklığı, efektleri ve kalibrasyonu kaydet. İlk kurulumda yerel PIN ile girip cihaza özel bir PIN belirle. Sonraki güncellemelerde kayıtlı PIN korunur. Okunamayan NVS kaydında başlatma durur. Bu durumda seri günlüğü incele ve yedeği koru.
+
+## Kart üzerinde doğrulanacak bağlantılar
+
+| İşlev | GPIO | Kodun varsayımı |
+| --- | --- | --- |
+| WS2812 veri çıkışı | 10 | Dört adet 8’li RGB çubuk, her çıkış sonraki girişe bağlı. GRB sırası, SPI2 ve DMA, 2,4 MHz |
+| MPU6050 | 6 ve 7 | SDA 6, SCL 7, I²C adresi `0x68` |
+| Ses | 4 | PWM ile sürülen buzzer |
+| İstasyon | 1 | ADC ölçümü 1.500 mV üzerinde, durum 500 ms kararlı |
+| Pil | 3 | Pil gerilimini yarıya indiren ölçüm devresi |
+
+[Işık kodu](include/LightFrame.h) 32 noktayı aynı zaman örneğiyle hesaplar. [Veri kodu](include/StripFrame.h) tüm renkleri aynı oranda sınırlar ve tek karede gönderir. Beslemenin yük altında yeterli olduğunu ayrıca ölç.
+
+## İlk deneme ve geri dönüş
+
+1. Daha önce kullanılan FT232 ile seri bağlantıyı ve kartın [yükleme moduna](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html) girebildiğini doğrula. Kartın bağlantı şemasını esas al. Flash boyutunu ve bölüm tablosunu kaydet. Tam flash yedeği alıp yeniden okuyarak karşılaştır. Uygulama dosyası tek başına tam yedek yerine geçmez.
+2. Kesintisiz besleme sağla. Kartta [OTA bölümlerini](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/system/ota.html) ve pasif bölümün dosyaya yeteceğini doğrula. Kablosuz yüklemede yalnızca güvendiğin uygulama imajını kullan. Yükleyici, bölüm tablosu veya birleştirilmiş imaj seçme.
+3. İlk açılışta seri günlüğü 115200 baud ile izle. [Ayar sayfasında](https://biskineremir.github.io/pardon-ayar/) sürümü ve 32 LED ayarını geri oku. [Yön ve renk testlerini](../README.md#önce-mevcut-cihazı-kontrol-et) uygula. Özellikle 16. ve 17. LED’i karşılaştır. Lambayı ters çevirince kırmızıya, düzeltince seçilen renge döndüğünü kontrol et. İstasyonu, pil ölçümünü, sesi ve yeniden başlatınca ayarların korunduğunu dene.
+4. Açılış veya Bluetooth başarısız olursa otomatik geri dönüşe güvenme. FT232 ile yeniden yükleme moduna gir. Aynı karta ait doğrulanmış tam yedeği özgün konumuna geri yükle. Önceki sürümü ve ayarları kontrol et.
+
+## 5.0.0-rc1 çalışırken güncelleme
+
+Lamba istasyonu algılamalı veya açık pil ölçümü en az 3,60 V göstermeli. `0,00 V` ile doluluk bilinmez. Bu koşulu ve aşağıdaki süreleri yeni sürüm uygular. 4.x üzerinden ilk geçişi cihazda çalışan eski yazılım yönetir.
+
+- **Bluetooth** için Bluefy’da ayar sayfasını açık tut. Wi-Fi güncelleme ağı kapalı olmalı. Bağlantı koparsa aktarımı baştan başlat.
+- **Wi-Fi** için dosyayı önce telefona kaydet. PIN ile giriş yaptıktan sonra lambanın Wi-Fi ağını aç. Gösterilen ağ bilgileriyle bağlanıp Safari’de [yerel yükleme sayfasını](http://192.168.4.1) aç. Tek istemciye izin veren ağ beş dakika sonra kapanır.
+
+İki yöntemde de 45 saniye veri gelmezse aktarım iptal olur. Yükleme bittiğinde yeniden bağlanıp çalışan sürümü kontrol et.

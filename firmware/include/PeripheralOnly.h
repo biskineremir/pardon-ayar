@@ -1,0 +1,11 @@
+#pragma once
+// Arduino SDK bu seçenekleri önceden tanımlar. Lamba BLE çevre birimidir.
+#include <sdkconfig.h>
+#undef CONFIG_BT_NIMBLE_ROLE_CENTRAL
+#define CONFIG_BT_NIMBLE_ROLE_CENTRAL 0
+#undef CONFIG_BT_NIMBLE_ROLE_OBSERVER
+#define CONFIG_BT_NIMBLE_ROLE_OBSERVER 0
+#undef CONFIG_BT_NIMBLE_LOG_LEVEL
+#define CONFIG_BT_NIMBLE_LOG_LEVEL 4
+#undef CONFIG_NIMBLE_ROLE_CENTRAL
+#undef CONFIG_NIMBLE_ROLE_OBSERVER
