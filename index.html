@@ -37,6 +37,7 @@
   .ornek { height:28px; border-radius:8px; border:1px solid var(--cizgi); margin-top:8px; }
   .anahtar { display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-weight:600; }
   .anahtar input { width:22px; height:22px; accent-color:var(--vurgu); }
+  #cubuklar .anahtar { justify-content:start; gap:6px; min-height:44px; margin:0; font-size:14px; }
   progress { width:100%; height:14px; margin-top:10px; }
   #log { font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; color:var(--soluk); max-height:140px; overflow:auto; margin:0; }
   .gizli { display:none !important; }
@@ -114,6 +115,10 @@
     <option value="1">Zikzak (biri alttan üste, sonraki üstten alta)</option>
     <option value="2">Her çubuk üstten alta</option>
   </select>
+  <div id="ozelYon" class="gizli">
+    <p class="not" id="yonAciklama">ESP32’ye bağlı ilk çubuktan başlayıp kablo sırasını izle. Veriyi üstten alan çubukları işaretle.</p>
+    <div id="cubuklar" class="izgara" role="group" aria-labelledby="yonAciklama"></div>
+  </div>
   <button id="btnDizilim" class="ikincil" style="margin-top:8px">Bağlanışı test et</button>
   <p class="not">Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa
      üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)</p>
@@ -158,29 +163,18 @@
 
 <section id="bolumOta" class="gizli">
   <h2>Yazılım güncelleme</h2>
+  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
   <details class="rehber">
-    <summary>Wi-Fi ile güncelleme nasıl yapılır? (adım adım)</summary>
+    <summary>Wi-Fi ile güncelleme adımları</summary>
     <ol>
-      <li><b>Hazırlık:</b> Bu lambaya uygun <b>.bin</b> güncelleme dosyasını iPhone'da <b>Dosyalar</b>'a kaydet.
-          <b>ilk_yukleme</b> ve <b>factory</b> dosyaları yalnızca kablolu kurulum içindir.</li>
-      <li>Lamba açık olsun. Bu sayfada <b>Bağlan</b> → PIN gir.</li>
-      <li>Aşağıdaki <b>Wi-Fi'yi aç</b> düğmesine bas. Altında <b>ağ adı</b> ve <b>şifre</b> çıkar. Lamba Wi-Fi'yi 5 dk açık tutar.</li>
-      <li>iPhone <b>Ayarlar → Wi-Fi</b>: <b>Pardon-…</b> ağına dokun, şifreyi yaz, bağlan.
-          (Uyarı çıkarsa <b>“Bu ağda kal”</b> ya da <b>“İnternet olmadan kullan”</b> seç.)</li>
-      <li><b>Safari</b>'yi aç, adres çubuğuna <b>192.168.4.1</b> yaz, Git. (Aşağıdaki <b>Adresi kopyala</b> düğmesi işini kolaylaştırır.)</li>
-      <li>Açılan sayfada <b>Dosya seç</b> → Dosyalar → <b>uygulama .bin dosyası</b> → <b>Yükle</b>.
-          Aktarım %100 olunca lambanın doğrulama ve yeniden başlatma mesajını bekle.</li>
-      <li>iPhone'u normal Wi-Fi'ne geri bağla. Bluefy'da tekrar <b>Bağlan</b>: “Yazılım” kutusunda yeni sürümü görmelisin.</li>
+      <li>Uygulama dosyasını telefona kaydet. Bu ayar sayfasını Android’de Chrome, iPhone’da Bluefy içinde aç.</li>
+      <li><b>Wi-Fi’yi aç</b> düğmesine dokun. Çıkan ağ adını ve şifreyi kullan. Ağ geçicidir.</li>
+      <li>Telefonun Wi-Fi ayarlarında bu ağı seç. İnternet olmadığını belirten bir uyarı çıkarsa bu ağda kal.</li>
+      <li>Android’de Chrome, iPhone’da Safari ile <b>http://192.168.4.1</b> adresini aç. Adresi aşağıdan kopyalayabilirsin.</li>
+      <li>Dosyayı seçip yükle. Doğrulama ve yeniden başlatma mesajını bekle.</li>
+      <li>Normal ağına dön. Ayar sayfasından tekrar bağlanıp <b>Yazılım</b> kutusundaki sürümü kontrol et.</li>
     </ol>
-    <p><b>Olmuyorsa:</b></p>
-    <ul>
-        <li><b>Pardon-… ağı listede yoksa</b> lambanın uyanık olduğunu kontrol et. Bluefy’da tekrar bağlanıp <b>Wi-Fi'yi aç</b> düğmesine bas.</li>
-      <li><b>Safari sayfayı açmıyor:</b> Adresi <b>http://192.168.4.1</b> diye tam yaz. Olmazsa iPhone'da <b>Mobil Veri</b>'yi
-          güncelleme bitene kadar kapat ve tekrar dene.</li>
-      <li><b>“Hata: …” yazıyor:</b> Yanındaki yazıyı not et. “ilk_yukleme dosyası” diyorsa yanlış dosyayı seçmişsin;
-          “PIL DUSUK” diyorsa önce şarj et.</li>
-      <li><b>Yükleme yarıda kesildi:</b> Yeniden bağlanıp sürüm numarasını kontrol et. Gerekirse baştan dene.</li>
-    </ul>
+    <p>Ağı göremiyorsan lambanın açık olduğunu kontrol et. Ağı kapatıp tekrar aç. Yükleme yarıda kalırsa tekrar denemeden önce sürümü kontrol et.</p>
   </details>
   <button id="btnWifi" style="margin-top:10px">Wi-Fi’yi aç</button>
   <div id="wifiBilgi" class="not gizli"></div>
@@ -236,6 +230,7 @@ function kapat(s, neden) {
   if (s !== aktif) return;
   aktif = null;
   clearTimeout(s.gecikme);
+  clearTimeout(s.wifiSaat);
   s.temizlik.forEach(fn => fn());
   s.iptal?.(new Error(neden));
   try { s.cihaz?.gatt?.disconnect(); } catch (_) {}
@@ -331,8 +326,15 @@ async function istek(s, mesaj, kod, kanal = s.komut, ms = 9000) {
 function durumGeldi(s, metin) {
   if (s !== aktif) return;
   const d = ayristir(metin);
-  if (d.wifi === '0') { $('wifiBilgi').textContent = ''; goster('wifiBilgi', false); }
-  if (d.wifi) goster('btnWifiKapat', d.wifi === '1');
+  if (d.wifi === '1') {
+    s.wifiOnay = true;
+    if ($('agUyari')) $('agUyari').textContent = 'Lamba ağı açık.';
+    goster('btnWifiKapat', true);
+  } else if (d.wifi === '0') {
+    // 4.3.3 bazı oturumlarda ağ bilgisi verdikten sonra da 0 gönderiyor.
+    if (s.wifiOnay || !$('agUyari')) wifiTemizle(s);
+    else $('agUyari').textContent = 'Ağın açıldığı doğrulanamadı. Telefonun Wi-Fi listesini kontrol et.';
+  }
   if (d.pil) $('dPil').textContent = parseFloat(d.pil) > 0 ? d.pil + ' V' : ($('po').checked ? 'ölçülemiyor' : 'kapalı');
   if (d.sensor === '0' && d.mod !== 'KAPALI' && !s.sensorUyari) { log('Yön sensörü okunamıyor.'); s.sensorUyari = true; }
   if (d.sensor === '1') s.sensorUyari = false;
@@ -392,9 +394,11 @@ async function baglan(tum) {
     $('pin').focus();
   } catch (e) {
     if (aktif !== s) return;
-    const mesaj = !s.cihaz && e.name === 'NotFoundError' ? 'Seçim iptal edildi veya lamba görünmedi. Lambayı görünür yapıp yeniden dene.' :
-      ['NotAllowedError','SecurityError'].includes(e.name) ? 'Bluetooth iznini ve HTTPS adresini kontrol et.' :
-      asama + ' başarısız. Bluetooth’u ve seçtiğin lambayı kontrol et. (' + (e.name || 'Hata') + ')';
+    // Bluefy seçim iptalinde bazen hata nesnesi göndermiyor.
+    const ad = e?.name;
+    const mesaj = !s.cihaz && (!ad || ad === 'NotFoundError') ? 'Seçim iptal edildi veya lamba görünmedi. Lambayı görünür yapıp yeniden dene.' :
+      ['NotAllowedError','SecurityError'].includes(ad) ? 'Bluetooth iznini ve HTTPS adresini kontrol et.' :
+      asama + ' başarısız. Bluetooth’u ve seçtiğin lambayı kontrol et. (' + (ad || 'Hata') + ')';
     kapat(s, mesaj);
   }
 }
@@ -433,6 +437,7 @@ async function pinGir() {
     }
     bildir('PIN doğrulandı. Ayarlar okunuyor…');
     const a = await ayarlariOku(s);
+    kontrol(s);
     ekranaYaz(a);
     await ekKanallar(s);
     kontrol(s);
@@ -450,10 +455,42 @@ async function pinGir() {
 async function ayarlariOku(s) {
   const a = ayristir(dec.decode(await sureli(s, () => s.ayar.readValue(), 'Ayar okuma')));
   if (!/^(8|16|24|32|40|48|56|64)$/.test(a.led)) throw new Error('LED sayısı eksik veya geçersiz.');
+  // 4.x yazılımında yalnızca üç hazır dizilim var.
+  if (!(parseInt(a.fw, 10) >= 5 && /^\d{1,3}$/.test(a.ym) && +a.ym <= 255)) delete a.ym;
+  else a.ym = String(+a.ym);
   if (!['sr','sg','sb','sp','kp'].every(k => /^\d{1,3}$/.test(a[k]) && +a[k] <= 255) ||
       !['onay','gec','ses'].every(k => /^\d+$/.test(a[k])) ||
-      (a.dz != null && !/^[012]$/.test(a.dz))) throw new Error('Eksik veya geçersiz ayar yanıtı.');
+      (a.dz != null && !/^[012]$/.test(a.dz) && !(a.dz === '3' && a.ym != null)))
+    throw new Error('Eksik veya geçersiz ayar yanıtı.');
   return a;
+}
+function yonleriGoster() {
+  const s = aktif;
+  const ozel = s?.ym != null && $('dz').value === '3';
+  goster('ozelYon', ozel);
+  $('cubuklar').replaceChildren();
+  if (!ozel) return;
+  for (let i = 0; i < $('led').value / 8; i++) {
+    const etiket = document.createElement('label'), kutu = document.createElement('input');
+    etiket.className = 'anahtar';
+    kutu.type = 'checkbox';
+    kutu.disabled = !!s.guncelleme;
+    const bit = 1 << i;
+    kutu.checked = !!(s.ym & bit);
+    kutu.onchange = () => {
+      if (s !== aktif || s.guncelleme || s.ym == null || $('dz').value !== '3') return;
+      s.ym = kutu.checked ? s.ym | bit : s.ym & ~bit;
+      yonuKaydet();
+    };
+    etiket.append(kutu, (i + 1) + '. çubuk');
+    $('cubuklar').append(etiket);
+  }
+}
+function yonuKaydet() {
+  const dz = $('dz').value;
+  if (!/^[012]$/.test(dz) && !(dz === '3' && aktif?.ym != null)) return;
+  // Yön ve kutucuklar aynı onay ve geri okumayla doğrulanır.
+  beklet('dz', 'dz=' + dz + (aktif?.ym == null ? '' : ';ym=' + aktif.ym));
 }
 function ledGoster(a) {
   $('ledDurum').textContent = 'Cihazdan okunan ayar ' + a.led + ' LED (' + a.led/8 + ' × 8).';
@@ -463,10 +500,14 @@ function ekranaYaz(a) {
   const hex = n => (+n).toString(16).padStart(2, '0');
   $('sariRenk').value = '#' + hex(a.sr) + hex(a.sg) + hex(a.sb);
   $('sariParlak').value = a.sp; $('kirmiziParlak').value = a.kp;
+  aktif.ym = a.ym == null ? null : +a.ym;
+  $('dz').querySelector('[value="3"]')?.remove();
+  if (aktif.ym != null) $('dz').add(new Option('Her çubuğu ayrı ayarla', '3'));
   $('ef').value = a.ef || '0'; $('eh').value = a.eh || '5'; $('dz').value = a.dz || '0';
   $('led').value = a.led; $('ses').checked = a.ses === '1'; $('po').checked = a.po !== '0';
   $('onay').value = a.onay; $('gec').value = a.gec; $('ad').value = a.ad || '';
   $('dFw').textContent = a.fw || '–';
+  yonleriGoster();
   degerleriYaz();
 }
 
@@ -530,10 +571,12 @@ const renkMetni = () => {
 for (const [id, key] of Object.entries({sariRenk:'renk',sariParlak:'sp',kirmiziParlak:'kp',led:'led',onay:'onay',gec:'gec',eh:'eh'})) {
   $(id).oninput = () => {
     degerleriYaz();
+    if (id === 'led') yonleriGoster();
     beklet(key, id === 'sariRenk' ? renkMetni() : key + '=' + $(id).value);
   };
 }
-for (const id of ['ses','po','ef','dz']) {
+$('dz').onchange = () => { yonleriGoster(); yonuKaydet(); };
+for (const id of ['ses','po','ef']) {
   const el = $(id);
   el.onchange = () => beklet(id, id + '=' + (el.type === 'checkbox' ? Number(el.checked) : el.value));
 }
@@ -559,7 +602,8 @@ function islem(id, fn) {
 islem('btnDizilim', async s => {
   const a = await ayarlariOku(s);
   kontrol(s);
-  if (s.ledHata || a.led !== $('led').value || a.dz !== $('dz').value || s.degisiklik.has('led') || s.degisiklik.has('dz')) {
+  if (s.ledHata || a.led !== $('led').value || a.dz !== $('dz').value ||
+      (a.dz === '3' && a.ym !== String(s.ym)) || s.degisiklik.has('led') || s.degisiklik.has('dz')) {
     $('ledDurum').textContent = 'Test durduruldu. Lambada ' + a.led + ' LED okundu. Sayıyı ve çubuk yönünü kontrol et.';
     throw new Error($('ledDurum').textContent);
   }
@@ -585,13 +629,26 @@ async function kopyala(metin, ne, yedek) {
   }
 }
 $('btnLogKopya').onclick = () => kopyala($('log').textContent, 'Kayıt');
+function wifiTemizle(s) {
+  if (s !== aktif) return;
+  clearTimeout(s.wifiSaat);
+  s.wifiOnay = false;
+  $('wifiBilgi').replaceChildren();
+  goster('wifiBilgi', false);
+  goster('btnWifiKapat', false);
+}
 islem('btnWifi', async s => {
   const sonuc = await istek(s, 'WIFI', 'WIFI:', s.komut, 15000);
   kontrol(s);
   const [ssid, sifre, adres] = sonuc.slice(5).split('|');
   if (!ssid || !sifre || !adres) throw new Error('Ağ bilgileri eksik geldi.');
   const bilgi = $('wifiBilgi');
-  bilgi.textContent = 'Wi-Fi açık. Ağ adı ' + ssid;
+  const uyari = document.createElement('span');
+  uyari.id = 'agUyari';
+  uyari.textContent = s.wifiOnay ? 'Lamba ağı açık.' : 'Ağ bilgileri alındı.';
+  bilgi.replaceChildren(uyari, document.createElement('br'), 'Ağ adı ' + ssid);
+  clearTimeout(s.wifiSaat);
+  s.wifiSaat = setTimeout(() => wifiTemizle(s), 300000);
   for (const [ad, metin, id] of [['Şifre',sifre,'kopyaSifre'], ['Adres',adres,'kopyaAdres']]) {
     const btn = document.createElement('button');
     btn.className = 'ikincil';
@@ -600,15 +657,15 @@ islem('btnWifi', async s => {
     btn.onclick = () => kopyala(metin, ad);
     bilgi.append(document.createElement('br'), ad + ' ', metin, btn);
   }
-  bilgi.append('Bu ağa bağlan, ardından adresi Safari’de aç.');
+  bilgi.append('Bu ağa bağlanıp adresi ' + (iphone ? 'Safari’de' : 'Chrome’da') + ' aç.');
   goster('wifiBilgi', true);
   goster('btnWifiKapat', true);
-  log('Wi-Fi açıldı.');
+  log('Lambanın ağ bilgileri alındı.');
 });
 islem('btnWifiKapat', async s => {
   if (!confirm('Devam eden Wi-Fi aktarımı varsa kesilir. Ağı kapatmak istiyor musun?')) return;
   await istek(s, 'WIFI_KAPAT', 'OK:WIFI_KAPAT');
-  durumGeldi(s, 'wifi=0');
+  wifiTemizle(s);
   log('Wi-Fi kapandı.');
 });
 for (const [id, komut] of Object.entries({btnBul:'BUL',btnYeniden:'YENIDEN',btnKapat:'KAPAT',btnAc:'AC',btnKalibre:'KALIBRE'})) {
@@ -705,7 +762,8 @@ $('btnOta').onclick = async () => {
     const surum = await imajiDogrula(veri);
     kontrol(s);
     const gecis = surum.startsWith('5.') && !$('dFw').textContent.startsWith('5.');
-    const uyari = gecis ? 'Yeni yazılımda ilk bağlantı için derlemeye ait PIN gerekir. Ayarlar yeniden başlar. ' : '';
+    const uyari = (gecis ? 'Yeni yazılımda ilk bağlantı için derlemeye ait PIN gerekir. Ayarlar yeniden başlar. ' : '') +
+      (/-rc/i.test(surum) ? 'Bu bir test sürümü. Önce kart yedeğini ve kablolu geri dönüşü doğrula. ' : '');
     if (!confirm(uyari + 'Güvendiğin kaynaktan aldığın ' + surum + ' sürümü lambaya yüklensin mi?')) {
       $('otaYazi').textContent = 'Güncelleme iptal edildi.';
       return;
@@ -718,7 +776,7 @@ $('btnOta').onclick = async () => {
     if (aktif === s) kapat(s, 'Güncelleme onaylandı. Lamba yeniden açılınca bağlanıp sürümü kontrol et.');
   } catch (e) {
     if (aktif !== s) return;
-    let hata = e.message;
+    let hata = e?.message || 'Aktarım tamamlanamadı.';
     if (basladi) {
       // Aynı dilimi tekrar yazmak yerine aktarımı açıkça sonlandır.
       try { await istek(s, 'OTA_IPTAL', 'OK:OTA_IPTAL', s.komut, 5000); }
