@@ -2,6 +2,14 @@
 
 **Test sürümü.** iPhone ile Bluetooth bağlantısı ve PIN girişi mevcut `4.3.3-idf` sürümünde doğrulandı. Yeni bir kartta ilk denemeyi yapmadan önce kartın tam yedeğini ve kablolu kurtarma yöntemini doğrula.
 
+## İlk prototipte doğrulananlar
+
+4.3.3-idf’den 5.0.0-rc2’ye Bluetooth üzerinden 1.307.168 baytlık uygulama imajı gönderildi. Cihaz aktarımı onayladı. Yeniden başlatma sonrası sürüm, 32 LED, pil ölçümü kapalı ve Degrade ayarları geri okundu. Düz ve Degrade arasında geçiş aynı bağlantıda doğrulandı. Yön sensörü kalibrasyondan sonra dik konumda yaklaşık 1,00 bildirdi.
+
+Denemede Degrade açıkken Wi-Fi başlatıldığında kart besleme gerilimi düşüşü nedeniyle yeniden başladı. 5.x yazılımındaki `rst=9` bu olayı gösterir. Yükün hangi devre elemanında gerilim düşüşüne neden olduğu ölçülmedi. [Espressif’in gerilim düşüşü açıklaması](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-guides/fatal-errors.html#brownout)
+
+Işık kapalıyken aynı deneyde erişim noktası çalıştı ve ağ taramada görüldü. İstemcinin ağa katılımı ve Wi-Fi aktarımı doğrulanmadı. İstasyon dışındayken pil ölçümü kapalı olan bu sürümde arayüz önce uyku adımını gösterir. İşlem bittikten sonra erişim noktasını kapat ve lambayı uyandır.
+
 ## Derleme
 
 Depo kökünde [PlatformIO](https://platformio.org/) ile çalıştır.
