@@ -44,6 +44,40 @@ inline uint8_t flicker(uint32_t ticks) {
 
 }  // namespace detail
 
+inline bool reversedBar(const LightConfig& cfg, unsigned bar) {
+    return cfg.layout==2 || (cfg.layout==1 && bar%2) ||
+        (cfg.layout==3 && ((cfg.reversed>>bar)&1u));
+}
+
+// Yalnız ambiyans için. Önce her fiziksel sıradaki çubukları aynı yöne eşle.
+// Karşılıklı ışık farklarını azalt. Uçları aşırı sürmeden ortayı hafifçe kıs.
+// Düz bir renkte yatay bir boşluğu yalnız yazılımla doldurmak mümkün değildir.
+inline void soften(Rgb* frame, const LightConfig& cfg, uint8_t amount) {
+    if (!amount || !cfg.count || cfg.count>64 || cfg.count%8) return;
+    const unsigned bars=cfg.count/8;
+    const unsigned strength=amount>100 ? 100 : amount;
+    const uint8_t taper[8]={0,7,14,18,18,14,7,0};
+    for (unsigned y=0;y<8;++y) {
+        unsigned sums[3]={};
+        uint8_t idx[8];
+        for (unsigned b=0;b<bars;++b) {
+            idx[b]=8*b+(reversedBar(cfg,b) ? 7-y : y);
+            const Rgb& p=frame[idx[b]];
+            sums[0]+=p.r; sums[1]+=p.g; sums[2]+=p.b;
+        }
+        auto mix=[&](unsigned v,unsigned sum) -> uint8_t {
+            const unsigned weight=200*bars;
+            const unsigned value=(200-strength)*bars*v + strength*sum;
+            const unsigned gain=10000-strength*taper[y];
+            return (value*gain+weight*5000)/(weight*10000);
+        };
+        for (unsigned b=0;b<bars;++b) {
+            Rgb& p=frame[idx[b]];
+            p={mix(p.r,sums[0]),mix(p.g,sums[1]),mix(p.b,sums[2])};
+        }
+    }
+}
+
 // out her zaman 64 RGB piksel içerir. Zaman, bütün çubuklar için bir kez alınır.
 inline void render(Rgb* out, const LightConfig& cfg, Mode mode, uint32_t nowMs) {
     const unsigned count = cfg.count > 64 ? 64 : cfg.count;
@@ -73,8 +107,7 @@ inline void render(Rgb* out, const LightConfig& cfg, Mode mode, uint32_t nowMs) 
     for (unsigned i = 0; i < count; ++i) {
         const unsigned bar = i / 8;
         // Özel düzende her bit bir çubuğa ait. En düşük bit veri girişindeki çubuktur.
-        const bool reverse = cfg.layout == 2 || (cfg.layout == 1 && bar % 2) ||
-                             (cfg.layout == 3 && ((cfg.reversed >> bar) & 1u));
+        const bool reverse = reversedBar(cfg,bar);
         const unsigned y = reverse ? 7 - i % 8 : i % 8;
         Rgb pixel = base;
         if (mode == Mode::LayoutTest) {

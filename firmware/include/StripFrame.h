@@ -17,11 +17,21 @@ inline void channel(uint8_t value, uint8_t* out) {
     out[2] = bits;
 }
 
+constexpr unsigned kBudget = 32u * 96u;
+
+// Tepe ışığı için izin verilen aralığı kaydırıcının tamamına yay.
+// Degrade için sekiz basamağın ortalama kanal toplamının iki katı 807.
+inline uint8_t sceneLevel(const LightConfig& c) {
+    const unsigned peak = c.count * (c.effect==2 ? 807u : 2u*(c.color.r+c.color.g+c.color.b));
+    if (peak <= 2*kBudget) return c.brightness;
+    return detail::scale(c.brightness, uint8_t(kBudget*510u/peak));
+}
+
 // Bir karenin tüm noktaları için aynı ölçeği uygula. Başlangıçta toplam yükü sınırla.
 // Bu yazılımsal sınır besleme devresinin akım korumasının yerini tutmaz.
 inline size_t encode(const Rgb* pixels, size_t count, uint8_t (&data)[kFrameSize]) {
     if (!count || count > 64) return 0;
-    constexpr unsigned budget = 32u * 96u;
+    constexpr unsigned budget = kBudget;
     unsigned sum = 0;
     for (size_t i=0; i<count; ++i) sum += pixels[i].r + pixels[i].g + pixels[i].b;
     const unsigned divisor = sum > budget ? sum : budget;

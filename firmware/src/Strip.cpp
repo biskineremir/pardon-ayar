@@ -6,20 +6,20 @@ namespace lamp {
 static spi_device_handle_t strip;
 static DMA_ATTR uint8_t data[kFrameSize] __attribute__((aligned(4)));
 
-void stripBegin() {
+bool stripBegin() {
     spi_bus_config_t bus{};
     bus.mosi_io_num = 10;
     bus.miso_io_num = bus.sclk_io_num = -1;
     bus.quadwp_io_num = bus.quadhd_io_num = -1;
     bus.data4_io_num = bus.data5_io_num = bus.data6_io_num = bus.data7_io_num = -1;
     bus.max_transfer_sz = kFrameSize;
-    ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO));
+    if (spi_bus_initialize(SPI2_HOST, &bus, SPI_DMA_CH_AUTO)!=ESP_OK) return false;
     spi_device_interface_config_t dev{};
     dev.clock_speed_hz = 2400000;
     dev.spics_io_num = -1;
     dev.queue_size = 1;
     dev.flags = SPI_DEVICE_HALFDUPLEX;
-    ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &dev, &strip));
+    return spi_bus_add_device(SPI2_HOST, &dev, &strip)==ESP_OK;
 }
 
 bool stripSend(const Rgb* pixels, uint8_t count) {

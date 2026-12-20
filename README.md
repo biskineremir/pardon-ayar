@@ -2,7 +2,7 @@
 
 [Ayar sayfasını aç](https://biskineremir.github.io/pardon-ayar/) · [ESP32-C3 kaynak kodu](firmware/) · [Mac ve Linux için denetim aracı](tools/lamba.py)
 
-Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc1 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Donanım üzerindeki işlevler ve yerinde güncelleme henüz doğrulanmadı.
+Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc2 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
 
 | Dizin | İçerik |
 | --- | --- |
@@ -11,6 +11,13 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 | [tools/lamba.py](tools/lamba.py) | Seçilen lambanın durumunu okuma, 32 LED ayarı ve yön testi |
 | [test/ble.test.cjs](test/ble.test.cjs) | İzole Chromium ve taklit Bluetooth ile bağlantı ve aktarım testleri |
 | [firmware/test](firmware/test) | Masaüstünde çalışan C++ ışık ve kablo veri testleri |
+
+## Bağlantı ve ışık ayarları
+
+- **4.3.3-idf** açılış ve çevirme hareketinden sonra 3 dakika görünür. Güncelleme dışında, son Bluetooth yazmasından 10 dakika sonra boş bağlantıyı kesebilir. Arayüz 9. dakikada uyarır.
+- **5.0.0-rc2** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
+- **Ambiyans → Işığı yumuşat** yalnızca destekleyen lambalarda görünür. Ayar cihaza özeldir. Sahne bağlantısı, kayıt ve geri alma bu değeri değiştirmez.
+- **Pil ölçümü** yeni kurulumda kapalıdır. Donanımda ölçüm devresi yoksa kapalı tut.
 
 ## Önce mevcut cihazı kontrol et
 

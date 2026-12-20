@@ -16,7 +16,7 @@ class LampOta {
   String command(const String& cmd);
   bool write(const uint8_t* data, size_t length);
   void disconnected();
-  void tick();
+  void tick(bool powered);
   bool busy() const { return path_ != Path::Idle || ready_; }
   bool wifi() const { return server_ != nullptr; }
   size_t received() const { return received_; }
@@ -31,6 +31,7 @@ class LampOta {
   String error_, ssid_, password_, session_;
   const esp_partition_t* target_ = nullptr;
   esp_ota_handle_t handle_ = 0;
+  bool powered_ = false;
   bool writing_ = false, ready_ = false, requestOk_ = false;
   uint32_t lastWrite_ = 0, apStarted_ = 0, finished_ = 0;
   size_t received_ = 0, total_ = 0;

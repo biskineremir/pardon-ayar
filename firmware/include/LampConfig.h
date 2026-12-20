@@ -8,22 +8,23 @@
 
 namespace lamp {
 struct Config {
-    uint32_t schema = 1;
+    uint32_t schema = 2;
     // Dört çubuklu prototipte veri girişi 1 ve 4'te üstte, 2 ve 3'te altta.
     LightConfig light{{255,98,17},60,96,32,0,5,3,0x09};
     uint16_t confirmMs = 1500, fastSeconds = 180;
-    uint8_t sound = 1, measure = 1;
+    uint8_t sound = 0, measure = 0;
     char name[21] = "Masa 1";
     char pin[9] = LAMP_INITIAL_PIN;
+    uint8_t diffusion = 0; // Eski kayıtta hizalama için ayrılmış iki baytın ilki.
     float batteryFactor = 1.0f;
     Vector axis{0,0,1};
 
     String settings() const {
         char buffer[220];
         snprintf(buffer, sizeof(buffer),
-            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;ad=%s;fw=%s",
+            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s",
             light.color.r,light.color.g,light.color.b,light.brightness,light.callBrightness,
-            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,name,LAMP_VERSION);
+            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION);
         return String(buffer);
     }
 
@@ -62,6 +63,7 @@ struct Config {
         else if (key == "eh" && v>=1 && v<=10) light.speed=v;
         else if (key == "dz" && v<=3) light.layout=v;
         else if (key == "ym" && v<=255) light.reversed=v;
+        else if (key == "df" && v<=100) diffusion=v;
         else if (key == "onay" && v>=500 && v<=5000 && v%100==0) confirmMs=v;
         else if (key == "gec" && v>=30 && v<=1800 && v%30==0) fastSeconds=v;
         else if (key == "ses" && v<=1) sound=v;
@@ -80,7 +82,9 @@ public:
         if (!nvs.isKey("cfg")) return save(c);
         if (nvs.getBytesLength("cfg") != sizeof(c) ||
             nvs.getBytes("cfg",&c,sizeof(c)) != sizeof(c)) return false;
-        return c.schema==1 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
+        static_assert(offsetof(Config,batteryFactor)==52 && sizeof(Config)==68, "NVS layout");
+        if (c.schema==1) { c.schema=2; c.diffusion=0; }
+        return c.schema==2 && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
                c.light.count<=64 && c.light.count%8==0 && c.light.layout<=3;
     }
     bool save(const Config& c) { return nvs.putBytes("cfg",&c,sizeof(c)) == sizeof(c); }

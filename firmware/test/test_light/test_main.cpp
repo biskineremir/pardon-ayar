@@ -114,6 +114,48 @@ static void animation() {
     }
 }
 
+static void softLight() {
+    LightConfig c = {{0, 200, 0}, 255, 96, 32, 0, 5, 3, 9};
+    Rgb pixels[64], original[64];
+    for (unsigned i = 0; i < 64; ++i)
+        original[i] = pixels[i] = {uint8_t(i), uint8_t(255-i), uint8_t(i*3)};
+    soften(pixels, c, 0);
+    for (unsigned i = 0; i < 64; ++i) assert(same(original[i], pixels[i]));
+
+    render(pixels, c, Mode::Normal, 0);
+    soften(pixels, c, 100);
+    for (unsigned i = 0; i < c.count; ++i) {
+        assert(!pixels[i].r && !pixels[i].b);
+        if (i % 8 == 0 || i % 8 == 7) assert(same(pixels[i], c.color));
+        if (i % 8 == 3 || i % 8 == 4) assert(pixels[i].g && pixels[i].g < c.color.g);
+    }
+    for (unsigned i = c.count; i < 64; ++i) assert(same(pixels[i], off));
+
+    // İlk çubuktaki mavi şerit komşuların aynı fiziksel yüksekliğine yayılsın.
+    // Her kablo yönünde fiziksel sonuç, düz dizilimdeki örnekle eşleşmeli.
+    Rgb reference[64] = {};
+    for (unsigned mask = 0; mask < 16; ++mask) {
+        c.reversed = uint8_t(mask);
+        const auto index = [mask](unsigned bar, unsigned y) {
+            return bar*8 + ((mask & (1u << bar)) ? 7-y : y);
+        };
+        for (Rgb& p : pixels) p = off;
+        for (unsigned y = 0; y < 3; ++y) pixels[index(0, y)] = {0, 0, 240};
+        soften(pixels, c, 100);
+        const unsigned peak = pixels[index(0, 1)].b;
+        assert(peak > 0 && peak < 240);
+        assert(pixels[index(1, 1)].b || pixels[index(3, 1)].b);
+        for (unsigned bar = 0; bar < 4; ++bar) {
+            for (unsigned y = 0; y < 8; ++y) {
+                const Rgb p = pixels[index(bar, y)];
+                assert(!p.r && !p.g);
+                if (!mask) reference[bar*8 + y] = p;
+                else assert(same(p, reference[bar*8 + y]));
+            }
+        }
+    }
+}
+
 static uint8_t decode(const uint8_t* bytes) {
     const uint32_t bits = (unsigned(bytes[0])<<16) | (unsigned(bytes[1])<<8) | bytes[2];
     uint8_t value = 0;
@@ -123,6 +165,44 @@ static uint8_t decode(const uint8_t* bytes) {
         value = uint8_t((value<<1) | (symbol==6));
     }
     return value;
+}
+
+static void sceneBrightness() {
+    LightConfig c = {{0, 255, 0}, 255, 96, 32, 0, 5, 3, 9};
+    assert(sceneLevel(c) == 96);
+    c.count = 8;
+    for (unsigned v = 0; v <= 255; ++v) {
+        c.brightness = uint8_t(v);
+        assert(sceneLevel(c) == v);
+    }
+
+    // Degrade kendi renklerini kullanır. Siyah seçili olsa da limit çalışmalı.
+    c.count = 32;
+    c.color = off;
+    c.effect = 2;
+    const uint8_t levels[] = {0, 64, 128, 255};
+    unsigned previous = 0, previousSum = 0;
+    for (uint8_t v : levels) {
+        c.brightness = v;
+        LightConfig actual = c;
+        actual.brightness = sceneLevel(c);
+        if (!v) assert(actual.brightness == 0);
+        else assert(actual.brightness > previous && actual.brightness < v);
+        previous = actual.brightness;
+
+        Rgb pixels[64];
+        uint8_t bytes[kFrameSize];
+        render(pixels, actual, Mode::Normal, 0);
+        assert(encode(pixels, c.count, bytes) > 0);
+        unsigned sum = 0;
+        for (unsigned i = 0; i < c.count; ++i) {
+            const uint8_t* p = bytes + kResetBytes + 9*i;
+            sum += decode(p) + decode(p+3) + decode(p+6);
+        }
+        assert(sum <= 32u * 96u);
+        assert(v ? sum > previousSum : sum == 0);
+        previousSum = sum;
+    }
 }
 
 static void stripBytes() {
@@ -154,5 +234,7 @@ int main() {
     orientations();
     perBarDirections();
     animation();
+    softLight();
+    sceneBrightness();
     std::puts("LightFrame OK");
 }

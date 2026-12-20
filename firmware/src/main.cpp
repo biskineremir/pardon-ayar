@@ -4,9 +4,28 @@
 #include <atomic>
 #include "LampConfig.h"
 #include "LampOta.h"
+#include "StripFrame.h"
+
+#if CONFIG_APP_ROLLBACK_ENABLE
+// Arduino'nun setup öncesi koşulsuz onayını ertele.
+extern "C" bool verifyRollbackLater() { return true; }
+#endif
+
+static bool firstBoot() {
+    esp_ota_img_states_t state;
+    const auto* p=esp_ota_get_running_partition();
+    return p && esp_ota_get_state_partition(p,&state)==ESP_OK && state==ESP_OTA_IMG_PENDING_VERIFY;
+}
+
+[[noreturn]] static void bootFailed(const char* stage) {
+    Serial.println(stage);
+    if (firstBoot() && esp_ota_check_rollback_is_possible())
+        esp_ota_mark_app_invalid_rollback_and_reboot();
+    for (;;) delay(1000);
+}
 
 namespace lamp {
-void stripBegin();
+bool stripBegin();
 bool stripSend(const Rgb*, uint8_t);
 namespace {
 constexpr char serviceId[] = "7a6b0001-5c1e-4b8e-9f3a-2d1c0e7f9a10";
@@ -92,7 +111,7 @@ public:
 
 void advertise(uint32_t now) {
     if (peer != none) return;
-    const bool visible = asleep || hw.station || now-visibleSince<180000;
+    const bool visible = asleep || hw.station || now-visibleSince<15UL*60*1000;
     if (!visible) {
         if (advertising->isAdvertising()) advertising->stop();
         return;
@@ -106,34 +125,37 @@ void advertise(uint32_t now) {
         data.addServiceUUID(NimBLEUUID(serviceId));
         scan.setName(name.c_str());
         advertising->enableScanResponse(true);
-        advertising->setAdvertisementData(data);
-        advertising->setScanResponseData(scan);
+        if (!advertising->setAdvertisementData(data) || !advertising->setScanResponseData(scan)) return;
         needsAdvertising = false;
     }
     if (!advertising->isAdvertising()) advertising->start();
 }
 
-void startBle() {
+bool startBle() {
     inbox = xQueueCreate(12,sizeof(Packet));
     events.lock = xSemaphoreCreateMutex();
-    if (!inbox || !events.lock) abort();
+    if (!inbox || !events.lock) return false;
     events.refresh();
-    NimBLEDevice::init("Pardon");
+    if (!NimBLEDevice::init("Pardon")) return false;
     NimBLEDevice::setMTU(517);
     auto* server = NimBLEDevice::createServer();
+    if (!server) return false;
     server->setCallbacks(&events,false);
     server->advertiseOnDisconnect(false);
     auto* service = server->createService(serviceId);
+    if (!service) return false;
     settings = service->createCharacteristic(settingId,NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE,240);
     status = service->createCharacteristic(statusId,NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY,150);
     commands = service->createCharacteristic(commandId,NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::NOTIFY,128);
     update = service->createCharacteristic(updateId,NIMBLE_PROPERTY::WRITE,512);
+    if (!settings || !commands || !update || !status) return false;
     settings->setCallbacks(&events);
     commands->setCallbacks(&events);
     update->setCallbacks(&events);
-    server->start();
+    if (!server->start()) return false;
     advertising = NimBLEDevice::getAdvertising();
     visibleSince = millis();
+    return advertising!=nullptr;
 }
 
 void state(bool send) {
@@ -186,8 +208,15 @@ String command(const Packet& msg) {
         if (!next.apply(cmd)) return "HATA:AYAR";
         return commit(next);
     }
+    // İstasyonsuz ve ölçüm devresiz kurulum. Yalnızca doğrulanmış oturumdan
+    // tek aktarım için gelen açık harici besleme beyanını kullan. Ölçülen
+    // düşük pil hiçbir zaman bu yola giremez.
+    if (cmd.startsWith("OTA_HARICI:") && msg.target==commands) {
+        if (cfg.measure) return "HATA:GUC";
+        return ota.command(String("OTA:")+cmd.substring(11));
+    }
     if (cmd.startsWith("OTA:") || cmd=="WIFI" || cmd=="WIFI_KAPAT") {
-        if (cmd!="WIFI_KAPAT" && !hw.station && (batteryV<3.60f || !cfg.measure))
+        if (cmd.startsWith("OTA:") && !hw.station && (batteryV<3.60f || !cfg.measure))
             return "HATA:PIL DUSUK";
         return ota.command(cmd);
     }
@@ -217,8 +246,9 @@ String command(const Packet& msg) {
         char* end=nullptr;
         const float v=strtof(value.c_str(),&end);
         if (!value.length() || *end || !isfinite(v) || v<0) return "HATA:DEGER";
+        if (!cfg.measure) return "HATA:PIL OLCULMUYOR";
         const float measured=hw.battery();
-        if (v && (!measured || !cfg.measure)) return "HATA:PIL OLCULMUYOR";
+        if (v && !measured) return "HATA:PIL OLCULMUYOR";
         Config next=cfg;
         next.batteryFactor=v ? v/measured : 1.0f;
         if (next.batteryFactor<0.85f || next.batteryFactor>1.15f) return "HATA:FARK COK";
@@ -263,7 +293,11 @@ void lights(uint32_t now) {
         render(frame,light,mode,now);
         const size_t progress=ota.total() ? ota.received()*light.count/ota.total() : 0;
         for (size_t i=0; i<progress && i<light.count; ++i) frame[i].b=24;
-    } else render(frame,light,mode,now);
+    } else {
+        if (mode==Mode::Normal) light.brightness=sceneLevel(light);
+        render(frame,light,mode,now);
+        if (mode==Mode::Normal) soften(frame,light,cfg.diffusion);
+    }
     if (now-sentAt<1000 && !memcmp(previous,frame,sizeof(frame))) return;
     if (stripSend(frame,light.count)) {
         memcpy(previous,frame,sizeof(frame));
@@ -292,13 +326,10 @@ void checkBattery(uint32_t now) {
 using namespace lamp;
 void setup() {
     Serial.begin(115200);
-    stripBegin();
+    if (!stripBegin()) bootFailed("SPI init");
     Rgb off[64]{};
-    stripSend(off,64);
-    if (!store.load(cfg)) {
-        Serial.println("Ayar kaydi okunamadi. NVS korunuyor.");
-        while (true) delay(1000);
-    }
+    if (!stripSend(off,64)) bootFailed("SPI output");
+    if (!store.load(cfg)) bootFailed("NVS");
     hw.axis=cfg.axis;
     hw.begin();
     batteryV=cfg.measure ? hw.battery()*cfg.batteryFactor : 0;
@@ -308,15 +339,23 @@ void setup() {
         esp_sleep_enable_timer_wakeup(20000000ULL);
         esp_deep_sleep_start();
     }
-    startBle();
+    if (!startBle()) bootFailed("BLE init");
     state(false);
+    const uint32_t since=millis();
+    do {
+        advertise(millis());
+        if (peer!=none || advertising->isAdvertising()) break;
+        delay(50);
+    } while (millis()-since<3000);
+    if (peer==none && !advertising->isAdvertising()) bootFailed("BLE radio");
+    if (firstBoot() && esp_ota_mark_app_valid_cancel_rollback()!=ESP_OK) bootFailed("OTA confirm");
     Serial.println("Pardon " LAMP_VERSION " hazir");
 }
 
 void loop() {
     static uint32_t rendered=0, reported=0, advertised=0;
     handleBle();
-    ota.tick();
+    ota.tick(hw.station || (cfg.measure && batteryV>=3.60f));
     uint32_t now=millis();
     if (ota.reboot() || (restartAt && !pending(restartAt,now))) ESP.restart();
     hw.tick(now,cfg.confirmMs,cfg.sound && !ota.busy(),asleep);

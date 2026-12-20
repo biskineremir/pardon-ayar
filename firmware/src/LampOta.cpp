@@ -1,4 +1,5 @@
 #include "LampOta.h"
+#include "Version.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <esp_app_desc.h>
@@ -49,6 +50,8 @@ button{background:#f8d791;color:#073630;border:0;font-weight:650;padding:.8rem;b
 button:disabled{opacity:.6}progress{accent-color:#f8d791}output{display:block}
 </style>
 <h1>Şefim! Lambası</h1>
+<p>ESP32-C3 · )html" LAMP_VERSION R"html(</p>
+<p id="power">@POWER@</p>
 <p>Güncelleme için uygulama dosyasını (.bin) seç. İlk yükleme dosyası burada kullanılamaz.</p>
 <p>Aktarım bitene kadar bu sayfayı açık tut ve lambanın bağlantısını kesme.</p>
 <input id="file" type="file" aria-label="Güncelleme dosyası">
@@ -231,7 +234,8 @@ void LampOta::disconnected() {
   if (path_ == Path::Ble) fail("HATA:BLE_KOPTU");
 }
 
-void LampOta::tick() {
+void LampOta::tick(bool powered) {
+  powered_ = powered;
   if (path_ != Path::Idle && millis() - lastWrite_ >= kIdleMs) fail(kTimeout);
   if (expired()) closeWifi();
   if (server_ && !ready_) server_->handleClient();
@@ -265,6 +269,7 @@ String LampOta::openWifi() {
       }
       String page(kPage);
       page.replace("@SESSION@", session_);
+      page.replace("@POWER@", powered_ ? "" : "Güncelleme için lambayı şarj istasyonuna yerleştir.");
       server_->sendHeader("Cache-Control", "no-store");
       server_->sendHeader("X-Frame-Options", "DENY");
       server_->send(200, "text/html; charset=utf-8", page);
@@ -289,6 +294,7 @@ void LampOta::uploadChunk() {
   auto& raw = server_->raw();
   if (raw.status == RAW_START) {
     requestOk_ = false;
+    if (!powered_) { fail("HATA:PIL DUSUK"); return; }
     if (!localHost(*server_) || server_->header("X-Lamp-Session") != session_ || expired() || ready_) return;
     size_t offset, size;
     const int length = server_->clientContentLength();
