@@ -223,6 +223,33 @@
   .eksen+.line { margin-bottom:18px }
   .deger { width:34px; font-size:17px; color:var(--gold) }
   #cubuklar .anahtar { margin-top:0; padding:9px 0; gap:6px; font-size:14px }
+  #wbPanel .inner { padding-top:0 }
+  #wbEtiket { font-weight:600; font-size:16px }
+  #wbBul { font-size:13px }
+  #wbCubuklar { display:grid; grid-template-columns:repeat(var(--sutun,4),minmax(0,1fr)); gap:8px; margin:5px 0 10px }
+  #wbCubuklar button { gap:9px; padding:0; height:50px; font-variant-numeric:tabular-nums }
+  #wbCubuklar button[aria-pressed=true] { color:var(--gold); background:#342d23; border-color:#d9b77e }
+  #wbCubuklar button:before { content:""; width:6px; height:23px; background:var(--wb); border-radius:4px; box-shadow:0 0 0 1px #ffffff29,0 0 10px color-mix(in srgb,var(--wb) 30%,transparent) }
+  .wbKanal { display:grid; grid-template-columns:52px 1fr 44px; align-items:center; gap:12px; font-size:14px }
+  #wbKontrol .wbKanal label { margin:0 }
+  .wbKanal output { text-align:right; font-variant-numeric:tabular-nums }
+  .wbKanal input { height:44px }
+  #wbR { --active:#ff8f86 }
+  #wbG { --active:#88d8a7 }
+  #wbB { --active:#86b6ff }
+  #wbTon { margin-top:9px; padding:15px 0 2px; border-top:1px solid var(--stroke) }
+  #wbTon .line label { font-size:14px; margin:0 }
+  #wbTon .line output { font-size:14px; color:#a6d4ff }
+  #wbT { display:block; height:40px; --track:linear-gradient(90deg,#9884fe,#63cfe2) }
+  #wbTon p { margin:0 }
+  #wbMavi { background:#b5d4ff; color:#10223a }
+  #wbKontrol .izgara { margin:12px 0 6px }
+  #wbKontrol .izgara button { font-size:13px }
+  #wbKontrol .wbSifir { margin:0; border-top:1px solid var(--stroke) }
+  #wbTum { color:var(--dim) }
+  #wbDurum { color:#a4ceaf; min-height:1.55em }
+  #wbDurum[data-durum=hata] { color:#ffada7 }
+  #wbDurum[data-durum=bekle] { color:var(--gold) }
   #log { font:12px/1.65 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:280px; overflow:auto }
   #log:empty:after { content:"Bu oturumda henüz işlem yok."; color:var(--dim) }
   .rehber { margin:12px 0; color:var(--dim) }
@@ -443,6 +470,7 @@
 <symbol id="i-lamp" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M7 7h10M7 17h10M2 12h2m16 0h2"/></symbol>
 <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M9 13h6m-6 4h4"/></symbol>
 <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></symbol>
+<symbol id="i-rgb" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5.5"/><circle cx="8" cy="15" r="5.5"/><circle cx="16" cy="15" r="5.5"/></symbol>
 </defs></svg>
 <header><div class="frame bar">
   <div class="brand">
@@ -795,6 +823,44 @@
   <p class="not">Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa
      üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)</p></div>
           </details>
+          <details id="wbPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-rgb"/></svg> Çubuk renk kalibrasyonu <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+            <div class="inner">
+              <p class="not" id="wbNot"></p>
+              <div id="wbKontrol" hidden>
+                <div class="line">
+                  <span id="wbEtiket"></span>
+                  <button class="link" id="wbBul"><svg aria-hidden="true" class="icon"><use href="#i-eye"/></svg>Çubuğu bul</button>
+                </div>
+                <div id="wbCubuklar" role="group" aria-label="Kalibre edilecek çubuk"></div>
+                <p class="not">Numaralar kablo sırasını izler. <b>Çubuğu bul</b> ile yalnızca seçtiğin çubuk 3 saniye mavi yanar.</p>
+                <div role="group" aria-labelledby="wbEtiket">
+                  <div class="wbKanal"><label for="wbR">Kırmızı</label><input id="wbR" type="range" min="0" max="100" value="100"><output for="wbR" id="vWbR">%100</output></div>
+                  <div class="wbKanal"><label for="wbG">Yeşil</label><input id="wbG" type="range" min="0" max="100" value="100"><output for="wbG" id="vWbG">%100</output></div>
+                  <div class="wbKanal"><label for="wbB">Mavi</label><input id="wbB" type="range" min="0" max="100" value="100"><output for="wbB" id="vWbB">%100</output></div>
+                  <div id="wbTon" hidden>
+                    <div class="line"><label for="wbT">Mavi tonunu düzelt</label><output for="wbT" id="vWbT">%0</output></div>
+                    <input id="wbT" type="range" min="0" max="20" value="0" aria-describedby="wbTonNot">
+                    <p class="not" id="wbTonNot">Mavi mora çalıyorsa değeri azar azar artır. Bu ayar, mavi ışığın bir kısmını yeşile çevirir.</p>
+                    <div class="izgara">
+                      <button id="wbHam" class="ikincil">Nötr mavi</button>
+                      <button id="wbMavi">Ayarlı mavi</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="izgara">
+                  <button id="wbNotr" class="ikincil">Nötr beyaz</button>
+                  <button id="wbBeyaz">Ayarlı beyaz</button>
+                </div>
+                <p class="not">Nötr ışıkta düzeltme kapalıdır. Ayarlı ışıkta tüm çubukların renk dengesini karşılaştır. Her test 3 saniye sürer.</p>
+                <p id="wbDurum" class="not" role="status"></p>
+                <div class="izgara wbSifir">
+                  <button id="wbSifirla" class="link">Bu çubuğu sıfırla</button>
+                  <button id="wbTum" class="link">Tümünü sıfırla</button>
+                </div>
+                <p class="not">Her kanal %100’de kendi ışığını korur. Fazla gelen rengi küçük adımlarla kıs. Lamba bu ayarları tüm ambiyans efektlerinde kullanır. Çağrı ışığı değişmez.</p>
+              </div>
+            </div>
+          </details>
         </section>
         <section id="bolumKomut" class="gizli">
           <details><summary><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg> Güç ve bakım <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
@@ -819,7 +885,7 @@
           <details id="otaPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg> Yazılım güncelleme <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary><div class="inner">  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
   <details class="rehber">
     <summary>Wi-Fi ile güncelleme adımları</summary>
-    <p>Bu ağ yalnızca güncelleme içindir. Işık ayarları için Bluetooth kullan. Pil ölçümü kapalıysa 5.0.0-rc2’de Wi-Fi ile yükleme için lambayı istasyona koy.</p>
+    <p>Bu ağ yalnızca güncelleme içindir. Işık ayarları için Bluetooth kullan. 5.0.0-rc2 ve 5.0.0-rc3 sürümlerinde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
     <ol>
       <li>Uygulama dosyasını telefona kaydet. Bu ayar sayfasını Android’de Chrome, iPhone’da Bluefy içinde aç.</li>
       <li><b>Wi-Fi’yi aç</b> düğmesine dokun. Çıkan ağ adını ve şifreyi kullan. Ağ geçicidir.</li>
@@ -830,7 +896,7 @@
     </ol>
     <p>Ağı göremiyorsan lambanın açık olduğunu kontrol et. Ağı kapatıp tekrar aç. Yükleme yarıda kalırsa tekrar denemeden önce sürümü kontrol et.</p>
   </details>
-  <p id="wifiGucNotu" class="not" hidden>5.0.0-rc2’de pil ölçümü kapalıysa istasyon dışında önce <b>Güç ve bakım</b> bölümünden <b>Uykuya al</b> ve 2 saniye bekle. Wi-Fi ile yazılım yüklemek için istasyon gerekir. Ağ kapandıktan sonra <b>Uyandır</b> düğmesine dokun.</p>
+  <p id="wifiGucNotu" class="not" hidden>Pil ölçümü kapalı. İstasyon dışında önce <b>Güç ve bakım</b> bölümünden <b>Uykuya al</b> ve 2 saniye bekle. Wi-Fi ile yazılım yüklemek için istasyon gerekir. Ağ kapandıktan sonra <b>Uyandır</b> düğmesine dokun.</p>
   <button id="btnWifi" style="margin-top:10px">Wi-Fi’yi aç</button>
   <div id="wifiBilgi" class="not gizli"></div>
   <button id="btnWifiKapat" class="ikincil gizli" style="margin-top:8px">Lambanın Wi-Fi ağını kapat</button>
@@ -886,9 +952,9 @@
   <ol><li>Mac ve Android’de Chrome, iPhone’da <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> kullan. Bluetooth erişimine izin ver.</li>
   <li>Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. Mavi ışık yanıp söndüğünde lambayı listede ara.</li>
   <li>Diğer cihazlardaki bağlantıyı kapat. <b>Lambaya bağlan</b> ile listeden lambanı seç ve PIN’ini gir.</li></ol>
-  <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2’de 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
-  <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2’de bu sınır yok.</p>
-  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir. 5.0.0-rc2’de pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
+  <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2 ve 5.0.0-rc3 sürümlerinde 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
+  <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2 ve 5.0.0-rc3 sürümlerinde bu sınır yok.</p>
+  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir. 5.0.0-rc2 ve 5.0.0-rc3 sürümlerinde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
   <p class="not">Önizlemede denediğin ayarlar bağlanınca uygulanmaz. Lamba bağlandıktan sonra düzenlediğin ayarlar otomatik kaydedilir.</p>
   <button class="ikincil son" data-close>Anladım</button>
 </dialog>
@@ -1173,6 +1239,7 @@ function kapat(s, neden) {
   clearTimeout(s.gecikme);
   clearTimeout(s.bosSaat);
   clearTimeout(s.wifiSaat);
+  clearTimeout(s.wbSaat);
   s.temizlik.forEach(fn => fn());
   s.iptal?.(new Error(neden));
   try { s.cihaz?.gatt?.disconnect(); } catch (_) {}
@@ -1194,6 +1261,7 @@ function kapat(s, neden) {
   $('uykuNotu').hidden=$('wifiGucNotu').hidden=true;
   $('yumusatma').hidden=true;
   $('df').value='0';
+  wbKur(null);
   $('panelCihaz').querySelectorAll('details').forEach(d=>d.open=false);
   kilitle(false);
   sifirla();
@@ -1207,6 +1275,7 @@ function kilitle(kilit) {
   $('cihazBaglan').disabled = kilit || $('btnBaglan').disabled;
   if (!kilit && aktif && !aktif.ota) $('dosya').disabled = true;
   $('btnOta').disabled = kilit || !aktif?.ota || !$('dosya').files.length;
+  if (!kilit) wbKilitle();
 }
 
 // Bir GATT işlemi zaman aşımına uğrarsa geç gelebilecek cevabı yeni komuta mal etme.
@@ -1287,7 +1356,7 @@ function durumGeldi(s, metin) {
   if (d.ist!=null) s.ist=d.ist;
   if (d.ota!=null) {
     const aktarim = /^\d+\/[1-9]\d*$/.test(d.ota);
-    if (s.uzakOta!==aktarim) { s.uzakOta=aktarim; bosSureUyarisi(s); }
+    if (s.uzakOta!==aktarim) { s.uzakOta=aktarim; bosSureUyarisi(s); wbKilitle(); }
   }
   if (d.wifi === '1') {
     s.wifiOnay = true;
@@ -1452,10 +1521,164 @@ async function ayarlariOku(s) {
     throw new Error('Eksik veya geçersiz ayar yanıtı.');
   // Yumuşatma yalnızca destekleyen cihazlarda değiştirilir. Eski sürüme df gönderme.
   if (!(parseInt(a.fw,10)>=5 && a.fw!=='5.0.0-rc1' && /^(?:0|[1-9]\d?|100)$/.test(a.df))) delete a.df;
+  // Her kanal yüzde 0–100, her çubuk 3 bayt. Eksik veriyi varsayılanlarla tamamlama.
+  if (!wbSurumu(a.fw) || !/^(?:[0-5][0-9a-f]|6[0-4]){24}$/.test(a.wb)) delete a.wb;
+  if (!a.wb || !/^(?:0[0-9a-f]|1[0-4]){8}$/.test(a.bt)) delete a.bt;
   s.sonOkunan=a;
+  if (s.hazir && (!a.wb || (s.bt && !a.bt))) wbKur(s);
   wifiGucGoster(s);
   return a;
 }
+
+// Kazançların sırası fiziksel veri hattını izler. Yön ayarı veya sahne seçimi bunu değiştirmez.
+const wbKanallar = ['wbR','wbG','wbB'];
+function wbSurumu(fw) {
+  return parseInt(fw,10)>=5 && !['5.0.0-rc1','5.0.0-rc2'].includes(fw);
+}
+function wbMesaj(metin, durum='ok') {
+  clearTimeout(aktif?.wbSaat);
+  $('wbDurum').textContent=metin;
+  $('wbDurum').dataset.durum=durum;
+}
+function wbKilitle() {
+  const s=aktif;
+  const kilit=!s?.wb || !s.sonOkunan?.wb || s.sonOkunan.led!==$('led').value ||
+    s.guncelleme || s.uzakOta || s.kapatiliyor || s.wbTest;
+  $('wbKontrol').querySelectorAll('button,input').forEach(el=>el.disabled=!!kilit);
+  if (!s?.bt) $('wbTon').querySelectorAll('button,input').forEach(el=>el.disabled=true);
+}
+function wbKur(s) {
+  const a=s?.sonOkunan;
+  const sayi=a?.wb ? +a.led/8 : 0;
+  const liste=$('wbCubuklar');
+  $('wbNot').hidden=!!sayi;
+  $('wbKontrol').hidden=!sayi;
+  $('wbTon').hidden=!a?.bt;
+  if (s) { s.wb=a.wb; s.bt=a.bt; }
+  if (!sayi) {
+    liste.replaceChildren();
+    $('wbNot').textContent=!s?'':wbSurumu(a.fw)
+      ?'Renk kalibrasyonu verisi eksik veya geçersiz. Lambaya yeniden bağlan.'
+      :'Çubukları ayrı ayarlamak için lambaya 5.0.0-rc3 veya daha yeni bir sürüm yüklenmeli.';
+    $('wbEtiket').textContent='';
+    wbMesaj('');
+    wbKanallar.forEach(id=>$(id).value='100');
+    $('wbT').value='0';
+    wbKilitle();
+    return;
+  }
+  s.wbSecim=Math.min(s.wbSecim??0,sayi-1);
+  if (liste.childElementCount!==sayi) {
+    liste.replaceChildren();
+    liste.style.setProperty('--sutun',Math.min(4,sayi));
+    for (let i=0;i<sayi;++i) {
+      const b=document.createElement('button');
+      b.className='ikincil';
+      b.dataset.bar=b.textContent=String(i+1);
+      b.setAttribute('aria-label',(i+1)+'. çubuk');
+      b.onclick=()=>{
+        if (s!==aktif || b.disabled || !s.wb) return;
+        s.wbSecim=i;
+        wbGoster(s);
+      };
+      liste.append(b);
+    }
+  }
+  wbGoster(s);
+  wbKilitle();
+}
+function wbGoster(s) {
+  const i=s.wbSecim;
+  const ton=j=>s.bt ? parseInt(s.bt.slice(2*j,2*j+2),16) : 0;
+  $('wbEtiket').textContent=(i+1)+'. çubuk';
+  for (const b of $('wbCubuklar').children) {
+    const j=+b.dataset.bar-1;
+    b.setAttribute('aria-pressed',String(j===i));
+    // Beyaz örneğinde önce mavi tonunu, sonra RGB kazançlarını uygula.
+    const [r,g,blue]=s.wb.slice(6*j,6*j+6).match(/../g).map(v=>parseInt(v,16));
+    const t=ton(j)/100;
+    b.style.setProperty('--wb','rgb('+r+'%,'+g*(1+t)+'%,'+blue*(1-t)+'%)');
+  }
+  [...wbKanallar,'wbT'].forEach((id,k)=>{
+    const n=6*i+2*k;
+    const el=$(id), v=id==='wbT'?ton(i):parseInt(s.wb.slice(n,n+2),16);
+    el.value=v;
+    const out=$('vWb' + id.slice(-1));
+    out.textContent='%'+v;
+    el.setAttribute('aria-valuetext',out.textContent);
+    el.style.setProperty('--pct',(v*100/el.max)+'%');
+  });
+}
+function wbDegistir(tumu=false) {
+  const s=aktif;
+  if (!s?.hazir || !s.wb || !s.sonOkunan?.wb || $('wbR').disabled ||
+      s.sonOkunan.led!==$('led').value || s.guncelleme || s.kapatiliyor) return;
+  const hex=id=>(+$(id).value).toString(16).padStart(2,'0');
+  const sayi=+s.sonOkunan.led/8;
+  // Kullanılmayan çubukların değerleri, LED sayısı tekrar artırıldığında da korunur.
+  function degistir(veri, renk, sifir) {
+    const n=renk.length, i=n*s.wbSecim;
+    return tumu ? sifir.repeat(sayi)+veri.slice(n*sayi) : veri.slice(0,i)+renk+veri.slice(i+n);
+  }
+  const wb=degistir(s.wb,wbKanallar.map(hex).join(''),'646464');
+  const bt=s.bt && degistir(s.bt,hex('wbT'),'00');
+  if (wb===s.wb && bt===s.bt) return;
+  s.wb=wb;
+  s.bt=bt;
+  wbGoster(s);
+  wbMesaj('Lambaya kaydediliyor…','bekle');
+  beklet('wb','wb='+wb+(bt?';bt='+bt:''));
+}
+for (const id of wbKanallar) $(id).oninput=()=>wbDegistir();
+$('wbT').oninput=()=>{ if (!$('wbT').disabled) wbDegistir(); };
+$('wbSifirla').onclick=()=>{
+  wbKanallar.forEach(id=>$(id).value='100');
+  $('wbT').value='0';
+  wbDegistir();
+};
+$('wbTum').onclick=()=>{
+  if (confirm('Görünen tüm çubukların renk düzeltmeleri sıfırlansın mı?')) wbDegistir(true);
+};
+
+// Özel komutlar NVS'ye yazmaz. Testten üç saniye sonra ESP32 kendiliğinden ambiyansa döner.
+async function wbDene(kod) {
+  const s=aktif;
+  if (!s?.hazir || !s.wb || $('wbBul').disabled || s.guncelleme || s.kapatiliyor) return;
+  if ((kod==='WB_HAM' || kod==='WB_MAVI') && !s.bt) return;
+  const i=s.wbSecim+1, beklenen=s.wb, ton=s.bt;
+  s.wbTest=true;
+  wbKilitle();
+  kaydet(s);
+  try {
+    await sirala(s,async()=>{
+      const a=await ayarlariOku(s);
+      kontrol(s);
+      if (!a.wb || a.wb!==beklenen || a.bt!==ton || a.led!==$('led').value || s.degisiklik.has('led') || s.ledHata) {
+        wbKur(s);
+        throw new Error('Çubuk ayarları doğrulanamadı. LED sayısını ve renk ayarlarını kontrol et.');
+      }
+      if (s.guncelleme || s.uzakOta || s.kapatiliyor || (s.mod && s.mod!=='NORMAL'))
+        throw new Error('Test için lambayı normal moda getir.');
+      await istek(s,kod==='WB_BUL'?kod+':'+i:kod,'OK:'+kod);
+      kontrol(s);
+      const ad={WB_BUL:i+'. çubuk',WB_NOTR:'Nötr beyaz',WB_BEYAZ:'Ayarlı beyaz',WB_HAM:'Nötr mavi',WB_MAVI:'Ayarlı mavi'}[kod];
+      wbMesaj(ad+' testi başladı. 3 saniye sürer.');
+      s.wbSaat=setTimeout(()=>{ if (s===aktif) wbMesaj(''); },3000);
+      log(ad+' testi başladı.');
+    });
+  } catch (e) {
+    if (s===aktif) wbMesaj('Test başlatılamadı. '+e.message,'hata');
+  } finally {
+    s.wbTest=false;
+    if (s===aktif) wbKilitle();
+  }
+}
+$('wbBul').onclick=()=>wbDene('WB_BUL');
+$('wbBeyaz').onclick=()=>wbDene('WB_BEYAZ');
+$('wbNotr').onclick=()=>wbDene('WB_NOTR');
+$('wbMavi').onclick=()=>wbDene('WB_MAVI');
+$('wbHam').onclick=()=>wbDene('WB_HAM');
+
 function yonleriGoster() {
   const s = aktif;
   const ozel = s?.ym != null && $('dz').value === '3';
@@ -1512,6 +1735,7 @@ function ekranaYaz(a) {
   $('dFw').textContent = a.fw || '–';
   $('masaBaslik').textContent=a.ad||'Lamba';
   yonleriGoster();
+  wbKur(aktif);
   sifirla();
 }
 
@@ -1553,7 +1777,11 @@ function kaydet(s) {
     let okunan;
     const hedef = ayristir([...bekleyen.values()].join(';'));
     try {
-      for (const metin of bekleyen.values()) await istek(s, metin, 'OK:AYAR', s.ayar);
+      for (const [key,metin] of bekleyen) {
+        if (key==='wb' && (s.uzakOta || !s.sonOkunan?.wb || !!s.sonOkunan.bt!==!!hedef.bt))
+          throw new Error('Çubuk renk kalibrasyonu desteklenmiyor.');
+        await istek(s, metin, 'OK:AYAR', s.ayar);
+      }
       const a = okunan = await ayarlariOku(s);
       kontrol(s);
       const uyusmayan = Object.keys(hedef).filter(k => a[k] !== hedef[k]);
@@ -1561,8 +1789,10 @@ function kaydet(s) {
         throw new Error('Lambadaki değer farklı (' + uyusmayan.join(', ') + '). Cihaz ' + a.led + ' LED bildiriyor.');
       }
       if (bekleyen.has('led') || bekleyen.has('dz')) { s.ledHata = false; ledGoster(a); }
+      if (bekleyen.has('wb') && a.wb===s.wb && a.bt===s.bt) wbMesaj('Lambaya kaydedildi.');
       if (!s.degisiklik.size && s.sonGrup===bekleyen) {
         if (s.yenile) { ekranaYaz(a); s.yenile=false; }
+        else if (a.wb) wbKur(s);
         $('masaBaslik').textContent=a.ad||'Lamba';
         senkron('Lambaya kaydedildi.');
       }
@@ -1586,6 +1816,7 @@ function kaydet(s) {
         s.ledHata = true;
         $('ledDurum').textContent = 'Ayar doğrulanamadı. ' + e.message;
       }
+      if (bekleyen.has('wb') && !s.degisiklik.has('wb')) wbMesaj('Kalibrasyon doğrulanamadı. '+e.message,'hata');
       senkron('Ayar doğrulanamadı. '+(e?.message||'Tekrar bağlan.'),'hata');
       bildir('Ayar doğrulanamadı. ' + (e?.message||'Tekrar bağlan.'));
     }
@@ -1611,7 +1842,7 @@ for (const [id, key] of Object.entries({kirmiziParlak:'kp',led:'led',onay:'onay'
   $(id).oninput = () => {
     if (key==='kp') ters=true;
     degerleriYaz();
-    if (id === 'led') yonleriGoster();
+    if (id === 'led') { yonleriGoster(); wbKilitle(); }
     beklet(key,key+'='+$(id).value);
   };
 }
@@ -1692,12 +1923,15 @@ function wifiTemizle(s) {
   goster('wifiBilgi', false);
   goster('btnWifiKapat', false);
 }
+function gucOnayiGerekli(s) {
+  return ['5.0.0-rc2','5.0.0-rc3'].includes(s.sonOkunan?.fw) && s.sonOkunan.po==='0';
+}
 function wifiUykuGerekli(s) {
-  return s.sonOkunan?.fw==='5.0.0-rc2' && s.sonOkunan.po==='0' && s.ist!=='1' && s.mod!=='KAPALI';
+  return gucOnayiGerekli(s) && s.ist!=='1' && s.mod!=='KAPALI';
 }
 function wifiGucGoster(s) {
   if (s!==aktif) return;
-  $('wifiGucNotu').hidden = s.sonOkunan?.fw!=='5.0.0-rc2' || s.sonOkunan.po!=='0';
+  $('wifiGucNotu').hidden = !gucOnayiGerekli(s);
   if (!wifiUykuGerekli(s)) $('uykuNotu').hidden=true;
 }
 islem('btnWifi', async s => {
@@ -1850,7 +2084,7 @@ $('btnOta').onclick = async () => {
     }
     await sirala(s, async () => {
       // Yalnızca bağlı cihazın son doğrulanan ayarı geçerlidir. Her deneme ayrı onay ister.
-      const hariciGuc = s.sonOkunan?.fw==='5.0.0-rc2' && s.sonOkunan.po==='0' && s.ist!=='1';
+      const hariciGuc = gucOnayiGerekli(s) && s.ist!=='1';
       if (hariciGuc && !confirm('Pil ölçümü kapalı ve istasyon bağlantısı doğrulanamadı. Harici güç kablosunun lambaya takılı olduğunu ve güncelleme boyunca kesintisiz güç sağlayacağını onaylıyor musun? Emin değilsen iptal et.')) {
         $('otaYazi').textContent = 'Güncelleme iptal edildi.';
         return;
