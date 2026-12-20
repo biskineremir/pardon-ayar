@@ -143,9 +143,10 @@
   #efektler button .icon { width:24px; height:24px; stroke-width:1.55; color:#d8dad7 }
   #efektler button[aria-pressed=true] { border-color:#d9b77e; color:var(--gold); background:#342d23 }
   #efektler button[aria-pressed=true] .icon { color:var(--gold) }
-  #hiz { margin-top:22px }
-  #hiz label,#hiz output { font-size:14px }
-  #hiz input { margin-top:5px }
+  #hiz,#yumusatma { margin-top:22px }
+  #hiz label,#hiz output,#yumusatma label,#yumusatma output { font-size:14px }
+  #hiz input,#yumusatma input { margin-top:5px }
+  #yumusatma .not { margin:0 }
   .effectBlock .mini { margin-left:auto; text-align:right }
   .scenes { margin-top:clamp(30px,4.5vh,50px) }
   .scenes h2 { font-size:22px }
@@ -712,6 +713,11 @@
             <div class="line"><label for="eh">Efekt hızı</label><output for="eh" id="vEh"></output></div>
             <input id="eh" type="range" min="1" max="10" value="5">
           </div>
+          <div id="yumusatma" hidden>
+            <div class="line"><label for="df">Işığı yumuşat</label><output for="df" id="vDf">%0</output></div>
+            <input id="df" type="range" min="0" max="100" value="0" aria-describedby="dfNot">
+            <p class="not" id="dfNot">Gövdenin uçlarındaki geçişi yumuşatır ve efektlerde komşu LED’ler arasındaki parlaklık farkını azaltır. Çubuklar arasındaki fiziksel boşluğu kapatmaz.</p>
+          </div>
         </div>
       </section>
       <section id="panelCagri" hidden aria-label="Servis çağrısı">
@@ -812,6 +818,7 @@
           <details id="otaPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg> Yazılım güncelleme <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary><div class="inner">  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
   <details class="rehber">
     <summary>Wi-Fi ile güncelleme adımları</summary>
+    <p>Bu ağ yalnızca güncelleme içindir. Işık ayarları için Bluetooth kullan. Pil ölçümü kapalıysa 5.0.0-rc2’de Wi-Fi ile yükleme için lambayı istasyona koy.</p>
     <ol>
       <li>Uygulama dosyasını telefona kaydet. Bu ayar sayfasını Android’de Chrome, iPhone’da Bluefy içinde aç.</li>
       <li><b>Wi-Fi’yi aç</b> düğmesine dokun. Çıkan ağ adını ve şifreyi kullan. Ağ geçicidir.</li>
@@ -875,8 +882,11 @@
 <dialog id="yardimPanel" aria-labelledby="yardimBaslik">
   <div class="line"><h2 id="yardimBaslik">Lambaya bağlan</h2><button class="circle" data-close aria-label="Kapat"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button></div>
   <ol><li>Mac ve Android’de Chrome, iPhone’da <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> kullan. Bluetooth erişimine izin ver.</li>
-  <li>Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. Mavi yanıp söndüğünde üç dakika boyunca görünür.</li>
+  <li>Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. Mavi ışık yanıp söndüğünde lambayı listede ara.</li>
   <li>Diğer cihazlardaki bağlantıyı kapat. <b>Lambaya bağlan</b> ile listeden lambanı seç ve PIN’ini gir.</li></ol>
+  <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2’de 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
+  <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2’de bu sınır yok.</p>
+  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir.</p>
   <p class="not">Önizlemede denediğin ayarlar bağlanınca uygulanmaz. Lamba bağlandıktan sonra düzenlediğin ayarlar otomatik kaydedilir.</p>
   <button class="ikincil son" data-close>Anladım</button>
 </dialog>
@@ -1133,11 +1143,33 @@ function dinle(s, hedef, tur, fn) {
   hedef.addEventListener(tur, fn);
   s.temizlik.push(() => hedef.removeEventListener(tur, fn));
 }
+// 4.3.3’te yalnızca GATT yazmaları boşta kalma sayacını yeniler.
+// Uyarı tamamen yereldir. Bağlantıyı açık tutmak için komut gönderme.
+function bosSureli(s) {
+  return s.hazir && s.sonOkunan?.fw==='4.3.3-idf' && !s.guncelleme && !s.uzakOta;
+}
+function bosSureUyarisi(s) {
+  if (s!==aktif || !s.hazir) return;
+  clearTimeout(s.bosSaat);
+  $('baglantiNotu').textContent='';
+  if (!bosSureli(s) || s.kapatiliyor) return;
+  const kalan = s.sonYazma + 9*60000 - Date.now();
+  if (kalan>0) s.bosSaat=setTimeout(()=>bosSureUyarisi(s),kalan);
+  else $('baglantiNotu').textContent='Son komutun üzerinden 9 dakika geçti. Lamba 10 dakika işlem yapılmadığında Bluetooth bağlantısını kapatır. Kaydedilen ayarların korunur.';
+}
+function kopusNotu(s) {
+  if (s.tamam) return 'Güncelleme tamamlandı. Yeniden bağlanıp sürümü kontrol et.';
+  if (s.guncelleme || s.uzakOta) return 'Güncelleme sırasında bağlantı kesildi. Yeniden bağlanıp sürümü kontrol et.';
+  const eski = bosSureli(s) && Date.now()-s.sonYazma >= 599000;
+  const neden = eski ? '10 dakika işlem yapılmadığı için lamba bağlantıyı kapatmış olabilir.' : 'Bluetooth bağlantısı kesildi.';
+  return neden+' “Lambaya bağlan” ile tekrar dene. Listede yoksa lambayı üç kez hızlıca ters çevirip düzelt.';
+}
 function kapat(s, neden) {
   if (s !== aktif) return;
   aktif = null;
   taslakKapat();
   clearTimeout(s.gecikme);
+  clearTimeout(s.bosSaat);
   clearTimeout(s.wifiSaat);
   s.temizlik.forEach(fn => fn());
   s.iptal?.(new Error(neden));
@@ -1157,6 +1189,8 @@ function kapat(s, neden) {
   $('zNokta').hidden=true;
   $('ad').value=''; $('masaBaslik').textContent='Lamba';
   $('po').checked=false;
+  $('yumusatma').hidden=true;
+  $('df').value='0';
   $('panelCihaz').querySelectorAll('details').forEach(d=>d.open=false);
   kilitle(false);
   sifirla();
@@ -1236,6 +1270,7 @@ async function istek(s, mesaj, kod, kanal = s.komut, ms = 9000) {
       // Bildirim yazma tamamlanmadan da gelebilir. İkisi de bitmeden sırayı bırakma.
       const [sonuc, iletim] = await Promise.allSettled([cevap, Promise.resolve()
         .then(() => yaz(kanal, mesaj))
+        .then(() => { s.sonYazma=Date.now(); bosSureUyarisi(s); })
         .catch(e => { s.bekleyen?.red(e); throw e; })]);
       if (iletim.status === 'rejected') throw new Error('Bluetooth yazma işlemi başarısız.');
       if (sonuc.status === 'rejected') throw sonuc.reason;
@@ -1246,6 +1281,11 @@ async function istek(s, mesaj, kod, kanal = s.komut, ms = 9000) {
 function durumGeldi(s, metin) {
   if (s !== aktif) return;
   const d = ayristir(metin);
+  if (d.ist!=null) s.ist=d.ist;
+  if (d.ota!=null) {
+    const aktarim = /^\d+\/[1-9]\d*$/.test(d.ota);
+    if (s.uzakOta!==aktarim) { s.uzakOta=aktarim; bosSureUyarisi(s); }
+  }
   if (d.wifi === '1') {
     s.wifiOnay = true;
     if ($('agUyari')) $('agUyari').textContent = 'Lamba ağı açık.';
@@ -1304,10 +1344,7 @@ async function baglan(tum) {
     const secim = tum ? {acceptAllDevices:true} : {filters:[{services:[SERVIS]}, {namePrefix:'Pardon'}]};
     const cihaz = s.cihaz = await navigator.bluetooth.requestDevice({...secim, optionalServices:[SERVIS]});
     kontrol(s);
-    dinle(s, cihaz, 'gattserverdisconnected', () =>
-      kapat(s, s.tamam ? 'Güncelleme tamamlandı. Yeniden bağlanıp sürümü kontrol et.' :
-        s.guncelleme ? 'Güncelleme sırasında bağlantı kesildi. Yeniden bağlanıp sürümü kontrol et.' :
-        'Bağlantı kesildi. Lamba görünürken tekrar bağlan.'));
+    dinle(s, cihaz, 'gattserverdisconnected', () => kapat(s, kopusNotu(s)));
     bildir('Lambaya bağlanılıyor…');
     asama = 'Bluetooth bağlantısı';
     const sunucu = await sureli(s, async () => {
@@ -1387,7 +1424,7 @@ async function pinGir() {
     goster('pinAlani', false);
     bolumler.forEach(id => goster(id, true));
     $('cihazBos').hidden=true;
-    $('baglantiNotu').textContent='';
+    bosSureUyarisi(s);
     senkron('Ayarlar okundu. Değişiklikler otomatik kaydedilir.');
     log('Lambanın ayarları okundu.');
     sifirla();
@@ -1408,6 +1445,8 @@ async function ayarlariOku(s) {
       !['onay','gec','ses'].every(k => /^\d+$/.test(a[k])) ||
       (a.dz != null && !/^[012]$/.test(a.dz) && !(a.dz === '3' && a.ym != null)))
     throw new Error('Eksik veya geçersiz ayar yanıtı.');
+  // Yumuşatma yalnızca destekleyen cihazlarda değiştirilir. Eski sürüme df gönderme.
+  if (!(parseInt(a.fw,10)>=5 && a.fw!=='5.0.0-rc1' && /^(?:0|[1-9]\d?|100)$/.test(a.df))) delete a.df;
   s.sonOkunan=a;
   return a;
 }
@@ -1454,6 +1493,8 @@ function ekranaYaz(a) {
   const hex = n => (+n).toString(16).padStart(2, '0');
   $('sariRenk').value = '#' + hex(a.sr) + hex(a.sg) + hex(a.sb);
   $('sariParlak').value = a.sp; $('kirmiziParlak').value = a.kp;
+  $('yumusatma').hidden=a.df==null;
+  $('df').value=a.df ?? '0';
   aktif.ym = a.ym == null ? null : +a.ym;
   $('dz').querySelector('[value="3"]')?.remove();
   if (aktif.ym != null) $('dz').add(new Option('Her çubuğu ayrı ayarla', '3'));
@@ -1473,6 +1514,7 @@ function degerleriYaz() {
   $('vKirmiziParlak').textContent = yuzde(+$('kirmiziParlak').value);
   $('vLed').textContent = $('led').value;
   $('vEh').textContent = $('eh').value + ' / 10';
+  $('vDf').textContent = '%' + $('df').value;
   $('vOnay').textContent = (+$('onay').value/1000).toLocaleString('tr') + ' sn';
   const g = +$('gec').value;
   $('vGec').textContent = g < 60 ? g + ' sn' : (g / 60).toLocaleString('tr') + ' dk';
@@ -1552,6 +1594,12 @@ const renkMetni = () => {
 $('sariRenk').oninput = $('sariRenk').onchange = () => isikDegisti('renk');
 $('sariParlak').oninput=()=>isikDegisti('sp');
 $('eh').oninput=()=>isikDegisti('eh');
+// Cihaza özgü ayar. Sahneler ve geri al işlemi bu değeri değiştirmez.
+$('df').oninput=()=>{
+  if (!aktif?.hazir || aktif.sonOkunan?.df==null || $('df').disabled) return;
+  degerleriYaz();
+  beklet('df','df='+$('df').value);
+};
 $('ef').onchange=()=>isikDegisti('ef');
 for (const [id, key] of Object.entries({kirmiziParlak:'kp',led:'led',onay:'onay',gec:'gec'})) {
   $(id).oninput = () => {
@@ -1727,12 +1775,12 @@ $('dosya').onchange = () => {
   $('btnOta').disabled = !f || !aktif?.ota || aktif.guncelleme;
   $('otaYazi').textContent = f ? 'Seçilen dosya ' + f.name + ' (' + f.size + ' bayt)' : '';
 };
-async function aktar(s, veri) {
+async function aktar(s, veri, hariciGuc) {
   const parca = 180;
   const bas = Date.now();
   let yuzde = -1;
   log('Güncelleme başlıyor. Parça boyutu ' + parca + ' bayt.' + (iphone ? ' iOS' : ''));
-  await istek(s, 'OTA:' + veri.length, 'OTA_HAZIR', s.komut, 25000);
+  await istek(s, (hariciGuc ? 'OTA_HARICI:' : 'OTA:') + veri.length, 'OTA_HAZIR', s.komut, 25000);
   for (let i = 0; i < veri.length; i += parca) {
     const son = Math.min(i + parca, veri.length);
     // Bazı iOS uygulamaları alt dizi yerine tüm ArrayBuffer'ı aktarır.
@@ -1757,6 +1805,7 @@ $('btnOta').onclick = async () => {
   const s = aktif, f = $('dosya').files[0];
   if (!s?.hazir || !s.ota || s.guncelleme || !f) return;
   s.guncelleme = true;
+  bosSureUyarisi(s);
   s.otaHata = null;
   kilitle(true);
   $('otaPanel').open=true;
@@ -1778,11 +1827,17 @@ $('btnOta').onclick = async () => {
       return;
     }
     await sirala(s, async () => {
+      // Yalnızca bağlı cihazın son doğrulanan ayarı geçerlidir. Her deneme ayrı onay ister.
+      const hariciGuc = s.sonOkunan?.fw==='5.0.0-rc2' && s.sonOkunan.po==='0' && s.ist!=='1';
+      if (hariciGuc && !confirm('Pil ölçümü kapalı ve istasyon bağlantısı doğrulanamadı. Harici güç kablosunun lambaya takılı olduğunu ve güncelleme boyunca kesintisiz güç sağlayacağını onaylıyor musun? Emin değilsen iptal et.')) {
+        $('otaYazi').textContent = 'Güncelleme iptal edildi.';
+        return;
+      }
       basladi = true;
       goster('otaBar', true);
-      await aktar(s, veri);
+      await aktar(s, veri, hariciGuc);
     });
-    if (aktif === s) kapat(s, 'Güncelleme onaylandı. Lamba yeniden açılınca bağlanıp sürümü kontrol et.');
+    if (basladi && aktif === s) kapat(s, 'Güncelleme onaylandı. Lamba yeniden açılınca bağlanıp sürümü kontrol et.');
   } catch (e) {
     if (aktif !== s) return;
     let hata = e?.message || 'Aktarım tamamlanamadı.';
@@ -1794,7 +1849,7 @@ $('btnOta').onclick = async () => {
     }
     if (s === aktif) { $('otaYazi').textContent = hata; log('Güncelleme durdu. ' + hata); }
   } finally {
-    if (s === aktif) { s.guncelleme = false; kilitle(false); }
+    if (s === aktif) { s.guncelleme = false; kilitle(false); bosSureUyarisi(s); }
   }
 };
 // Ekrandaki önizleme bağlantı istemez. Gerçek ayarlar yalnızca hazır oturumda kuyruğa girer.
