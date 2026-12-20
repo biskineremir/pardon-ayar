@@ -799,6 +799,7 @@
         <section id="bolumKomut" class="gizli">
           <details><summary><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg> Güç ve bakım <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
             <div class="inner">
+              <p class="not" id="uykuNotu" role="status" hidden>Wi-Fi açılırken besleme gerilimi düşebilir. Önce <b>Uykuya al</b> düğmesine dokun. Mod <b>Uykuda</b> olduğunda 2 saniye bekle ve Wi-Fi’yi tekrar aç.</p>
               <div class="izgara"><button id="btnKapat" class="ikincil">Uykuya al</button><button id="btnAc">Uyandır</button></div>
               <p class="not">Uyku modunda ışık, ses ve yön sensörü kapanır. Bluetooth açık kalır.</p>
               <div id="pilSecenek">
@@ -829,6 +830,7 @@
     </ol>
     <p>Ağı göremiyorsan lambanın açık olduğunu kontrol et. Ağı kapatıp tekrar aç. Yükleme yarıda kalırsa tekrar denemeden önce sürümü kontrol et.</p>
   </details>
+  <p id="wifiGucNotu" class="not" hidden>5.0.0-rc2’de pil ölçümü kapalıysa istasyon dışında önce <b>Güç ve bakım</b> bölümünden <b>Uykuya al</b> ve 2 saniye bekle. Wi-Fi ile yazılım yüklemek için istasyon gerekir. Ağ kapandıktan sonra <b>Uyandır</b> düğmesine dokun.</p>
   <button id="btnWifi" style="margin-top:10px">Wi-Fi’yi aç</button>
   <div id="wifiBilgi" class="not gizli"></div>
   <button id="btnWifiKapat" class="ikincil gizli" style="margin-top:8px">Lambanın Wi-Fi ağını kapat</button>
@@ -886,7 +888,7 @@
   <li>Diğer cihazlardaki bağlantıyı kapat. <b>Lambaya bağlan</b> ile listeden lambanı seç ve PIN’ini gir.</li></ol>
   <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2’de 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
   <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2’de bu sınır yok.</p>
-  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir.</p>
+  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir. 5.0.0-rc2’de pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
   <p class="not">Önizlemede denediğin ayarlar bağlanınca uygulanmaz. Lamba bağlandıktan sonra düzenlediğin ayarlar otomatik kaydedilir.</p>
   <button class="ikincil son" data-close>Anladım</button>
 </dialog>
@@ -1189,6 +1191,7 @@ function kapat(s, neden) {
   $('zNokta').hidden=true;
   $('ad').value=''; $('masaBaslik').textContent='Lamba';
   $('po').checked=false;
+  $('uykuNotu').hidden=$('wifiGucNotu').hidden=true;
   $('yumusatma').hidden=true;
   $('df').value='0';
   $('panelCihaz').querySelectorAll('details').forEach(d=>d.open=false);
@@ -1302,9 +1305,11 @@ function durumGeldi(s, metin) {
   if (d.sensor === '0' && d.mod !== 'KAPALI' && !s.sensorUyari) { log('Yön sensörü okunamıyor.'); s.sensorUyari = true; }
   if (d.sensor === '1') s.sensorUyari = false;
   if (d.mod) $('dMod').textContent = { NORMAL: 'Normal', CAGRI: 'Çağrı', ISTASYON: 'Şarj', KAPALI: 'Uykuda' }[d.mod] || d.mod;
-  if (d.rst) $('dRst').textContent = d.rst;
+  if (d.rst) $('dRst').textContent = d.rst==='9' && s.sonOkunan?.fw?.startsWith('5.')
+    ? 'Besleme gerilimi düştü. Wi-Fi’yi açmadan önce güç bağlantısını kontrol et.' : d.rst;
   const mod=s.mod;
   sensorGoster(s,d);
+  wifiGucGoster(s);
   if (s.hazir && s.mod!==mod) ciz();
 }
 
@@ -1448,6 +1453,7 @@ async function ayarlariOku(s) {
   // Yumuşatma yalnızca destekleyen cihazlarda değiştirilir. Eski sürüme df gönderme.
   if (!(parseInt(a.fw,10)>=5 && a.fw!=='5.0.0-rc1' && /^(?:0|[1-9]\d?|100)$/.test(a.df))) delete a.df;
   s.sonOkunan=a;
+  wifiGucGoster(s);
   return a;
 }
 function yonleriGoster() {
@@ -1686,7 +1692,22 @@ function wifiTemizle(s) {
   goster('wifiBilgi', false);
   goster('btnWifiKapat', false);
 }
+function wifiUykuGerekli(s) {
+  return s.sonOkunan?.fw==='5.0.0-rc2' && s.sonOkunan.po==='0' && s.ist!=='1' && s.mod!=='KAPALI';
+}
+function wifiGucGoster(s) {
+  if (s!==aktif) return;
+  $('wifiGucNotu').hidden = s.sonOkunan?.fw!=='5.0.0-rc2' || s.sonOkunan.po!=='0';
+  if (!wifiUykuGerekli(s)) $('uykuNotu').hidden=true;
+}
 islem('btnWifi', async s => {
+  if (wifiUykuGerekli(s)) {
+    $('btnKapat').closest('details').open=true;
+    $('uykuNotu').hidden=false;
+    $('uykuNotu').scrollIntoView({block:'center'});
+    $('btnKapat').focus({preventScroll:true});
+    return;
+  }
   const sonuc = await istek(s, 'WIFI', 'WIFI:', s.komut, 15000);
   kontrol(s);
   const [ssid, sifre, adres] = sonuc.slice(5).split('|');
@@ -1715,7 +1736,8 @@ islem('btnWifiKapat', async s => {
   if (!confirm('Devam eden Wi-Fi aktarımı varsa kesilir. Ağı kapatmak istiyor musun?')) return;
   await istek(s, 'WIFI_KAPAT', 'OK:WIFI_KAPAT');
   wifiTemizle(s);
-  log('Wi-Fi kapandı.');
+  if (s===aktif && s.mod==='KAPALI') bildir('Wi-Fi kapandı. Güç ve bakım bölümünden Uyandır düğmesine dokun.');
+  else log('Wi-Fi kapandı.');
 });
 for (const [id, komut] of Object.entries({btnBul:'BUL',btnYeniden:'YENIDEN',btnKapat:'KAPAT',btnAc:'AC',btnKalibre:'KALIBRE'})) {
   islem(id, async s => {
