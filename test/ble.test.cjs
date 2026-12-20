@@ -17,13 +17,14 @@ after(async () => browser?.close());
 // Bu işlev sayfa betiğinden önce, her test için ayrı bir tarayıcı bağlamında çalışır.
 function sahteLamba(secenek) {
   const iz = [], aktarimlar = [];
-  window.deney = { iz, aktarimlar };
+  window.deney = { iz, aktarimlar, secimSayisi: 0 };
   if (secenek.destekYok) {
     Object.defineProperty(navigator, 'bluetooth', { value: undefined });
     return;
   }
   const ayar = { sr: 255, sg: 98, sb: 17, sp: 100, kp: 200, ses: 1, onay: 1000,
     gec: 120, led: 24, po: 1, ef: 0, eh: 5, dz: 0, ad: 'Masa 1', fw: '4.3', ...secenek.ayar };
+  if (secenek.eskiAyar) { delete ayar.po; delete ayar.dz; }
   window.deney.ayar = ayar;
   const uuid = n => '7a6b000' + n + '-5c1e-4b8e-9f3a-2d1c0e7f9a10';
   const veri = s => new DataView(new TextEncoder().encode(s).buffer);
@@ -69,9 +70,15 @@ function sahteLamba(secenek) {
   ayarlar.writeValueWithResponse = async data => {
     const s = new TextDecoder().decode(data);
     iz.push(s);
+    if (secenek.yazmaHatasi) {
+      secenek.yazmaHatasi=false;
+      throw new DOMException('Yazma hatası', 'NetworkError');
+    }
     for (const alan of s.split(';')) {
       const [k, v] = alan.split('=');
-      if (!(secenek.ledUyusmaz && k === 'led' || secenek.yonUyusmaz && k === 'ym')) ayar[k] = v;
+      if (secenek.ledUyusmaz && k === 'led' || secenek.yonUyusmaz && k === 'ym' ||
+          secenek.renkUyusmaz && ['sr', 'sg', 'sb'].includes(k)) continue;
+      ayar[k] = v;
     }
     bildir('OK:AYAR');
   };
@@ -128,6 +135,7 @@ function sahteLamba(secenek) {
   };
   window.deney.kopar = () => cihaz.gatt.disconnect();
   Object.defineProperty(navigator, 'bluetooth', { value: { async requestDevice() {
+    window.deney.secimSayisi++;
     if (secenek.bluefyIptal?.length) throw secenek.bluefyIptal.shift();
     if (secenek.iptal) {
       secenek.iptal = false;
@@ -154,7 +162,7 @@ async function ac(t, secenek = {}) {
     ? route.fulfill({ path: join(__dirname, '../index.html'), contentType: 'text/html; charset=utf-8' })
     : route.abort());
   await page.addInitScript(sahteLamba, secenek);
-  await page.goto(url);
+  await page.goto(url + (secenek.parca || ''));
   return page;
 }
 
@@ -168,6 +176,17 @@ async function giris(p) {
   await p.click('#btnBaglan');
   await pin(p);
   await p.waitForSelector('#bolumAyar');
+}
+
+// Teknik ayarlar yalnızca ilgili sekme ve bölüm açıldıktan sonra kullanılabilir.
+async function panelAc(p, ad, hedef) {
+  if (!await p.isVisible('#panel' + ad)) await p.click('#nav' + ad);
+  await p.waitForSelector('#panel' + ad);
+  if (!hedef) return;
+  const bolumler = p.locator('details:not([open])').filter({ has: p.locator(hedef) });
+  for (let n = await bolumler.count(); n > 0; n--) {
+    await bolumler.first().locator(':scope > summary').click();
+  }
 }
 
 test('Bluetooth desteği yoksa uyarı görünür, bağlantı devre dışı kalır', async t => {
@@ -219,6 +238,7 @@ test('hatalı PIN düzeltilince ayarlar açılır', async t => {
   assert.equal(await p.isVisible('#bolumAyar'), false);
   await pin(p);
   await p.waitForSelector('#bolumAyar');
+  await panelAc(p, 'Cihaz', '#led');
   assert.equal(await p.inputValue('#led'), '24');
 });
 
@@ -235,13 +255,16 @@ test('ayar okuması tekrarlandığında doğrulanmış PIN yeniden gönderilmez'
 test('OTA karakteristiği bulunmasa da temel ayarlara erişilebilir', async t => {
   const p = await ac(t, { otaYok: true });
   await giris(p);
+  await panelAc(p, 'Cihaz', '#led');
   assert.equal(await p.inputValue('#led'), '24');
+  await panelAc(p, 'Cihaz', '#dosya');
   assert.ok(!await p.isVisible('#dosya') || await p.isDisabled('#dosya'));
 });
 
 test('Wi-Fi şifresi bilgi alanında görünür, günlüğe yazılmaz', async t => {
   const p = await ac(t);
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnWifi');
   await p.click('#btnWifi');
   await p.waitForSelector('#wifiBilgi');
   assert.match(await p.textContent('#wifiBilgi'), /deneme8342/);
@@ -251,6 +274,7 @@ test('Wi-Fi şifresi bilgi alanında görünür, günlüğe yazılmaz', async t 
 test('4.3.3 ağ bilgisi ardından wifi=0 bildirirse uyarır ve kapatma düğmesini korur', async t => {
   const p = await ac(t, {android:true});
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnWifi');
   await p.click('#btnWifi');
   await p.waitForSelector('#wifiBilgi');
   await p.evaluate(() => deney.durum('wifi=0'));
@@ -267,6 +291,7 @@ test('4.3.3 ağ bilgisi ardından wifi=0 bildirirse uyarır ve kapatma düğmesi
 test('açıldığı doğrulanan ağ kapanınca bilgiler hemen silinir', async t => {
   const p = await ac(t);
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnWifi');
   await p.click('#btnWifi');
   await p.waitForSelector('#wifiBilgi');
   await p.evaluate(() => { deney.durum('wifi=1'); deney.durum('wifi=0'); });
@@ -277,7 +302,9 @@ test('açıldığı doğrulanan ağ kapanınca bilgiler hemen silinir', async t 
 test('ardışık iki ayarda ikinci yazma birinci OK:AYAR bildirimini bekler', async t => {
   const p = await ac(t);
   await giris(p);
+  await panelAc(p, 'Isik');
   await p.fill('#sariParlak', '110');
+  await panelAc(p, 'Cagri', '#kirmiziParlak');
   await p.fill('#kirmiziParlak', '190');
   await p.waitForFunction(() => window.deney.iz.filter(s => s === 'OK:AYAR').length === 2);
   const olaylar = (await kayit(p)).filter(s => /^(sp=|kp=|OK:AYAR)/.test(s));
@@ -286,6 +313,7 @@ test('ardışık iki ayarda ikinci yazma birinci OK:AYAR bildirimini bekler', as
 
 // İki DOM olayı arasına sürücü gecikmesi girmesin.
 async function hemenTestEt(p) {
+  await panelAc(p, 'Cihaz', '#btnDizilim');
   await p.evaluate(() => {
     const led = document.getElementById('led');
     led.value = '32';
@@ -311,6 +339,7 @@ test('cihaz 32 yerine 24 LED bildirirse dizilim testi gönderilmez', async t => 
   await giris(p);
   await hemenTestEt(p);
   await p.waitForFunction(() => window.deney.iz.filter(s => s === 'okundu 24').length >= 2);
+  await panelAc(p, 'Cihaz', '#btnBul');
   await p.click('#btnBul');
   await bekle(p, 'OK:BUL');
   const iz = await kayit(p);
@@ -322,6 +351,7 @@ const ozelAyar = { fw: '5.0.0-rc1', led: 32, dz: 3, ym: 10 };
 test('prototipte yalnız birinci ve dördüncü çubuk ters işaretlidir', async t => {
   const p = await ac(t, { android:true, ayar: { ...ozelAyar, ym:9 } });
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
   assert.deepEqual(await p.locator('#cubuklar input').evaluateAll(els => els.map(el => el.checked)),
     [true, false, false, true]);
   await p.click('#btnDizilim');
@@ -331,6 +361,7 @@ test('prototipte yalnız birinci ve dördüncü çubuk ters işaretlidir', async
 test('yönler kablo sırasına göre görünür, LED sayısı değişince diğer bitler korunur', async t => {
   const p = await ac(t, { ayar: ozelAyar });
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
   const kutular = p.locator('#cubuklar input');
   const yonler = () => kutular.evaluateAll(els => els.map(el => el.checked));
   assert.deepEqual(await yonler(), [false, true, false, true]);
@@ -352,6 +383,7 @@ test('yönler kablo sırasına göre görünür, LED sayısı değişince diğer
 test('özel yön ve hızlı kutu seçimleri tek ayarda birlikte doğrulanır', async t => {
   const p = await ac(t, { ayar: { ...ozelAyar, dz: 1, ym: 0 } });
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
   assert.equal(await p.isVisible('#ozelYon'), false);
   await p.evaluate(() => {
     const dz = document.getElementById('dz');
@@ -369,6 +401,7 @@ test('özel yön ve hızlı kutu seçimleri tek ayarda birlikte doğrulanır', a
 test('cihaz farklı yön bildirirse bağlantı testi durur', async t => {
   const p = await ac(t, { ayar: ozelAyar, yonUyusmaz: true });
   await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
   await p.locator('#cubuklar input').first().check();
   await p.click('#btnDizilim');
   await p.waitForFunction(() => document.getElementById('ledDurum').textContent.includes('Test durduruldu'));
@@ -387,6 +420,7 @@ test('eski yazılıma veya geçersiz yön bildiren cihaza özel ayar gönderilme
       Object.assign(window.deney.ayar, a, { dz: 0 });
     }, ayar);
     await giris(p);
+    await panelAc(p, 'Cihaz', '#btnDizilim');
     assert.equal(await p.locator('#dz option').count(), 3);
     assert.ok(!await p.isVisible('#ozelYon'));
     await p.selectOption('#dz', '1');
@@ -406,6 +440,133 @@ test('yön bilgisi olmadan gelen özel dizilim kabul edilmez', async t => {
   assert.equal(await p.isVisible('#bolumAyar'), false);
 });
 
+const renk = (p, name) => p.locator('#palet').getByRole('button', { name });
+const sahne = (p, name) => p.locator('#sahneler').getByRole('button', { name }).first();
+const yazilanlar = async p => (await kayit(p)).filter(s => /^[a-z]+=/.test(s));
+const isik = p => p.evaluate(() =>
+  ['sariRenk', 'sariParlak', 'ef', 'eh'].map(id => document.getElementById(id).value));
+const ayarOkundu = p => p.waitForFunction(() => {
+  const iz = window.deney.iz;
+  const onay = iz.lastIndexOf('OK:AYAR');
+  return onay >= 0 && iz.slice(onay + 1).some(s => s.startsWith('okundu '));
+});
+
+test('Bluetooth bağlantısı olmadan renkler denenir ve bağlantıda gerçek ayarlar okunur', async t => {
+  const p = await ac(t, { ayar: {sr: 0, sg: 66, sb: 169, sp: 163, po: 0} });
+  assert.ok(await p.isVisible('#panelIsik'));
+  const tonlar = new Set();
+  for (const ad of ['Gün ışığı', 'Mavi', 'Sarı', 'Yeşil']) {
+    await renk(p, ad).click();
+    tonlar.add(await p.inputValue('#sariRenk'));
+    assert.equal(await renk(p, ad).getAttribute('aria-pressed'), 'true');
+    assert.equal(await p.locator('#palet button[aria-pressed="true"]').count(), 1);
+  }
+  assert.equal(tonlar.size, 4);
+  assert.equal(await p.inputValue('#sariRenk'), '#00ff00');
+  await p.fill('#sariParlak', '64');
+  assert.equal(await p.evaluate(() => deney.secimSayisi), 0);
+  assert.deepEqual(await kayit(p), []);
+  await giris(p);
+  assert.deepEqual(await isik(p), ['#0042a9', '163', '0', '5']);
+  // Bul komutu, varsa bekleyen ayar kuyruğunu boşaltır.
+  await panelAc(p, 'Cihaz', '#btnBul');
+  await p.click('#btnBul');
+  await bekle(p, 'OK:BUL');
+  assert.deepEqual(await yazilanlar(p), []);
+  assert.equal(await p.evaluate(() => deney.ayar.po), 0);
+});
+
+test('hazır yeşil tek RGB yazmasıyla doğrulanır, diğer ayarlar korunur', async t => {
+  const p = await ac(t, {android: true, ayar: { led: 32, po: 0 }});
+  await giris(p);
+  await renk(p, 'Yeşil').click();
+  await ayarOkundu(p);
+  const iz = await kayit(p);
+  assert.deepEqual(await yazilanlar(p), ['sr=0;sg=255;sb=0']);
+  const yaz = iz.indexOf('sr=0;sg=255;sb=0');
+  const onay = iz.indexOf('OK:AYAR', yaz);
+  assert.ok(yaz >= 0 && yaz < onay && iz.indexOf('okundu 32', onay) > onay);
+  assert.deepEqual(await isik(p), ['#00ff00', '100', '0', '5']);
+});
+
+test('lambanın kabul etmediği renk doğrulanmış gibi seçili kalmaz', async t => {
+  const p = await ac(t, {renkUyusmaz:true, ayar:{sr:0, sg:255, sb:0}});
+  await giris(p);
+  await renk(p, 'Mavi').click();
+  await ayarOkundu(p);
+  await p.waitForFunction(() => document.getElementById('sariRenk').value === '#00ff00');
+  assert.equal(await renk(p, 'Yeşil').getAttribute('aria-pressed'), 'true');
+  assert.equal(await renk(p, 'Mavi').getAttribute('aria-pressed'), 'false');
+});
+
+test('çağrı önizlemesi bağlı lambaya komut yollamaz ve seçili ışığı korur', async t => {
+  const p = await ac(t);
+  await giris(p);
+  const oncekiIsik = await isik(p);
+  const oncekiKayit = await kayit(p);
+  await p.click('#cevir');
+  assert.equal(await p.getAttribute('#cevir', 'aria-pressed'), 'true');
+  await p.click('#cevir');
+  assert.equal(await p.getAttribute('#cevir', 'aria-pressed'), 'false');
+  assert.deepEqual(await isik(p), oncekiIsik);
+  assert.deepEqual(await kayit(p), oncekiKayit);
+});
+
+test('çevrimdışı sahne kaydı sayfa yenilenince geri gelir ve ışık ayarlarını yükler', async t => {
+  const p = await ac(t);
+  await sahne(p, 'Gece').click();
+  await renk(p, 'Yeşil').click();
+  await p.fill('#sariParlak', '72');
+  const kayitli = await isik(p);
+  await p.click('#sahneEkle');
+  await p.fill('#sahneAdi', 'Bahçe');
+  await p.click('#sahneKaydet');
+  await sahne(p, 'Bahçe').waitFor();
+  assert.deepEqual(await kayit(p), []);
+  await p.reload();
+  await renk(p, 'Mavi').click();
+  await sahne(p, 'Bahçe').click();
+  assert.deepEqual(await isik(p), kayitli);
+  assert.equal(await p.evaluate(() => deney.secimSayisi), 0);
+});
+
+test('hazır sahne yalnızca ambiyans rengini, parlaklığı ve efekti ayarlar', async t => {
+  const p = await ac(t, {ayar:{led:32, po:0, dz:1, ef:1, eh:2, sp:15}});
+  await giris(p);
+  await sahne(p, 'Gece').click();
+  const [ton, sp, ef, eh] = await isik(p);
+  await ayarOkundu(p);
+  // Bekleyen tüm yazmaların ve cihazdan geri okumanın bitmesini sağla.
+  await panelAc(p, 'Cihaz', '#btnBul');
+  await p.click('#btnBul');
+  await bekle(p, 'OK:BUL');
+  const alanlar = (await yazilanlar(p)).flatMap(s => s.split(';')).map(a => a.split('=')[0]);
+  assert.ok(['sr', 'sg', 'sb'].every(k => alanlar.includes(k)));
+  assert.ok(alanlar.every(k => ['sr', 'sg', 'sb', 'sp', 'ef', 'eh'].includes(k)), alanlar.join(', '));
+  const a = await p.evaluate(() => deney.ayar);
+  const rgb = ton.slice(1).match(/../g).map(s => parseInt(s, 16));
+  assert.deepEqual([a.sr, a.sg, a.sb, a.sp, a.ef, a.eh].map(Number), [...rgb, +sp, +ef, +eh]);
+  assert.deepEqual([a.po, a.kp, a.led, a.dz, a.ses, a.onay, a.gec], [0, 200, 32, 1, 1, 1000, 120]);
+});
+
+test('bağlantı koparsa bekleyen renk yeni oturuma aktarılmaz', async t => {
+  const p = await ac(t);
+  await giris(p);
+  // Kopuşu tek olay döngüsünde, renk yazma gecikmesi dolmadan üret.
+  await renk(p, 'Yeşil').evaluate(btn => {
+    btn.click();
+    window.deney.kopar();
+  });
+  await p.waitForSelector('#bolumAyar', { state: 'hidden' });
+  await p.evaluate(() => Object.assign(deney.ayar, {sr: 78, sg: 96, sb: 255}));
+  await giris(p);
+  assert.equal(await p.inputValue('#sariRenk'), '#4e60ff');
+  await panelAc(p, 'Cihaz', '#btnBul');
+  await p.click('#btnBul');
+  await bekle(p, 'OK:BUL');
+  assert.deepEqual(await yazilanlar(p), []);
+});
+
 // Çalıştırılabilir kod içermeyen tek segmentli test verisi. Gerçek .bin gerekmez.
 function ornekImaj(proje = 'pardon_lamba') {
   const govde = Buffer.alloc(560); // 24 başlık + 8 segment başlığı + 512 veri + 16 dolgu
@@ -423,6 +584,7 @@ function ornekImaj(proje = 'pardon_lamba') {
 }
 
 async function guncelle(p, buffer = ornekImaj()) {
+  await panelAc(p, 'Cihaz', '#btnOta');
   await p.setInputFiles('#dosya', { name: 'pardon_v4_guncelleme.bin', mimeType: 'application/octet-stream', buffer });
   p.once('dialog', d => d.accept());
   await p.click('#btnOta');
@@ -468,6 +630,7 @@ test('ara yazma hatasında OTA iptal edilir ve yeni deneme baştan başlar', asy
   await guncelle(p);
   await bekle(p, 'OK:OTA_IPTAL');
   assert.ok(!(await kayit(p)).includes('OTA_BITIR'));
+  await panelAc(p, 'Cihaz', '#btnBul');
   await p.click('#btnBul');
   await bekle(p, 'OK:BUL');
   await guncelle(p);
@@ -482,7 +645,14 @@ for (const otaSorun of ['kop', 'takıl']) {
     await guncelle(p);
     if (otaSorun === 'takıl') {
       await p.waitForFunction(() => deney.iz.filter(s => s === 'parça 180').length === 2);
-      for (const id of ['led', 'btnOta', 'dosya', 'btnWifi', 'btnDizilim']) assert.ok(await p.isDisabled('#' + id));
+      for (const id of ['led', 'btnOta', 'dosya', 'btnWifi', 'btnDizilim', 'sariRenk', 'sariParlak', 'kirmiziParlak']) {
+        assert.ok(await p.isDisabled('#' + id), id);
+      }
+      for (const kutu of ['#palet', '#sahneler']) {
+        const dugmeler = p.locator(kutu + ' button');
+        assert.ok(await dugmeler.count() > 0);
+        assert.ok(await dugmeler.evaluateAll(els => els.every(el => el.matches(':disabled'))), kutu);
+      }
       await p.clock.fastForward(16000);
     }
     await bekle(p, 'koptu');
@@ -510,3 +680,177 @@ if (process.env.LAMP_OTA_BIN) {
     assert.deepEqual(Buffer.from(digest), createHash('sha256').update(image).digest());
   });
 }
+
+test('özel renk geçersiz HEX kodunu reddeder, geçerli rengi yalnızca onayla gönderir', async t => {
+  const p = await ac(t);
+  await giris(p);
+  await p.clock.install();
+  const ilk = await isik(p);
+  await p.click('#renkAc');
+  for (const kod of ['#AB12', '#GG1234']) {
+    await p.fill('#hexGiris', kod);
+    assert.equal(await p.getAttribute('#hexGiris', 'aria-invalid'), 'true');
+    assert.ok(await p.isDisabled('#ozelUygula'));
+    await p.press('#hexGiris', 'Enter');
+    assert.ok(await p.isVisible('#renkPanel'));
+  }
+  await p.fill('#hexGiris', '#1aB2C3');
+  assert.equal(await p.getAttribute('#hexGiris', 'aria-invalid'), 'false');
+  assert.equal(await p.inputValue('#ozelSecim'), '#1ab2c3');
+  assert.ok(await p.isEnabled('#ozelUygula'));
+  // Gecikmeli gönderim süresi geçse bile seçim taslak kalmalı.
+  await p.clock.fastForward(600);
+  assert.deepEqual(await isik(p), ilk);
+  assert.deepEqual(await yazilanlar(p), []);
+  await p.click('#ozelUygula');
+  await ayarOkundu(p);
+  assert.deepEqual(await yazilanlar(p), ['sr=26;sg=178;sb=195']);
+  assert.equal(await p.inputValue('#sariRenk'), '#1ab2c3');
+});
+
+test('fotoğraftaki iki renk örneklenir, kapatınca görsel temizlenir ve lamba değişmez', async t => {
+  const p = await ac(t);
+  await giris(p);
+  const ilk = await isik(p);
+  const png = await p.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = 80;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#123456';
+    ctx.fillRect(0, 0, 80, 80);
+    ctx.fillStyle = '#fedcba';
+    ctx.fillRect(80, 0, 80, 80);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await p.click('#renkAc');
+  await p.setInputFiles('#fotoKaynak', {
+    name: 'iki-renk.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64')
+  });
+  const canvas = p.locator('#ornekKanvas');
+  await canvas.waitFor();
+  const kutu = await canvas.boundingBox();
+  assert.equal(await p.locator('#fotoRenkler button').count(), 2);
+  for (const [oran, kod] of [[0.25, '#123456'], [0.75, '#FEDCBA']]) {
+    await canvas.click({ position: { x: kutu.width * oran, y: kutu.height / 2 } });
+    assert.equal(await p.inputValue('#hexGiris'), kod);
+    assert.ok(await p.isVisible('#imlec'));
+  }
+  await p.locator('#fotoRenkler').getByRole('button', { name: /#123456/ }).click();
+  assert.equal(await p.inputValue('#ozelSecim'), '#123456');
+  await p.click('#renkPanel [data-close]');
+  await p.waitForFunction(() => document.getElementById('ornekAl').hidden);
+  assert.deepEqual(await canvas.evaluate(c => [c.width, c.height]), [1, 1]);
+  assert.equal(await p.locator('#fotoRenkler button').count(), 0);
+  assert.equal(await p.inputValue('#fotoKaynak'), '');
+  assert.deepEqual(await isik(p), ilk);
+  await panelAc(p, 'Cihaz', '#btnBul');
+  await p.click('#btnBul');
+  await bekle(p, 'OK:BUL');
+  assert.deepEqual(await yazilanlar(p), []);
+});
+
+test('pil ölçümü kapalıyken cihaz gerilim bildirse de pil kapalı görünür', async t => {
+  const p = await ac(t, { ayar: { po: 0 } });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#po');
+  await p.evaluate(() => deney.durum('pil=4.12'));
+  assert.match(await p.textContent('#dPil'), /kapalı/i);
+  assert.equal(await p.isChecked('#po'), false);
+  assert.equal(await p.isVisible('#pilPanel'), false);
+  assert.deepEqual(await yazilanlar(p), []);
+});
+
+test('yeşili seçip hemen bağlantıyı kesince renk önce yazılır ve doğrulanır', async t => {
+  const p = await ac(t);
+  await giris(p);
+  await renk(p, 'Yeşil').evaluate(btn => {
+    btn.click();
+    document.getElementById('btnBaglan').click();
+  });
+  await bekle(p, 'koptu');
+  const iz = await kayit(p);
+  assert.deepEqual(await yazilanlar(p), ['sr=0;sg=255;sb=0']);
+  assert.deepEqual(iz.slice(iz.indexOf('sr=0;sg=255;sb=0')), [
+    'sr=0;sg=255;sb=0', 'OK:AYAR', 'okundu 24', 'koptu'
+  ]);
+  assert.equal(await p.isVisible('#bolumAyar'), false);
+});
+
+test('sahne bağlantısı yalnızca dört ışık değerini taşır, alıcı bağlanınca uygulamak için bekler', async t => {
+  const p = await ac(t, {ayar:{ad:'Özel masa', po:0, led:32, kp:143, sr:0, sg:102, sb:255, sp:71, ef:4, eh:6}});
+  await giris(p);
+  await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: {writeText: async s => {window.deney.link = s;}}
+  }));
+  await p.click('#sahnePaylas');
+  const link = await p.evaluate(() => deney.link);
+  assert.equal(link, 'https://lamba.test/#sahne=0066ff-71-4-6');
+  const alici = await ac(t, {parca:new URL(link).hash});
+  assert.deepEqual(await isik(alici), ['#0066ff','71','4','6']);
+  assert.deepEqual(await kayit(alici), []);
+  await giris(alici);
+  assert.deepEqual(await isik(alici), ['#ff6211','100','0','5']);
+  assert.deepEqual(await yazilanlar(alici), []);
+  await alici.click('#gelenUygula');
+  await ayarOkundu(alici);
+  assert.deepEqual(await isik(alici), await isik(p));
+  assert.deepEqual(await yazilanlar(alici), ['sp=71','sr=0;sg=102;sb=255','eh=6','ef=4']);
+  await alici.click('#geri');
+  assert.deepEqual(await isik(alici), ['#ff6211','100','0','5']);
+  await alici.click('#gelenKapat');
+  assert.equal(new URL(alici.url()).hash, '');
+});
+
+test('geçersiz sahne bağlantısı yok sayılır', async t => {
+  for (const parca of ['#sahne=ff0011-256-4-6','#sahne=ff0011-60-0-7;po=1']) {
+    const p = await ac(t, {parca});
+    assert.equal(await p.isVisible('#gelen'), false);
+    assert.equal(await p.inputValue('#sariRenk'), '#ffcf88');
+    assert.deepEqual(await kayit(p), []);
+  }
+});
+
+test('BLE yazması başarısız olursa eski renk gösterilir, aynı seçime tekrar basılabilir', async t => {
+  const p = await ac(t, {yazmaHatasi:true});
+  await giris(p);
+  await renk(p,'Mavi').click();
+  await p.waitForSelector('#bolumAyar[data-durum="hata"]');
+  assert.equal(await p.inputValue('#sariRenk'), '#ff6211');
+  await renk(p,'Mavi').click();
+  await ayarOkundu(p);
+  assert.equal(await p.inputValue('#sariRenk'), '#0066ff');
+  assert.deepEqual(await yazilanlar(p), ['sr=0;sg=102;sb=255','sr=0;sg=102;sb=255']);
+});
+
+test('eski cihaz pil ölçümünü bildirmiyorsa anahtar gizlenir, düz yön testi yine yapılabilir', async t => {
+  const p = await ac(t, {eskiAyar:true});
+  await giris(p);
+  assert.equal(await p.isChecked('#po'), false);
+  assert.equal(await p.evaluate(() => document.getElementById('pilSecenek').hidden), true);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  await p.click('#btnDizilim');
+  await bekle(p, 'OK:DIZILIM_TEST');
+  assert.deepEqual(await yazilanlar(p), []);
+});
+
+test('PIN, bekleyen ayar yazılırken sabit kalır ve kayda girmez', async t => {
+  const p = await ac(t);
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnPinDegis');
+  const kilitli = await p.evaluate(() => {
+    const pin=document.getElementById('yeniPin');
+    document.querySelector('[data-renk="#00ff00"]').click();
+    pin.value='674501';
+    document.getElementById('btnPinDegis').click();
+    const kilit=pin.disabled;
+    pin.value='552201';
+    return kilit;
+  });
+  assert.ok(kilitli);
+  await bekle(p, 'pin=674501');
+  await p.waitForSelector('#yeniPin:enabled');
+  assert.deepEqual(await yazilanlar(p), ['sr=0;sg=255;sb=0','pin=674501']);
+  assert.equal(await p.inputValue('#yeniPin'),'');
+  assert.doesNotMatch(await p.textContent('#log'), /674501|552201/);
+});
