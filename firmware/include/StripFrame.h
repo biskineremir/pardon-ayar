@@ -45,6 +45,11 @@ inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
     const unsigned n = light.count > 64 ? 64 : light.count;
     if (!test) {
         soften(frame, light, diffusion);
+    } else if (test > kPixelOffset) {
+        memset(frame,0,64*sizeof(Rgb));
+        const unsigned address=test-kPixelOffset;
+        if (address<=n) frame[address-1]={0,48,0};
+        return;
     } else if (test <= 8) {
         for (unsigned i=0; i<n; ++i)
             frame[i] = i/8+1 == test ? Rgb{0,0,32} : Rgb{0,0,0};
@@ -66,6 +71,13 @@ inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
         unsigned transfer=(b*wb.blueToGreen[i/8]+50)/100;
         if (transfer > 255-g) transfer = 255-g;
         p = {corrected(r,gain[0]), corrected(g+transfer,gain[1]), corrected(b-transfer,gain[2])};
+    }
+    // Fiziksel zincir adresi yön ayarından bağımsızdır. Kısa dizide
+    // kapsam dışında kalan adresin düzeltmesi saklanır ama uygulanmaz.
+    const uint8_t* px=wb.pixel;
+    if (px[0] && px[0]<=n) {
+        Rgb& p=frame[px[0]-1];
+        p={corrected(p.r,px[1]),corrected(p.g,px[2]),corrected(p.b,px[3])};
     }
 }
 

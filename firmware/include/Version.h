@@ -1,2 +1,2 @@
 #pragma once
-#define LAMP_VERSION "5.0.0-rc3"
+#define LAMP_VERSION "5.0.0-rc4"

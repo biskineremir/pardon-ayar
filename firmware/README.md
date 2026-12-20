@@ -1,4 +1,4 @@
-# Pardon Lambası · ESP32-C3 · 5.0.0-rc3
+# Pardon Lambası · ESP32-C3 · 5.0.0-rc4
 
 **Test sürümü.** iPhone ile Bluetooth bağlantısı ve PIN girişi mevcut `4.3.3-idf` sürümünde doğrulandı. Yeni bir kartta ilk denemeyi yapmadan önce kartın tam yedeğini ve kablolu kurtarma yöntemini doğrula.
 
@@ -23,7 +23,7 @@ pio run -e pardon_c3
 
 **PIN ve ayarlar.** [pin.py](pin.py) ilk derlemede bu çalışma kopyasına özel sekiz rakamlı bir PIN üretir. `initial-pin.txt` ve `include/LocalPin.h` yerelde kalır. Aynı imajla kurulan cihazlar aynı başlangıç PIN’ini kullanır. PIN’i içeren derleme çıktılarını ve cihaz yedeklerini paylaşma.
 
-rc3, NVS içinde `pardon_v5/cfg3` kaydını kullanır. Bu kayıt yoksa rc1 veya rc2'nin 68 baytlık `cfg` kaydını okur. İlk değişiklikte bütün ayarları tek bir 100 baytlık kayda yazar. Eski `cfg` olduğu gibi kalır. Bu nedenle rc2'ye dönülürse PIN dahil geri dönülen sürümdeki son ayarlar geçerli olur. 4.x ayarlarını içe aktarmaz. Geçiş öncesi masa adını, renkleri, parlaklığı, efektleri ve kalibrasyonu kaydet. İlk kurulumda yerel PIN ile girip cihaza özel bir PIN belirle. Sonraki güncellemelerde kayıtlı PIN korunur. Okunamayan NVS kaydında başlatma durur. Bu durumda seri günlüğü incele ve yedeği koru.
+rc4, NVS içinde `pardon_v5/cfg4` kaydını kullanır. Bu kayıt yoksa önce rc3’ün 100 baytlık `cfg3` kaydını, o da yoksa rc1 veya rc2’nin 68 baytlık `cfg` kaydını okur. İlk değişiklikte bütün ayarları tek bir 104 baytlık kayda yazar. Eski kayıtlar olduğu gibi kalır. Eski sürüme dönülürse PIN dahil o sürümdeki son ayarlar geçerli olur. 4.x ayarlarını içe aktarmaz. Geçiş öncesi masa adını, renkleri, parlaklığı, efektleri ve kalibrasyonu kaydet. İlk kurulumda yerel PIN ile girip cihaza özel bir PIN belirle. Sonraki güncellemelerde kayıtlı PIN korunur. Okunamayan NVS kaydında başlatma durur. Bu durumda seri günlüğü incele ve yedeği koru.
 
 ## Kart üzerinde doğrulanacak bağlantılar
 
@@ -53,7 +53,7 @@ Işık şiddeti, izin verilen toplam RGB bütçesine göre ölçeklenir. Örneğ
 
 [Kullanım adımları](../README.md#çubuk-renk-kalibrasyonu) · [Protokol](include/BarBalance.h) · [Işık işleme sırası](include/StripFrame.h)
 
-Dört çubuklu lambada 1–8. LED'ler birinci, 9–16. LED'ler ikinci, 17–24. LED'ler üçüncü ve 25–32. LED'ler dördüncü çubuktur. Yön seçimi bu numaraları değiştirmez. BLE ayar metninde iki ek alan vardır.
+Dört çubuklu lambada 1–8. LED'ler birinci, 9–16. LED'ler ikinci, 17–24. LED'ler üçüncü ve 25–32. LED'ler dördüncü çubuktur. Yön seçimi bu numaraları değiştirmez. Çubuklara ait iki alan vardır. Tek LED düzeltmesi aşağıda ayrıca açıklanır.
 
 | Alan | Biçim | Nötr değer |
 | --- | --- | --- |
@@ -70,9 +70,15 @@ Panel iki alanı tek bir ayar yazmasında gönderir ve sonucu geri okur. Kullan�
 
 Komutlar normal ambiyans sırasında çalışır. Oturum kapanınca veya cihazın modu değişince deneme biter. Bu komutlar kalıcı ayar yazmaz. Tamsayı yuvarlaması nedeniyle küçük adımlar aynı ışığı üretebilir.
 
+### Tek LED düzeltmesi
+
+rc4, `px` alanında dört baytı sekiz küçük onaltılık karakterle saklar. İlk bayt 1–64 arası fiziksel zincir numarasıdır, 0 düzeltmeyi kapatır. Kalan üç bayt 0–100 arası kırmızı, yeşil ve mavi yüzdeleridir. Varsayılan `00646464` düzeltmeyi kapalı tutar. Örneğin `18506464`, 24. LED'in kırmızısını çubuk işleminden sonra %80'e indirir. Kalıcı ayar tek bir LED içindir. LED sayısı küçültülürse dışarıda kalan adres saklanır ve yeniden etkinleşene kadar uygulanmaz.
+
+`WB_LED:24` komutu adresi ondalık alır. Yalnız seçili LED'i üç saniye RGB 0/48/0 ile yakar ve `OK:WB_LED` döner. Nötr denemeler, bulma komutları, çağrı ve diğer özel modlar tek LED düzeltmesinden etkilenmez. Düzeltilmiş beyaz, düzeltilmiş mavi ve normal ambiyans çubuk ayarını ve ardından tek LED yüzdelerini uygular. Yön maskesi adresi değiştirmez. Sonuç 1 tabanlı fiziksel adrese bağlıdır.
+
 ### Ayarlar ve görünürlük
 
-- Sıfır kurulumda pil ölçümü ve ses kapalıdır. rc1 kaydı varsa okuma sırasında eski ayarlar korunur ve yumuşatma kapalı başlar. rc2 kaydındaki yumuşatma değeri korunur. İlk kayıtta şema 3 olur.
+- Sıfır kurulumda pil ölçümü ve ses kapalıdır. rc1 kaydı varsa okuma sırasında eski ayarlar korunur ve yumuşatma kapalı başlar. rc2 kaydındaki yumuşatma değeri korunur. rc3 kaydından çubuk yüzdeleri ve ton ayarları alınır. İlk kayıtta şema 4 olur.
 - Bağlantı yokken cihaz açılış, üçlü çevirme veya bağlantı kesilmesinden itibaren 15 dakika görünür. İstasyon ve uyku bu sınıra tabi değildir. Bağlı bir telefon bu pencere dolunca oturumdan çıkarılmaz.
 - Eski 4.x yazılımın ayarları ve eksen kalibrasyonu otomatik taşınmaz. Yeni PIN ile giriş yaptıktan sonra masa dik ve sabitken **Cihaz → Sensör ve kalibrasyon** adımını uygula.
 
@@ -83,7 +89,7 @@ Komutlar normal ambiyans sırasında çalışır. Oturum kapanınca veya cihazı
 3. İlk açılışta seri günlüğü 115200 baud ile izle. [Ayar sayfasında](https://biskineremir.github.io/pardon-ayar/) sürümü ve 32 LED ayarını geri oku. [Yön ve renk testlerini](../README.md#önce-mevcut-cihazı-kontrol-et) uygula. Özellikle 16. ve 17. LED’i karşılaştır. Lambayı ters çevirince kırmızıya, düzeltince seçilen renge döndüğünü kontrol et. İstasyonu, sesi ve yeniden başlatınca ayarların korunduğunu dene. Gerilim ölçüm donanımı olmayan kartlarda pil ölçümünü kapalı tut.
 4. Yükleyici destekliyorsa ve yeni imaj onay bekliyorsa uygulama SPI iletimini, ayar kaydını, BLE kurulumunu ve görünürlüğü kontrol ettikten sonra imajı onaylar. Açılış veya Bluetooth başarısız olursa otomatik geri dönüşe güvenme. FT232 ile yeniden yükleme moduna gir. Aynı karta ait doğrulanmış tam yedeği özgün konumuna geri yükle. Önceki sürümü ve ayarları kontrol et.
 
-## 5.0.0-rc2 veya rc3 çalışırken güncelleme
+## 5.0.0-rc2, rc3 veya rc4 çalışırken güncelleme
 
 Normal güncellemede lamba istasyonu algılamalı veya açık pil ölçümü en az 3,60 V göstermeli. `0,00 V` ile doluluk bilinmez. Bu koşulu ve aşağıdaki süreleri yeni sürüm uygular. 4.x üzerinden ilk geçişi cihazda çalışan eski yazılım yönetir.
 

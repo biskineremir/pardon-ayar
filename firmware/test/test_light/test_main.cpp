@@ -383,10 +383,85 @@ static void blueTint() {
     }
 }
 
+static void pixelBalance() {
+    BarBalance wb;
+    char px[BarBalance::pixelLength+1];
+    BarBalance::format(wb.pixel,px);
+    assert(!strcmp(px,"00646464") && wb.valid());
+    assert(wb.parsePixel("185a0064",8));
+    assert(wb.pixel[0]==24 && wb.pixel[1]==90 && wb.pixel[2]==0 && wb.pixel[3]==100);
+    const BarBalance saved=wb;
+    for (const char* bad : {"", "185a006", "185a00646", "415a0064", "ff010203",
+                             "18650000", "18006500", "18000065", "185A0064", "185-0064"}) {
+        assert(!wb.parsePixel(bad,strlen(bad)));
+        assert(!memcmp(wb.pixel,saved.pixel,4));
+    }
+    for (unsigned i=0;i<4;++i) {
+        wb.pixel[i]=i ? 101 : 65;
+        assert(!wb.valid());
+        wb=saved;
+    }
+    for (const char* bad : {"", "0", "00", "01", "-1", "24 ", "1f", "33", "99", "123"})
+        assert(!pixelTest(bad,strlen(bad),32));
+    assert(!pixelTest("65",2,255));
+    assert(pixelTest("24",2,24)==kPixelOffset+24 && !pixelTest("24",2,23));
+
+    LightConfig c={{255,180,229},255,96,64,0,5,3,9};
+    Rgb base[64], frame[64];
+    for (unsigned address=1;address<=64;++address) {
+        char number[3];
+        snprintf(number,sizeof(number),"%u",address);
+        const uint8_t test=pixelTest(number,strlen(number),c.count);
+        assert(test==kPixelOffset+address);
+        renderScene(frame,c,Mode::Normal,100,100,wb,test);
+        for (unsigned i=0;i<64;++i)
+            assert(same(frame[i],i+1==address ? Rgb{0,48,0}:off));
+    }
+    // 24. LED'in düzeltmesi önceki çubuk ve ton düzeltmelerinden sonra gelir.
+    // Kısa zincirden 32 LED'e geri geçildiğinde aynı adres tekrar etkindir.
+    wb.gain[6]=75; wb.gain[7]=85; wb.gain[8]=35;
+    wb.blueToGreen[2]=15;
+    assert(wb.parsePixel("00321400",8));
+    BarBalance active=wb;
+    for (unsigned address=1;address<=64;++address) {
+        active.pixel[0]=address;
+        for (uint8_t n : {16,24,32,64}) {
+            c.count=n;
+            for (c.effect=0;c.effect<=6;++c.effect) {
+                for (uint8_t test : {0, int(kBalancedWhite), int(kBalancedBlue)}) {
+                    renderScene(base,c,Mode::Normal,1357,60,wb,test);
+                    renderScene(frame,c,Mode::Normal,1357,60,active,test);
+                    for (unsigned i=0;i<64;++i) {
+                        if (i+1!=address || address>n) assert(same(frame[i],base[i]));
+                        else {
+                            assert(frame[i].r==(base[i].r+1)/2);
+                            assert(frame[i].g==(base[i].g+2)/5);
+                            assert(frame[i].b==0);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    c.count=32;
+    assert(active.parsePixel("18000000",8));
+    for (uint8_t test : {int(kNeutralWhite),int(kRawBlue),3}) {
+        renderScene(base,c,Mode::Normal,100,60,wb,test);
+        renderScene(frame,c,Mode::Normal,100,60,active,test);
+        assert(!memcmp(base,frame,sizeof(frame)));
+    }
+    for (Mode mode : {Mode::Call,Mode::Sleep,Mode::Charging,Mode::LayoutTest,Mode::Find}) {
+        render(base,c,mode,100);
+        renderScene(frame,c,mode,100,60,active,kPixelOffset+24);
+        assert(!memcmp(base,frame,sizeof(frame)));
+    }
+}
+
 int main() {
     balanceFields();
     perBarBalance();
     blueTint();
+    pixelBalance();
     stripBytes();
     solidAndLimits();
     orientations();

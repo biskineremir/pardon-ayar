@@ -2,7 +2,7 @@
 
 [Ayar sayfasını aç](https://biskineremir.github.io/pardon-ayar/) · [ESP32-C3 kaynak kodu](firmware/) · [Mac ve Linux için denetim aracı](tools/lamba.py)
 
-Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc3 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
+Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc4 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
 
 | Dizin | İçerik |
 | --- | --- |
@@ -15,13 +15,13 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 ## Bağlantı ve ışık ayarları
 
 - **4.3.3-idf** açılış ve çevirme hareketinden sonra 3 dakika görünür. Güncelleme dışında, son Bluetooth yazmasından 10 dakika sonra boş bağlantıyı kesebilir. Arayüz 9. dakikada uyarır.
-- **5.0.0-rc2 ve rc3** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
+- **5.0.0-rc2, rc3 ve rc4** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
 - **Ambiyans → Işığı yumuşat** yalnızca destekleyen lambalarda görünür. Ayar cihaza özeldir. Sahne bağlantısı, kayıt ve geri alma bu değeri değiştirmez.
 - **Pil ölçümü** yeni kurulumda kapalıdır. Donanımda ölçüm devresi yoksa kapalı tut.
 
 ## Çubuk renk kalibrasyonu
 
-5.0.0-rc3 ile **Cihaz → Çubuk renk kalibrasyonu** bölümünü aç. Eski sürümlerde bu denetimler kullanılamaz. 32 LED seçildiğinde veri kablosu sırasıyla dört çubuk görünür.
+5.0.0-rc3 ve sonraki sürümlerde **Cihaz → Çubuk renk kalibrasyonu** bölümünü aç. Eski sürümlerde bu denetimler kullanılamaz. 32 LED seçildiğinde veri kablosu sırasıyla dört çubuk görünür.
 
 1. **Çubuğu bul** ile yalnızca seçili sekiz LED'i üç saniye mavi yak. Numara fiziksel veri zincirindeki sırayı gösterir.
 2. **Nötr mavi** ve **Nötr beyaz** ile bütün çubuklara aynı ışığı ver. Testler bitince lamba önceki ambiyansa döner.
@@ -29,6 +29,12 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 4. Bir renk fazla parlaksa yalnız o kanalı azalt. Değişiklikler otomatik kaydedilir ve lambadan geri okunur. İlk duruma dönmek için **Bu çubuğu sıfırla** düğmesini kullan.
 
 Kalibrasyon lambaya özeldir. Sahne paylaşımına girmez. Ambiyans efektlerine uygulanır, servis çağrısının kırmızısını değiştirmez.
+
+### Tek LED düzeltmesi
+
+5.0.0-rc4 ile çubuğun tamamına ek olarak **tek bir fiziksel LED** için ince ayar yapılabilir. **Cihaz → Çubuk renk kalibrasyonu → Tek LED düzeltmesi** bölümündeki listeden konumu seç. **LED’i bul** ile üç saniyeliğine yalnızca o noktayı yeşil yak. Seçim veya konum testi kayıtlı düzeltmeyi değiştirmez.
+
+Pembe görünen noktada önce kırmızıyı küçük adımlarla azalt. **LED’i kaydet** düğmesini kullanıp **Ayarlı beyaz** ile kontrol et. Tek nokta ayarı çubuk ayarının ardından uygulanır. Başka bir LED’e geçip kaydetmek önceki tek nokta düzeltmesinin yerini alır. **Tek LED ayarını sıfırla** yalnız bu ek düzeltmeyi kaldırır.
 
 ## Önce mevcut cihazı kontrol et
 

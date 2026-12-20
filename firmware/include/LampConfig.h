@@ -9,7 +9,7 @@
 
 namespace lamp {
 struct Config {
-    uint32_t schema = 3;
+    uint32_t schema = 4;
     // Dört çubuklu prototipte veri girişi 1 ve 4'te üstte, 2 ve 3'te altta.
     LightConfig light{{255,98,17},60,96,32,0,5,3,0x09};
     uint16_t confirmMs = 1500, fastSeconds = 180;
@@ -22,15 +22,17 @@ struct Config {
     BarBalance balance;
 
     String settings() const {
-        char buffer[220];
+        char buffer[241]; // En uzun yanıt 222 bayt. GATT sınırı 240 bayt.
         char wb[BarBalance::hexLength+1];
         char bt[BarBalance::tintLength+1];
+        char px[BarBalance::pixelLength+1];
         BarBalance::format(balance.gain,wb);
         BarBalance::format(balance.blueToGreen,bt);
+        BarBalance::format(balance.pixel,px);
         snprintf(buffer, sizeof(buffer),
-            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s;wb=%s;bt=%s",
+            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s;wb=%s;bt=%s;px=%s",
             light.color.r,light.color.g,light.color.b,light.brightness,light.callBrightness,
-            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION,wb,bt);
+            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION,wb,bt,px);
         return String(buffer);
     }
 
@@ -51,6 +53,7 @@ struct Config {
         if (!val.length()) return false;
         if (key == "wb") return balance.parseGains(val.c_str(),val.length());
         if (key == "bt") return balance.parseTint(val.c_str(),val.length());
+        if (key == "px") return balance.parsePixel(val.c_str(),val.length());
         if (key == "ad") {
             if (val.length() > 20 || val.indexOf('=') >= 0) return false;
             for (unsigned i=0; i<val.length(); ++i) if (uint8_t(val[i]) < 32) return false;
@@ -81,29 +84,39 @@ struct Config {
     }
 };
 
-// Eski imaj, geri dönüşte yalnız kendi 68 baytlık cfg kaydını okur.
-// Yeni sürümde tüm ayarlar tek bir cfg3 kaydında atomik olarak yazılır.
+// Geri dönüş için cfg ve cfg3 korunur. Tüm yeni ayarlar cfg4'e yazılır.
 class Storage {
     Preferences nvs;
 public:
     bool load(Config& c) {
         if (!nvs.begin("pardon_v5",false)) return false;
-        static_assert(offsetof(Config,batteryFactor)==52 && offsetof(Config,balance)==68 &&
-                      sizeof(Config)==100, "NVS layout");
-        const bool legacy = !nvs.isKey("cfg3");
-        if (legacy && !nvs.isKey("cfg")) return save(c);
-        const char* key = legacy ? "cfg" : "cfg3";
-        const size_t size = legacy ? offsetof(Config,balance) : sizeof(c);
+        constexpr size_t v2 = offsetof(Config,balance);
+        constexpr size_t v3 = v2 + offsetof(BarBalance,pixel);
+        static_assert(offsetof(Config,batteryFactor)==52 && v2==68 && v3==100 &&
+                      sizeof(Config)==104, "NVS layout");
+        const char* key = "cfg4";
+        size_t size = sizeof(c);
+        if (!nvs.isKey(key)) {
+            if (nvs.isKey("cfg3")) { key="cfg3"; size=v3; }
+            else if (nvs.isKey("cfg")) { key="cfg"; size=v2; }
+            else return save(c);
+        }
+        // Eksik ya da bozuk yeni kayıtta eski PIN'e sessizce dönme.
         if (nvs.getBytesLength(key)!=size || nvs.getBytes(key,&c,size)!=size) return false;
-        if (legacy) {
+        if (size==v2) {
             if (c.schema!=1 && c.schema!=2) return false;
             if (c.schema==1) c.diffusion=0;
             c.balance=BarBalance{};
-            c.schema=3;
+            c.schema=4;
+        } else if (size==v3) {
+            if (c.schema!=3) return false;
+            const BarBalance neutral;
+            memcpy(c.balance.pixel,neutral.pixel,sizeof(neutral.pixel));
+            c.schema=4;
         }
-        return c.schema==3 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
+        return c.schema==4 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
                c.light.count<=64 && c.light.count%8==0 && c.light.layout<=3;
     }
-    bool save(const Config& c) { return nvs.putBytes("cfg3",&c,sizeof(c)) == sizeof(c); }
+    bool save(const Config& c) { return nvs.putBytes("cfg4",&c,sizeof(c)) == sizeof(c); }
 };
 } // namespace lamp

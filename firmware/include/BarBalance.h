@@ -10,15 +10,18 @@ namespace lamp {
 struct BarBalance {
     uint8_t gain[24];
     uint8_t blueToGreen[8]{};
+    // 1 tabanlı fiziksel LED adresi ve R, G, B yüzdeleri. 0 adresi kapalı.
+    uint8_t pixel[4]{0,100,100,100};
     static constexpr size_t hexLength = 48;
     static constexpr size_t tintLength = 16;
+    static constexpr size_t pixelLength = 8;
 
     BarBalance() { memset(gain, 100, sizeof(gain)); }
 
     bool valid() const {
         for (uint8_t v : gain) if (v > 100) return false;
         for (uint8_t v : blueToGreen) if (v > 20) return false;
-        return true;
+        return pixel[0]<=64 && pixel[1]<=100 && pixel[2]<=100 && pixel[3]<=100;
     }
 
     template <size_t N>
@@ -57,9 +60,27 @@ struct BarBalance {
     bool parseTint(const char* hex, size_t length) {
         return parse(hex,length,blueToGreen,20);
     }
+    bool parsePixel(const char* hex, size_t length) {
+        uint8_t next[4];
+        if (!parse(hex,length,next,100) || next[0]>64) return false;
+        memcpy(pixel,next,sizeof(pixel));
+        return true;
+    }
 };
 
 // 1–8 yalnız ilgili çubuğu mavi yakar. Karşılaştırmalar NVS'ye yazılmaz.
 constexpr uint8_t kNeutralWhite = 9, kBalancedWhite = 10;
 constexpr uint8_t kRawBlue = 11, kBalancedBlue = 12;
+constexpr uint8_t kPixelOffset = 64;
+
+// WB_LED komutundaki adres ondalıktır. Yalnız etkin aralık test edilebilir.
+inline uint8_t pixelTest(const char* number, size_t length, uint8_t count) {
+    if (!length || length>2 || number[0]<'1' || number[0]>'9') return 0;
+    unsigned address=number[0]-'0';
+    if (length==2) {
+        if (number[1]<'0' || number[1]>'9') return 0;
+        address=address*10+number[1]-'0';
+    }
+    return address<=count && address<=64 ? kPixelOffset+address : 0;
+}
 } // namespace lamp

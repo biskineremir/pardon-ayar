@@ -238,8 +238,13 @@ String command(const Packet& msg) {
         else if (cmd=="WB_MAVI") balanceTest=kBalancedBlue;
         else if (cmd.startsWith("WB_BUL:") && cmd.length()==8 &&
                  cmd[7]>='1' && cmd[7]<='0'+cfg.light.count/8) balanceTest=cmd[7]-'0';
-        else return "HATA:AYAR";
+        else if (cmd.startsWith("WB_LED:")) {
+            const uint8_t led=pixelTest(cmd.c_str()+7,cmd.length()-7,cfg.light.count);
+            if (!led) return "HATA:AYAR";
+            balanceTest=led;
+        } else return "HATA:AYAR";
         balanceUntil=now+3000;
+        if (balanceTest>kPixelOffset) return "OK:WB_LED";
         return balanceTest<=8 ? String("OK:WB_BUL") : "OK:" + cmd;
     }
     if (cmd=="DIZILIM_TEST" || cmd=="BUL") {
@@ -300,7 +305,8 @@ void lights(uint32_t now) {
     calling=hw.call;
     Mode mode=asleep ? Mode::Sleep : hw.station ? Mode::Charging : hw.call ? Mode::Call : Mode::Normal;
     if (!asleep && pending(specialUntil,now)) mode=special;
-    if (mode!=Mode::Normal || ota.busy() || !pending(balanceUntil,now)) balanceTest=0;
+    if (mode!=Mode::Normal || ota.busy() || !pending(balanceUntil,now) ||
+        balanceTest>kPixelOffset+cfg.light.count) balanceTest=0;
     LightConfig light=cfg.light;
     if (mode==Mode::Call && now-calledAt>=cfg.fastSeconds*1000UL && now%500>=250)
         light.callBrightness /= 4;
