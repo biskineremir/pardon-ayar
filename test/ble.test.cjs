@@ -87,7 +87,7 @@ function sahteLamba(secenek) {
     iz.push(s);
     if (s.startsWith('PIN:')) bildir(s === 'PIN:2746' ? 'OK:PIN' : 'HATA:PIN');
     else if (s === 'WIFI') bildir('WIFI:Pardon-Test|deneme8342|http://192.168.4.1');
-    else if (/^OTA:\d+$/.test(s)) { aktarimlar.push([]); bildir('OTA_HAZIR'); }
+    else if (/^OTA(?:_HARICI)?:\d+$/.test(s)) { aktarimlar.push([]); bildir('OTA_HAZIR'); }
     else if (s === 'OTA_BITIR') bildir('OTA_TAMAM');
     else if (s === 'OTA_IPTAL') bildir('OK:OTA_IPTAL');
     else if (['DIZILIM_TEST', 'BUL', 'WIFI_KAPAT'].includes(s)) bildir('OK:' + s);
@@ -645,7 +645,7 @@ for (const otaSorun of ['kop', 'takıl']) {
     await guncelle(p);
     if (otaSorun === 'takıl') {
       await p.waitForFunction(() => deney.iz.filter(s => s === 'parça 180').length === 2);
-      for (const id of ['led', 'btnOta', 'dosya', 'btnWifi', 'btnDizilim', 'sariRenk', 'sariParlak', 'kirmiziParlak']) {
+      for (const id of ['led', 'btnOta', 'dosya', 'btnWifi', 'btnDizilim', 'sariRenk', 'sariParlak', 'kirmiziParlak', 'df']) {
         assert.ok(await p.isDisabled('#' + id), id);
       }
       for (const kutu of ['#palet', '#sahneler']) {
@@ -853,4 +853,127 @@ test('PIN, bekleyen ayar yazılırken sabit kalır ve kayda girmez', async t => 
   assert.deepEqual(await yazilanlar(p), ['sr=0;sg=255;sb=0','pin=674501']);
   assert.equal(await p.inputValue('#yeniPin'),'');
   assert.doesNotMatch(await p.textContent('#log'), /674501|552201/);
+});
+
+test('4.3.3’te 9 dakika sonra yerel uyarı gösterilir, yeni yazma süreyi yeniler', async t => {
+  const p = await ac(t, {ayar:{fw:'4.3.3-idf'}});
+  await p.clock.install();
+  await giris(p);
+  const ilk = await kayit(p);
+  await p.clock.fastForward(8*60000);
+  await p.evaluate(() => deney.durum('z=1.00;ota=0/0'));
+  assert.equal(await p.textContent('#baglantiNotu'), '');
+  await p.clock.fastForward(61000);
+  assert.match(await p.textContent('#baglantiNotu'), /9 dakika.*10 dakika/);
+  assert.deepEqual(await kayit(p), ilk);
+  await renk(p,'Mavi').click();
+  await ayarOkundu(p);
+  assert.equal(await p.textContent('#baglantiNotu'), '');
+  await p.clock.fastForward(61000);
+  assert.equal(await p.textContent('#baglantiNotu'), '');
+  await p.clock.fastForward(9*60000);
+  assert.match(await p.textContent('#baglantiNotu'), /9 dakika/);
+  await p.evaluate(() => deney.kopar());
+  assert.match(await p.textContent('#baglantiNotu'), /10 dakika.*Lambaya bağlan/);
+  await giris(p);
+  assert.equal(await p.textContent('#baglantiNotu'), '');
+  assert.deepEqual(await yazilanlar(p), ['sr=0;sg=102;sb=255']);
+});
+
+test('bağlantı uyarısı kısa kopuşta, Wi-Fi aktarımında ve rc2’de yanıltıcı gerekçe göstermez', async t => {
+  const p = await ac(t,{ayar:{fw:'4.3.3-idf'}});
+  await p.clock.install();
+  await giris(p);
+  await p.clock.fastForward(3*60000);
+  await p.evaluate(() => deney.kopar());
+  assert.doesNotMatch(await p.textContent('#baglantiNotu'), /dakika/);
+  await giris(p);
+  await p.evaluate(() => deney.durum('ota=42/4096'));
+  await p.clock.fastForward(11*60000);
+  assert.equal(await p.textContent('#baglantiNotu'),'');
+  await p.evaluate(() => {deney.kopar(); deney.ayar.fw='5.0.0-rc2';});
+  assert.match(await p.textContent('#baglantiNotu'), /Güncelleme/);
+  await giris(p);
+  await p.clock.fastForward(16*60000);
+  assert.equal(await p.textContent('#baglantiNotu'),'');
+  assert.deepEqual(await yazilanlar(p), []);
+});
+
+test('ışığı yumuşatma yalnızca destekleyen cihazda yazılır ve sahne ile geri almadan bağımsızdır', async t => {
+  const p = await ac(t,{ayar:{fw:'5.0.0-rc2',df:0,po:0}});
+  assert.equal(await p.isVisible('#yumusatma'),false);
+  await giris(p);
+  assert.equal(await p.isVisible('#yumusatma'),true);
+  assert.equal(await p.textContent('#vDf'),'%0');
+  await p.fill('#df','100');
+  await ayarOkundu(p);
+  assert.deepEqual(await yazilanlar(p),['df=100']);
+  assert.equal(await p.textContent('#vDf'),'%100');
+  await sahne(p,'Boğaz').click();
+  await p.waitForFunction(() => deney.iz.filter(x=>x.startsWith('okundu ')).length>=3);
+  await p.click('#geri');
+  await p.waitForFunction(() => deney.iz.filter(x=>x.startsWith('okundu ')).length>=4);
+  assert.deepEqual((await yazilanlar(p)).filter(x=>/^(df|po)=/.test(x)),['df=100']);
+  assert.equal(await p.inputValue('#df'),'100');
+  await p.evaluate(() => deney.kopar());
+  assert.equal(await p.isVisible('#yumusatma'),false);
+  await giris(p);
+  assert.equal(await p.inputValue('#df'),'100');
+});
+
+test('eski sürüme ve yumuşatma değeri eksik veya bozuk cihaza df yazılmaz', async t => {
+  for (const ayar of [{fw:'4.3.3-idf',df:20},{fw:'5.0.0-rc1'},{fw:'5.0.0-rc2',df:101}]) {
+    const p = await ac(t,{ayar});
+    await giris(p);
+    assert.equal(await p.isVisible('#yumusatma'),false);
+    await p.locator('#df').evaluate(el=>{ el.value=35; el.dispatchEvent(new Event('input')); });
+    await p.click('#btnBaglan');
+    await bekle(p,'koptu');
+    assert.deepEqual(await yazilanlar(p),[]);
+  }
+});
+
+test('rc2’de istasyon ve pil ölçümü yoksa her Bluetooth yüklemesi ayrı güç onayı ister', async t => {
+  const p = await ac(t,{ayar:{fw:'5.0.0-rc2',po:0},otaSorun:'hata'});
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnOta');
+  await p.setInputFiles('#dosya', {name:'test.bin',mimeType:'application/octet-stream',buffer:ornekImaj()});
+  const sorular = [];
+  let hariciOnay = false;
+  p.on('dialog', d => {
+    sorular.push(d.message());
+    return sorular.length%2 || hariciOnay ? d.accept() : d.dismiss();
+  });
+  await p.click('#btnOta');
+  await p.waitForFunction(() => document.getElementById('otaYazi').textContent.includes('iptal edildi'));
+  assert.equal(sorular.length,2);
+  assert.match(sorular[0],/lambaya yüklensin mi/);
+  assert.match(sorular[1],/Harici güç kablosunun.*kesintisiz/);
+  assert.deepEqual((await kayit(p)).filter(s => s.startsWith('OTA')),[]);
+  hariciOnay=true;
+  await p.click('#btnOta');
+  await bekle(p,'OK:OTA_IPTAL');
+  assert.ok((await kayit(p)).includes('OTA_HARICI:592'));
+  assert.equal(sorular.length,4);
+  hariciOnay=false;
+  await p.click('#btnOta');
+  await p.waitForFunction(() => document.getElementById('otaYazi').textContent.includes('iptal edildi'));
+  assert.equal(sorular.length,6);
+  assert.deepEqual((await kayit(p)).filter(s=>/^OTA(?:_HARICI)?:/.test(s)),['OTA_HARICI:592']);
+  hariciOnay=true;
+  await p.click('#btnOta');
+  await bekle(p,'OTA_TAMAM');
+  assert.equal(sorular.length,8);
+  assert.deepEqual((await kayit(p)).filter(s=>/^OTA(?:_HARICI)?:/.test(s)),['OTA_HARICI:592','OTA_HARICI:592']);
+});
+
+test('diğer sürümler, istasyon veya pil ölçümü normal OTA yolunu kullanır', async t => {
+  for (const [fw,po,ist] of [['4.3.3-idf',0,0],['5.0.0-rc1',0,0],['5.0.0-rc2',1,0],['5.0.0-rc2',0,1],['5.0.0-rc3',0,0]]) {
+    const p = await ac(t,{ayar:{fw,po}});
+    await giris(p);
+    await p.evaluate(n => {deney.durum('ist='+n);deney.durum('z=1.00');},ist);
+    await guncelle(p);
+    await aktarimiDogrula(p);
+    assert.equal((await kayit(p)).some(s => s.startsWith('OTA_HARICI:')),false);
+  }
 });
