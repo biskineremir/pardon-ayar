@@ -1,114 +1,780 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pardon Lambası – Ayar</title>
+<meta name="theme-color" content="#101212">
+<title>Şefim! · Lamba kontrolü</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23101212' rx='12'/%3E%3Crect x='16' y='6' width='16' height='36' rx='4' fill='%23ffcf86'/%3E%3Cpath d='M16 13h16M16 35h16' stroke='%23101212' stroke-width='3'/%3E%3C/svg%3E">
 <style>
-  :root { --bg:#f6f4f0; --kart:#fff; --yazi:#1d1b18; --soluk:#6b665e; --cizgi:#e4e0d8; --vurgu:#c2410c; --mavi:#1d4ed8; --kirmizi:#b91c1c; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#15140f; --kart:#1f1d18; --yazi:#f2efe8; --soluk:#a39d92; --cizgi:#353128; --vurgu:#fb923c; --mavi:#60a5fa; --kirmizi:#f87171; } }
-  * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.45 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--yazi);
-         padding:16px 16px calc(24px + env(safe-area-inset-bottom)); max-width:560px; margin-inline:auto; }
-  h1 { font-size:22px; margin:4px 0 2px; }
-  .alt { color:var(--soluk); font-size:14px; margin:0 0 14px; }
-  section { background:var(--kart); border:1px solid var(--cizgi); border-radius:14px; padding:14px; margin-bottom:12px; }
-  h2 { font-size:15px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.04em; color:var(--soluk); }
-  label { display:block; font-weight:600; margin:12px 0 4px; }
-  label:first-of-type { margin-top:0; }
-  .satir { display:flex; gap:10px; align-items:center; }
-  .satir > * { flex:1; min-width:0; }
-  .not, #log, .durum b { overflow-wrap:anywhere; }
-  .uyari a { color:inherit; }
-  input[type=range] { width:100%; accent-color:var(--vurgu); }
-  input[type=text], input[type=number], input[type=password] { width:100%; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--cizgi); background:transparent; color:inherit; }
-  select { width:100%; font-size:16px; padding:10px; border-radius:10px; border:1px solid var(--cizgi); background:transparent; color:inherit; }
-  input[type=color] { width:56px; height:44px; flex:0 0 56px; border:none; background:none; padding:0; }
-  .deger { flex:0 0 64px; text-align:right; font-variant-numeric:tabular-nums; color:var(--soluk); }
-  button { font:inherit; font-weight:600; border:0; border-radius:12px; padding:12px 14px; background:var(--vurgu); color:#fff; width:100%; }
-  button.ikincil { background:transparent; color:var(--yazi); border:1px solid var(--cizgi); }
-  button.tehlike { background:var(--kirmizi); }
-  button:disabled { opacity:.45; }
-  .izgara { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .durum { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
-  .durum div { border:1px solid var(--cizgi); border-radius:10px; padding:8px 4px; }
-  .durum b { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
-  .durum span { font-size:12px; color:var(--soluk); }
-  .ornek { height:28px; border-radius:8px; border:1px solid var(--cizgi); margin-top:8px; }
-  .anahtar { display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-weight:600; }
-  .anahtar input { width:22px; height:22px; accent-color:var(--vurgu); }
-  #cubuklar .anahtar { justify-content:start; gap:6px; min-height:44px; margin:0; font-size:14px; }
-  progress { width:100%; height:14px; margin-top:10px; }
-  #log { font:12px/1.4 ui-monospace, Menlo, monospace; white-space:pre-wrap; color:var(--soluk); max-height:140px; overflow:auto; margin:0; }
-  .gizli { display:none !important; }
-  .rehber { border:1px solid var(--cizgi); border-radius:10px; padding:10px 12px; font-size:14px; }
-  .rehber summary { font-weight:600; cursor:pointer; }
-  .rehber ol, .rehber ul { padding-left:20px; margin:8px 0; }
-  .rehber li { margin:6px 0; }
-  .not { font-size:13px; color:var(--soluk); margin:8px 0 0; }
-  .uyari { background:#fef3c7; color:#78350f; border-radius:10px; padding:10px; font-size:14px; }
+  :root {
+    color-scheme:dark;
+    --bg:#101212; --text:#f6f5f0; --dim:#a6a8a6; --stroke:#303333;
+    --panel:#1b1e1e; --hover:#262a29; --gold:#f3ce93; --dark:#21180c;
+    font:16px/1.46 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); -webkit-text-size-adjust:100%;
+  }
+  * { box-sizing:border-box }
+  [hidden], .gizli { display:none!important }
+  .defs,.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  body,h1,h2,p,pre { margin:0 }
+  body { min-width:280px; padding-bottom:calc(38px + env(safe-area-inset-bottom)) }
+  button,input,select { font:inherit; color:inherit; outline-offset:4px; accent-color:var(--gold); min-width:0 }
+  a { color:var(--gold) }
+  button,summary,input[type=range],input[type=color],input[type=checkbox],select { cursor:pointer }
+  button,summary,.choose { -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none }
+  :focus-visible, .choose:focus-within { outline:2px solid var(--gold); outline-offset:3px }
+  button,.choose { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0 17px; height:44px; font-size:14px; font-weight:600; letter-spacing:-.012em; background:var(--gold); color:var(--dark); border:1px solid transparent; border-radius:12px; transition:background .18s,color .18s,transform .18s,border-color .18s }
+  button:active:not(:disabled), .choose:active { transform:scale(.97) }
+  button:disabled, input:disabled { cursor:default; opacity:.5 }
+  .icon { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+  .ikincil,.circle,.choose { background:var(--panel); border:1px solid #363a39; color:var(--text) }
+  .circle { width:42px; height:42px; border-radius:50%; padding:0; flex:none; color:#cecfc9 }
+  .tehlike { color:#ffa6a4; background:#331f20; border-color:#5e3636 }
+  .link { color:var(--gold); background:transparent; padding:0 1px; border:none; border-radius:6px }
+  .line,.bar,.brand,.connect,.connection,.actions,.studioTop,.studioBottom,.viewLabel,.slider,.satir,.anahtar { display:flex; align-items:center }
+  .line,.bar,.studioTop,.studioBottom,.anahtar { justify-content:space-between; gap:14px }
+  .frame { width:min(1152px,90%); margin-inline:auto }
+  header { border-bottom:1px solid #282b2b }
+  .bar { height:82px }
+  .brand { gap:9px }
+  .brand>svg { width:32px; color:var(--gold) }
+  h1 { font:italic bold 33px/1 Georgia,"Times New Roman",serif; letter-spacing:-1.5px; padding-right:3px; color:#fff3dc }
+  .brand span { font-size:15px; font-weight:500; color:#b9bbb8; line-height:24px; border-left:1px solid #3a3c3b; padding-left:20px; margin-left:9px }
+  .connect { gap:14px }
+  .connection { gap:8px; margin-right:8px; color:var(--dim); font-size:13px }
+  .connection i { width:7px; height:7px; border-radius:50%; background:#888e8d; box-shadow:0 0 0 4px #ffffff07; flex:none }
+  .bagli .connection i { background:#7ed5a9; box-shadow:0 0 0 4px #6ddab31a }
+  #baslikAlt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:26vw }
+  #btnBaglan { height:43px; padding-inline:18px; border-radius:24px; font-weight:650 }
+  #btnBaglan:before { content:""; width:18px; height:19px; background:currentColor; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5.5 6.5 13 11-6.5 4.5V2l6.5 4.5-13 11' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat }
+  .bagli #btnBaglan { background:var(--panel); color:var(--text); border-color:#3f4443 }
+  #yardim { border:none; background:transparent; width:32px }
+  #yardim svg { width:23px;height:23px }
+  #mesaj:not(:has(#baglantiNotu:empty)),.uyari { border:1px solid #58462c; background:#2e261b; padding:14px 18px; border-radius:16px; font-size:14px; color:#ffe2b3; margin-top:20px }
+  #mesaj { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center }
+  #baglantiNotu:empty { display:none }
+  #pinAlani { flex:1; min-width:min(250px,100%); max-width:360px }
+  .uyari button { margin:6px 0 6px 12px }
+  .workspace { margin-top:clamp(26px,4.1vh,48px); display:grid; grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr); gap:clamp(32px,4.2vw,64px); align-items:start }
+  #vitrin { position:sticky; top:20px; height:clamp(515px,59vh,604px) }
+  .studio {
+    height:100%; position:relative; isolation:isolate; overflow:hidden; border-radius:25px;
+    background:#161513; --tone:#ffcf88; --edge:#f99934; --core:#fff5d3; --power:.65; --glow:.8;
+    --pace:3.5s; --floor:66%; --base:78%;
+  }
+  .studio:after { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #ffffff18; pointer-events:none }
+  .duvar,.zemin,.perde,.yansima,.doku,.isikHalesi { pointer-events:none; position:absolute; inset:0 }
+  .duvar {
+    background:radial-gradient(ellipse 66% 56% at 50% 47%,#fff2d207 0%,transparent 95%),
+      linear-gradient(115deg,#0001,transparent 40%,#0002),#191917;
+  }
+  .isikHalesi {
+    background:radial-gradient(ellipse 51% 51% at 50% 45%,var(--tone) 0%,transparent 78%),
+      radial-gradient(ellipse 72% 73% at 50% 55%,var(--edge),transparent 89%);
+    opacity:calc(.45 * var(--glow)); mix-blend-mode:screen; bottom:0;
+    mask-image:linear-gradient(#000 0 64%,transparent 83%);
+  }
+  .zemin {
+    top:var(--floor);
+    background:radial-gradient(ellipse 86% 83% at 50% 34%,#48433b,#24211e 57%,#151616 100%);
+    mask-image:linear-gradient(transparent,#000 5%);
+  }
+  .yansima {
+    top:var(--floor); mix-blend-mode:screen; opacity:calc(.83 * var(--glow));
+    background:radial-gradient(ellipse 18% 95% at 50% 37%,var(--tone),transparent 98%),
+      radial-gradient(ellipse 53% 38% at 50% 23%,var(--edge),transparent 93%);
+    filter:blur(5px); mask-image:linear-gradient(transparent,#000 9%,#000 46%,transparent 96%);
+  }
+  .doku { background:url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' width='150' height='150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='.76' d='M0 0h150v150H0z'/%3E%3C/svg%3E"); mix-blend-mode:overlay; opacity:.34 }
+  .figur { position:absolute; height:63%; bottom:calc(100% - var(--base)); left:50%; transform:translateX(-50%); aspect-ratio:200/480; cursor:pointer; -webkit-tap-highlight-color:transparent }
+  .figur:before { content:""; position:absolute; inset:92% -66% -1%; background:radial-gradient(ellipse,#000a,transparent 68%); opacity:.84 }
+  .figur>svg { position:relative; display:block; width:100%; height:100%; overflow:visible }
+  .perde { background:linear-gradient(transparent 71%,#0a090717 78%,#090b0bcc 100%),radial-gradient(ellipse at 50% 50%,transparent 46%,#06070854 98%) }
+  .studioTop,.studioBottom { position:absolute; left:5.3%; right:5.3%; color:#fff }
+  .studioTop { top:4.6% }
+  .studioBottom { bottom:5%; align-items:flex-end }
+  .viewLabel { gap:8px; color:#f3eedd; font-size:13px; font-weight:500 }
+  .viewLabel .icon { width:18px }
+  .glass { border:1px solid #ffffff3b; background:#191a1a4d; color:white; backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px) }
+  #buyut { width:38px; height:38px }
+  #buyut svg { width:17px }
+  #cevir { border-radius:99px; padding:0 15px; font-size:13px; height:40px; margin-bottom:2px; font-weight:560 }
+  #cevir .icon { width:17px }
+  #renkBaslik { font-size:clamp(23px,2vw,30px); font-weight:560; letter-spacing:-.04em; line-height:1.18 }
+  #renkDetay { color:#d4d1c9; font-size:13px; font-variant-numeric:tabular-nums; margin-top:5px }
+  .studio.tam { position:fixed; inset:0; width:100%; height:100dvh; border-radius:0; z-index:50; --base:80% }
+  body.buyuk { overflow:hidden }
+  .buyuk #vitrin { position:static }
+  .studio.tam .studioTop { top:max(24px,env(safe-area-inset-top)) }
+  .studio.tam .studioBottom { bottom:max(24px,env(safe-area-inset-bottom)) }
+  .tabs { display:flex; gap:4px; width:100%; background:#1b1e1e; border:1px solid #2b2f2e; padding:5px; border-radius:16px }
+  .tabs button { flex:1; height:41px; background:transparent; border-radius:11px; color:#aeb1af; font-weight:550; font-size:15px; padding:0 5px }
+  .tabs button[aria-pressed=true] { background:#353734; box-shadow:0 1px 5px #0002; color:var(--gold); border-color:#ffffff0b }
+  .tabs .icon { width:19px }
+  h2, .line label { font-size:19px; font-weight:590; letter-spacing:-.028em; line-height:1.25 }
+  .colorLine { margin:clamp(21px,3vh,35px) 0 18px; min-height:37px }
+  .actions { gap:14px }
+  #geri { width:30px; height:36px }
+  #geri:disabled { visibility:hidden }
+  .choose { position:relative; cursor:pointer; overflow:hidden; height:36px; padding:0 13px 0 10px; border-radius:20px; font-weight:500; font-size:13px }
+  .choose i { width:17px; height:17px; border-radius:50%; background:conic-gradient(#ff7c75,#ffdd6b,#6de18e,#62d6e9,#738ef9,#c583ff,#ff7c75); box-shadow:inset 0 0 0 1px #ffffff3b }
+  .choose.ozel { border-color:var(--gold) }
+  #sariRenk { position:absolute; inset:0; opacity:0; width:100%; height:100% }
+  #palet { display:grid; grid-template-columns:repeat(5,1fr); gap:15px 8px; margin-inline:-4px }
+  #palet button { font-size:13px; font-weight:500; flex-direction:column; gap:8px; height:auto; padding:3px 0 0; background:none; color:#c3c6c4; border:0 }
+  .sw { position:relative; display:grid; place-items:center; width:clamp(41px,5vh,48px); aspect-ratio:1; border-radius:50%; color:#1b1712; background:radial-gradient(circle at 36% 10%,#fff3,transparent 83%),var(--sw); box-shadow:inset 0 0 0 1px #ffffff24,0 1px 4px #0001; transition:transform .2s }
+  .sw svg { opacity:0; width:22px; height:22px; stroke-width:2.4 }
+  #palet button[aria-pressed=true] { color:white }
+  #palet button[aria-pressed=true] .sw { outline:2px solid var(--sw); outline-offset:4px }
+  #palet button[aria-pressed=true] .sw svg { opacity:1 }
+  .block { border-top:1px solid var(--stroke); margin-top:clamp(22px,3vh,32px); padding-top:clamp(20px,2.6vh,29px) }
+  .line output { color:var(--gold); font-variant-numeric:tabular-nums; font-weight:550; font-size:16px }
+  .slider { gap:14px; margin:11px 0 -7px; color:var(--dim) }
+  .slider svg:first-child { width:17px;height:17px }
+  .slider svg:last-child { width:24px;height:24px;color:var(--gold) }
+  input[type=range] { width:100%; margin:0; height:36px; background:none; -webkit-appearance:none; appearance:none; --active:var(--gold); --pct:50%; --track:linear-gradient(90deg,var(--active) 0 var(--pct),#363a39 var(--pct) 100%) }
+  input[type=range]::-webkit-slider-runnable-track { height:7px; border-radius:10px; background:var(--track) }
+  input[type=range]::-moz-range-track { height:7px; border-radius:10px; background:var(--track) }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; height:21px; width:21px; background:#fffaf2; box-shadow:0 1px 6px #0006; border-radius:50%; margin-top:-7px }
+  input[type=range]::-moz-range-thumb { height:21px; width:21px; background:#fffaf2; border:0; border-radius:50% }
+  #efektler { display:grid; grid-template-columns:repeat(7,1fr); gap:8px; margin-top:16px }
+  #efektler button { height:72px; background:var(--panel); border-color:#303333; color:#babdbb; flex-direction:column; gap:7px; padding:0; font-weight:500; font-size:12px }
+  #efektler button .icon { width:24px; height:24px; stroke-width:1.55; color:#d8dad7 }
+  #efektler button[aria-pressed=true] { border-color:#d9b77e; color:var(--gold); background:#342d23 }
+  #efektler button[aria-pressed=true] .icon { color:var(--gold) }
+  #hiz { margin-top:22px }
+  #hiz label,#hiz output { font-size:14px }
+  #hiz input { margin-top:5px }
+  .effectBlock .mini { margin-left:auto; text-align:right }
+  .scenes { margin-top:clamp(30px,4.5vh,50px) }
+  .scenes h2 { font-size:22px }
+  .scenes .link { font-size:14px; font-weight:550; gap:6px }
+  .scenes .link svg { width:17px }
+  #sahneler { display:grid; gap:16px; grid-template-columns:repeat(4,minmax(0,1fr)); margin-top:12px }
+  .sceneBox { position:relative; min-width:0 }
+  .scene { position:relative; overflow:hidden; width:100%; height:auto; aspect-ratio:2.42/1; border:0; border-radius:17px; align-items:flex-end; justify-content:flex-start; padding:17px 19px; font-size:17px; font-weight:600; color:white; text-align:left; background:var(--panel); box-shadow:inset 0 0 0 1px #ffffff18 }
+  .scene svg:not(.icon),.scene:after,.special { position:absolute; inset:0; width:100%; height:100%; transition:transform .5s }
+  .scene:after { content:""; background:linear-gradient(0deg,#05060998,transparent 67%),linear-gradient(65deg,#0006,transparent 76%); border-radius:inherit; box-shadow:inset 0 0 0 1px #ffffff17 }
+  .scene span { z-index:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; letter-spacing:-.018em; text-shadow:0 1px 7px #0009 }
+  .scene[aria-pressed=true] { outline:2px solid var(--gold); outline-offset:3px }
+  .special { background:radial-gradient(ellipse 50% 110% at 78% 73%,var(--sw),transparent 65%),repeating-linear-gradient(120deg,#ffffff13 1% 3%,transparent 3% 6%),linear-gradient(80deg,#191816,var(--sw)) }
+  .sil { position:absolute; right:8px; top:8px; width:32px; height:32px }
+  .sil svg { width:16px }
+  @media(hover:hover) {
+    button:not(:disabled):hover,.choose:hover { filter:brightness(1.14) }
+    .tabs button:hover,.ikincil:hover,.circle:hover,#efektler button:hover { background:var(--hover); color:#fff }
+    #palet button:hover .sw { transform:translateY(-2px) }
+    .scene:hover svg:not(.icon),.scene:hover .special { transform:scale(1.05) }
+  }
+  .satir { gap:10px; margin:7px 0 }
+  .satir>input { flex:1 }
+  .satir>button { flex-shrink:0 }
+  input[type=text],input[type=password],select,input[type=file] { width:100%; padding:11px; border-radius:10px; border:1px solid #434746; background:var(--panel); color:inherit; font-size:16px }
+  input[type=file] { font-size:14px }
+  input::file-selector-button { background:#333835; border:0; border-radius:6px; padding:9px 10px; font:inherit; margin-right:10px; color:white; cursor:pointer }
+  .not,.mini,.desc,#bolumAyar { color:var(--dim); font-size:13px; overflow-wrap:anywhere; line-height:1.55 }
+  .not { margin:8px 0 }
+  .desc { font-size:15px; margin:0 0 19px }
+  #bolumAyar { margin-top:17px; color:#a4ceaf }
+  #bolumAyar[data-durum=bekle] { color:var(--gold) }
+  #bolumAyar[data-durum=hata] { color:#ffada7 }
+  .redLabel { font-size:14px; color:#ff9890 }
+  .redLabel:before { content:""; display:inline-block; background:#fc594b; width:9px; height:9px; margin-right:7px; border-radius:100% }
+  #kirmiziParlak { --active:#fd786f }
+  #panelCagri .slider svg:last-child,#vKirmiziParlak { color:#ff9890 }
+  #callPrefs .line label { font-size:16px }
+  #callPrefs input[type=range] { margin-top:9px }
+  #callPrefs .not { margin:0 }
+  #cagriNot { margin-top:18px }
+  .anahtar { margin-top:19px; padding-top:19px; border-top:1px solid var(--stroke); cursor:pointer }
+  .anahtar input { appearance:none; -webkit-appearance:none; height:26px; width:46px; border-radius:16px; background:#393e3c; flex-shrink:0; margin:0; cursor:pointer }
+  .anahtar input:after { content:""; display:block; width:20px; height:20px; background:white; border-radius:50%; margin:3px; transition:transform .2s }
+  .anahtar input:checked { background:var(--gold) }
+  .anahtar input:checked:after { transform:translateX(20px); background:#24211c }
+  .deviceTitle { margin:22px 0 16px }
+  .deviceTitle h2 { overflow-wrap:anywhere }
+  .deviceTitle button { flex-shrink:0; font-size:13px; height:39px }
+  .durum,.izgara { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .durum div { background:var(--panel); padding:12px 16px; border-radius:12px }
+  .durum b,.durum span { display:block; overflow-wrap:anywhere }
+  .durum span { color:var(--dim); font-size:13px }
+  .durum b { font-size:16px; font-weight:560; margin-top:2px }
+  #bolumDurum .not { margin-bottom:18px }
+  #cihazBos { text-align:center; padding:44px 0 28px }
+  #cihazBos>.icon { width:48px; height:48px; color:var(--gold); margin-bottom:12px; stroke-width:1.1 }
+  #cihazBos .desc { max-width:345px; margin:10px auto 22px }
+  #cihazYardim { display:flex; margin:8px auto 0; font-size:13px; font-weight:500 }
+  details { border-top:1px solid var(--stroke); padding:0 }
+  summary { display:flex; align-items:center; gap:11px; font-weight:520; min-height:56px; list-style:none; letter-spacing:-.01em }
+  summary::-webkit-details-marker { display:none }
+  summary .icon:first-child { color:var(--dim) }
+  summary .icon:last-child { margin-left:auto; width:17px }
+  details[open]>summary .icon:last-child { transform:rotate(180deg) }
+  details[open]>summary { color:var(--gold) }
+  .inner { padding:7px 0 24px; font-size:14px }
+  .inner label:not(.anahtar),form label { display:block; margin:18px 0 8px; font-size:14px }
+  .inner>label:first-child { margin-top:0 }
+  .inner>button,.son { width:100%; margin-top:10px }
+  .inner>button { margin-top:6px }
+  .eksen { height:7px; border-radius:10px; position:relative; background:linear-gradient(90deg,#eb6e60,#665a51,#dcc391); margin:17px 8px 9px }
+  #zNokta { width:17px; height:17px; background:white; position:absolute; top:50%; transform:translate(-50%,-50%); border-radius:50%; border:2px solid #191919; transition:left .35s }
+  .eksen+.line { margin-bottom:18px }
+  .deger { width:34px; font-size:17px; color:var(--gold) }
+  #cubuklar .anahtar { margin-top:0; padding:9px 0; gap:6px; font-size:14px }
+  #log { font:12px/1.65 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:280px; overflow:auto }
+  #log:empty:after { content:"Bu oturumda henüz işlem yok."; color:var(--dim) }
+  .rehber { margin:12px 0; color:var(--dim) }
+  .rehber summary { color:var(--gold); min-height:40px }
+  .rehber ol,dialog ol { padding-left:23px }
+  li { margin-bottom:10px }
+  #wifiBilgi button { margin:6px 10px; font-size:12px; height:36px }
+  #dosya { margin:7px 0 }
+  progress { width:100%; height:13px; margin-top:10px; accent-color:var(--gold) }
+  dialog { border:1px solid #414541; background:#1a1d1c; color:var(--text); box-shadow:0 20px 100px #0009; padding:24px; border-radius:22px; width:min(420px,92vw); line-height:1.6; font-size:15px }
+  dialog::backdrop { background:#000a; backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px) }
+  dialog .circle { width:34px; height:34px }
+  #sahneOzet { color:var(--dim); display:flex; align-items:center; gap:12px; margin-top:16px }
+  #sahneOzet:before { content:""; width:28px; height:28px; border-radius:50%; background:var(--sw) }
+  #tost { position:fixed; bottom:calc(env(safe-area-inset-bottom) + 26px); left:50%; transform:translateX(-50%); border-radius:14px; background:#f8efde; color:#211e1b; padding:12px 20px; text-align:center; font-size:14px; font-weight:550; z-index:55; pointer-events:none; max-width:90vw; width:max-content; box-shadow:0 8px 25px #0005 }
+  .studio[data-effect="1"] #camKatman { animation:mum var(--pace) infinite }
+  .studio[data-effect="3"] #camKatman,.studio[data-effect="3"] .isikHalesi { animation:nefes var(--pace) ease-in-out infinite }
+  .studio[data-effect="2"] #camKatman { fill:#f90 }
+  .studio[data-effect="4"] #lmp-wave,.studio[data-effect="5"] #lmp-flow,.studio[data-effect="6"] #lmp-stars { display:block }
+  #lmp-wave,#lmp-flow,#lmp-stars { display:none; pointer-events:none }
+  #lmp-wave rect { animation:dalga var(--pace) linear infinite }
+  #lmp-flow rect { animation:akis var(--pace) linear infinite }
+  #lmp-stars circle { animation:parla var(--pace) ease-in-out infinite }
+  @keyframes dalga { from{ transform:translateX(-210px) } to{ transform:translateX(210px) } }
+  @keyframes akis { from{ transform:translateY(300px) } to{ transform:translateY(-300px) } }
+  @keyframes parla { 0%,32%,64%,100%{opacity:0} 49%{opacity:.82} }
+  @keyframes nefes { 0%,100%{opacity:1} 50%{opacity:.25} }
+  @keyframes mum { 0%,31%,82%,100%{opacity:.99} 7%,38%,69%{opacity:.77} 45%,60%,88%{opacity:.89} }
+  @media(min-width:1700px){ .frame{width:1240px} }
+  @media(max-width:1090px) {
+    .frame { width:92% }
+    .workspace { grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr); gap:32px }
+    #efektler { gap:5px }
+    #efektler button { font-size:11px }
+    #sahneler { gap:12px }
+    .scene { aspect-ratio:2.18; padding:13px 15px; font-size:16px }
+  }
+  @media(max-width:920px) {
+    .frame { width:94% }
+    .workspace { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:24px }
+    .brand span { display:none }
+    .studioBottom,.studioTop { left:15px; right:15px }
+    .studioBottom { bottom:18px }
+    #cevir { font-size:12px; padding:0 10px }
+    #efektler button { height:66px }
+    .sw { width:41px }
+    #palet button { font-size:12px }
+    .scene { font-size:15px }
+  }
+  @media(max-width:760px) {
+    .frame { width:calc(100% - 36px); max-width:560px }
+    .bar { height:66px; gap:8px }
+    .brand { gap:5px }
+    h1 { font-size:27px }
+    .brand>svg { width:25px }
+    .connect { gap:9px }
+    .connection { margin:0; font-size:12px }
+    #btnBaglan { font-size:13px; height:39px; padding-inline:13px; gap:5px }
+    #yardim { width:28px }
+    #yardim svg { width:21px }
+    .workspace { display:block; margin-top:17px }
+    #vitrin { position:static; height:clamp(268px,39svh,380px); min-height:268px }
+    .studio { border-radius:19px; --floor:67%; --base:80% }
+    .studio:not(.tam) .figur { height:68% }
+    .studioTop { top:14px }
+    #buyut { width:34px; height:34px }
+    .viewLabel { font-size:12px; gap:6px }
+    #renkBaslik { font-size:21px }
+    #renkDetay { margin-top:3px; font-size:12px }
+    #cevir { height:36px; padding-inline:12px }
+    .controls { margin-top:17px }
+    .tabs { padding:4px; border-radius:14px; gap:1px }
+    .tabs button { font-size:14px; gap:7px; height:39px; border-radius:10px }
+    .tabs .icon { width:17px }
+    h2,.line label { font-size:18px }
+    .colorLine { margin:19px 0 15px }
+    .sw { width:41px }
+    #palet { gap:14px 0 }
+    #palet button { gap:7px }
+    .block { margin-top:20px; padding-top:18px }
+    .line output { font-size:15px }
+    #sahneler { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+    .scenes { margin-top:24px }
+    .scenes h2 { font-size:20px }
+    .scene { aspect-ratio:1.95; padding:12px; border-radius:13px }
+    .uyari button { margin:8px 0 0 }
+    #mesaj { flex-direction:column; align-items:stretch }
+    #pinAlani { max-width:none }
+    #cihazBos { padding:26px 0 }
+  }
+  @media(max-width:530px) {
+    .connection { display:none }
+    #efektler { grid-template-columns:repeat(4,1fr); gap:8px }
+    #efektler button { height:66px; font-size:12px; gap:5px }
+  }
+  @media(max-width:370px) {
+    .frame { width:calc(100% - 24px) }
+    .sw { width:35px }
+    #palet button { font-size:11px }
+    #btnBaglan { padding-inline:9px; font-size:12px }
+    .tabs button { font-size:12px; gap:4px }
+    .scene { padding:9px; font-size:14px }
+    h1 { font-size:24px }
+    .brand>svg { width:21px }
+    .studioBottom { gap:4px }
+    .effectBlock .mini { max-width:51% }
+  }
+  @media(prefers-reduced-motion:reduce) { *,*::after,*::before { transition:none!important; animation:none!important; scroll-behavior:auto!important } }
+  #lmp-degrade {display:none}
+  .studio[data-effect="2"] #lmp-degrade {display:block}
+  .studio[data-effect="6"] #lmp-stars {filter:blur(4px)}
+  .studio[data-effect="3"] .isikHalesi {animation:none}
+  #cevir:disabled {opacity:.65}
+  .sceneBox {line-height:1}
+  .scene span {line-height:1.2}
+  .izgara button {padding-inline:7px;height:auto; min-height:44px}
+  #renkBaslik {overflow-wrap:anywhere}
+  #cevir {flex-shrink:0}
+  #vitrin {scroll-margin-top:10px}
+  .viewLabel {min-width:0; overflow:hidden}
+  #gorunum {white-space:nowrap; text-overflow:ellipsis; overflow:hidden}
+  #efektler button {min-width:0}
+  #panelCihaz summary {padding:4px 0}
+  #bolumAyar[data-durum=hata] {font-weight:550}
+  dialog { max-height:88vh; max-height:88dvh; overflow:auto; overscroll-behavior:contain }
+  .hexSatir { margin:20px 0 6px; gap:14px; align-items:stretch }
+  .hexSatir>div { flex:1; min-width:0 }
+  .hexSatir label,.rgb { color:#c1c3bf; font-size:13px }
+  #hexGiris { margin-top:3px; font-family:ui-monospace,monospace; letter-spacing:.05em }
+  #hexGiris[aria-invalid=true] { border-color:#ffada7 }
+  #renkOrnek,.dosyaButon { cursor:pointer; position:relative; overflow:hidden; border-radius:13px; border:1px solid #ffffff27 }
+  #renkOrnek { width:78px; min-height:70px }
+  #renkOrnek:focus-within,.dosyaButon:focus-within { outline:2px solid var(--gold); outline-offset:3px }
+  #ozelSecim,#fotoKaynak { position:absolute; inset:0; padding:0; width:100%; height:100%; opacity:0; cursor:pointer }
+  .rgb { font-variant-numeric:tabular-nums; white-space:pre; margin-bottom:19px }
+  .dosyaButon { display:flex; justify-content:center; align-items:center; color:var(--gold); border:1px dashed #a0855d; background:#302920; gap:10px; font-size:14px; font-weight:550; min-height:48px }
+  #ornekAl { position:relative; width:fit-content; max-width:100%; margin:15px auto; cursor:crosshair }
+  #ornekKanvas { display:block; max-width:100%; max-height:210px; height:auto; width:auto; border-radius:11px }
+  #imlec { position:absolute; pointer-events:none; transform:translate(-50%,-50%); width:19px; height:19px; border-radius:50%; border:2px solid white; box-shadow:0 0 0 1px #111b, inset 0 0 0 1px #1119 }
+  #fotoRenkler { display:flex; gap:8px; justify-content:center }
+  #fotoRenkler button { width:14%; max-width:42px; height:auto; padding:0; aspect-ratio:1; border-radius:50%; border:1px solid #ffffff30 }
+  #ozelUyari { color:var(--gold) }
+  #ozelUyari:empty { display:none }
+  @media(min-width:761px) {
+    .workspace:has(#panelIsik:not([hidden])) #vitrin { align-self:stretch; height:auto; min-height:460px; max-height:690px }
+    .workspace:has(#panelIsik:not([hidden])) .studio:not(.tam) { position:absolute; inset:0 }
+  }
+  @media(min-width:761px) and (max-height:950px) {
+    .bar { height:74px }
+    .workspace { margin-top:30px }
+    .scenes { margin-top:25px }
+    #sahneler { margin-top:8px }
+    .block { margin-top:22px; padding-top:19px }
+    .colorLine { margin:22px 0 16px }
+  }
+  @media(min-width:761px) and (max-height:810px) {
+    .bar { height:64px }
+    .workspace { margin-top:22px }
+    .scenes { margin-top:15px }
+    #sahneler { margin-top:5px; gap:12px }
+    .block { margin-top:16px; padding-top:13px }
+    .colorLine { margin:14px 0 11px }
+    .sw { width:38px }
+    #palet { row-gap:11px }
+    #palet button { gap:6px }
+    #efektler { margin-top:10px }
+    #efektler button { height:64px }
+    .tabs button { height:36px }
+    .scene { aspect-ratio:2.63 }
+  }
+  @media(max-width:370px) {
+    dialog { padding:17px }
+    #renkOrnek { width:62px }
+  }
+  #sahnePaylas { color:#cdcecc }
+  #ortamlar .actions { gap:22px }
+  #gelen { display:flex; flex-wrap:wrap; align-items:center; margin-top:16px; gap:10px; padding:12px; border:1px solid #383b38; border-radius:14px; background:#191b1a; font-size:14px }
+  #gelen>div { flex:1 0 126px }
+  #gelen:before { content:""; width:23px; height:23px; border-radius:50%; background:var(--sw); border:1px solid #ffffff24 }
+  #gelen button { height:37px; font-size:13px }
+  #gelenKapat { width:37px }
+  #gelenKapat svg { width:17px }
+  @media(max-width:530px) {
+    #ortamlar .actions { gap:13px }
+    #ortamlar .link { font-size:13px; gap:4px }
+    #efektler { grid-template-columns:repeat(12,minmax(0,1fr)) }
+    #efektler button { grid-column:span 3 }
+    #efektler button:nth-child(n+5) { grid-column:span 4 }
+  }
+  @media(max-width:430px) {
+    #gelenUygula { order:1; width:100% }
+  }
+  @media(max-width:350px) {
+    #ortamlar .line,#ortamlar .actions { gap:8px }
+    #ortamlar .link { font-size:12px }
+    #ortamlar h2 { font-size:18px }
+  }
 </style>
 </head>
 <body>
-<h1>Pardon Lambası</h1>
-<p class="alt" id="baslikAlt" role="status">Bağlı değil</p>
-
-<div id="destekYok" class="uyari gizli">
-  <span id="destekNeden">Bu tarayıcıda Web Bluetooth kullanılamıyor.</span>
-  iPhone’da <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055"><b>Bluefy</b></a> uygulamasına Bluetooth izni ver.
-  Ayar sayfasının HTTPS adresini Bluefy içinde aç. Android’de Chrome kullan.
-  <button id="btnAdres" class="ikincil" style="margin-top:8px">Ayar adresini kopyala</button>
-</div>
-
-<section id="bolumBaglan">
-  <h2>Bağlantı</h2>
-  <button id="btnBaglan">Lambaya bağlan</button>
-  <button id="btnListe" class="ikincil gizli" style="margin-top:8px">Lamba görünmedi mi? Tüm cihazlardan seç</button>
-  <p class="not" id="baglantiNotu" role="status">Lambayı bu sayfadan seç. Başka bir telefona bağlıysa önce o bağlantıyı kapat.</p>
-  <p class="not">Lamba sadece şu durumlarda görünür: açıldıktan sonraki ilk 3 dakika, istasyondayken
-     veya lambayı hızlıca <b>3 kez ters çevirip düzelttikten</b> sonra (lamba mavi yanıp söner, 3 dk görünür).</p>
-  <div id="pinAlani" class="gizli">
-    <label for="pin" id="pinEtiket">PIN</label>
-    <div class="satir"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Lamba PIN’i"><button id="btnPin">Gir</button></div>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5.6 1L5 13.4a4 4 0 0 0 5.6 5.6l3.4-3.4m1.6-1.6 3.4-3.4A4 4 0 0 0 13.4 5L10 8.4"/></symbol>
+<symbol id="i-bt" viewBox="0 0 24 24"><path d="m5.5 6.5 13 11-6.5 4.5V2l6.5 4.5-13 11"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.2 9a2.85 2.85 0 1 1 4.5 2.4Q12 12.5 12 14m0 3h.01"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 5l1.5 1.5M17.6 17.5l1.5 1.5M19 5l-1.5 1.5M6.4 17.5l-1.5 1.5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M2 18h20m-18-3a8 8 0 0 1 16 0H4ZM12 7V4M10 4h4M6 21h12"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8a9 9 0 0 1 16-1l1 2m0-5v5h-5M3 15l1 2a9 9 0 0 0 16-1M3 20v-5h5"/></symbol>
+<symbol id="i-max" viewBox="0 0 24 24"><path d="M15 4h5v5M9 20H4v-5M20 15v5h-5M4 9V4h5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11c5 0 7 3 7 8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 1 1 10 3a8 8 0 0 0 10 11Z"/></symbol>
+<symbol id="i-lamp" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M7 7h10M7 17h10M2 12h2m16 0h2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v5h5M9 13h6m-6 4h4"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></symbol>
+</defs></svg>
+<header><div class="frame bar">
+  <div class="brand">
+    <svg aria-hidden="true" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <rect x="12" y="3" width="16" height="38" rx="4"/><path d="M12 11h16M12 33h16M7 22H2m6-6-4-2m4 14-4 2m29-8h5m-6-6 4-2m-4 14 4 2"/>
+      <rect stroke="none" fill="currentColor" x="15" y="14" width="10" height="16" rx="1.5"/>
+    </svg>
+    <h1>Şefim!</h1><span>Lamba kontrolü</span>
   </div>
-</section>
-
-<section id="bolumDurum" class="gizli">
-  <h2>Durum</h2>
-  <div class="durum">
-    <div><b id="dPil">–</b><span>Pil</span></div>
-    <div><b id="dMod">–</b><span>Mod</span></div>
-    <div><b id="dFw">–</b><span>Yazılım</span></div>
-    <div><b id="dRst">–</b><span>Son açılış</span></div>
+  <div class="connect" id="bolumBaglan">
+    <span class="connection"><i></i><span id="baslikAlt" role="status">Bağlı değil</span></span>
+    <button id="btnBaglan" type="button">Lambaya bağlan</button>
+    <button id="yardim" class="circle" aria-label="Bağlantı yardımı" title="Bağlantı yardımı"><svg aria-hidden="true" class="icon"><use href="#i-help"/></svg></button>
   </div>
-</section>
-
-<section id="bolumAyar" class="gizli">
-  <h2>Işık</h2>
-  <label for="sariRenk">Sarı ışığın tonu</label>
-  <div class="satir"><input id="sariRenk" type="color" value="#ff6211"><span class="not" style="margin:0">Dokun ve rengi seç. Parlaklığı aşağıdan ayarla.</span></div>
-  <label for="sariParlak">Sarı parlaklık</label>
-  <div class="satir"><input id="sariParlak" type="range" min="0" max="255"><span class="deger" id="vSariParlak"></span></div>
-  <div class="ornek" id="sariOrnek"></div>
-  <label for="kirmiziParlak">Kırmızı (çağrı) parlaklık</label>
-  <div class="satir"><input id="kirmiziParlak" type="range" min="10" max="255"><span class="deger" id="vKirmiziParlak"></span></div>
-  <label for="led">LED sayısı (çubuk × 8)</label>
+</div></header>
+<main class="frame">
+  <div id="destekYok" class="uyari gizli"><span id="destekNeden">Bu tarayıcıda Bluetooth kullanılamıyor.</span>
+    Önizlemeyi burada deneyebilirsin. Bağlanmak için Android ve Mac’te Chrome, iPhone’da
+    <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> kullan.
+    <button id="btnAdres" class="ikincil">Ayar adresini kopyala</button>
+  </div>
+  <div id="mesaj">
+    <p id="baglantiNotu" role="status"></p>
+    <button id="btnListe" class="ikincil gizli">Tüm cihazlardan seç</button>
+    <div id="pinAlani" class="gizli">
+      <label class="sr" for="pin" id="pinEtiket">Lamba PIN’i</label>
+      <div class="satir"><input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Lamba PIN’i"><button id="btnPin">Gir</button></div>
+    </div>
+  </div>
+  <div class="workspace">
+    <div id="vitrin">
+      <div class="studio" id="studyo" data-effect="0">
+        <div class="duvar"></div>
+        <div class="zemin"></div><div class="yansima"></div>
+        <div class="isikHalesi"></div><div class="doku"></div>
+        <div class="figur" id="figur" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 480" focusable="false" aria-hidden="true">
+  <defs>
+    <linearGradient id="lmp-steel">
+      <stop stop-color="#181511"/><stop offset=".009" stop-color="#584b41"/>
+      <stop offset=".017" stop-color="#ae927b"/><stop offset=".028" stop-color="#68564a"/>
+      <stop offset=".055" stop-color="#332b26"/><stop offset=".105" stop-color="#423934"/>
+      <stop offset=".157" stop-color="#706763"/><stop offset=".19" stop-color="#857970"/>
+      <stop offset=".234" stop-color="#b7aca3"/><stop offset=".27" stop-color="#d8d1cb"/>
+      <stop offset=".288" stop-color="#ede7e2"/><stop offset=".325" stop-color="#d8d0c9"/>
+      <stop offset=".361" stop-color="#a2988f"/><stop offset=".412" stop-color="#756a62"/>
+      <stop offset=".458" stop-color="#5d534a"/><stop offset=".467" stop-color="#9a8876"/>
+      <stop offset=".476" stop-color="#64584d"/><stop offset=".513" stop-color="#3e3631"/>
+      <stop offset=".55" stop-color="#28231f"/><stop offset=".605" stop-color="#2b2421"/>
+      <stop offset=".63" stop-color="#392f28"/><stop offset=".694" stop-color="#4b3d32"/>
+      <stop offset=".72" stop-color="#514337"/><stop offset=".738" stop-color="#806954"/>
+      <stop offset=".754" stop-color="#705b48"/><stop offset=".777" stop-color="#9d846c"/>
+      <stop offset=".808" stop-color="#55483c"/><stop offset=".836" stop-color="#625346"/>
+      <stop offset=".856" stop-color="#938172"/><stop offset=".873" stop-color="#d3c2ae"/>
+      <stop offset=".884" stop-color="#d1baa7"/><stop offset=".912" stop-color="#887360"/>
+      <stop offset=".958" stop-color="#47382d"/><stop offset=".97" stop-color="#3b3027"/>
+      <stop offset=".979" stop-color="#8b715d"/><stop offset=".986" stop-color="#bfa182"/>
+      <stop offset=".995" stop-color="#433124"/><stop offset="1" stop-color="#2a211c"/>
+    </linearGradient>
+    <linearGradient id="lmp-shade" x2="0" y2="1">
+      <stop stop-color="#0d0909" stop-opacity=".38"/><stop offset=".2" stop-color="#211b17" stop-opacity=".1"/>
+      <stop offset=".62" stop-color="#b7ae9e" stop-opacity="0"/>
+      <stop offset=".92" stop-color="#221915" stop-opacity=".12"/><stop offset="1" stop-color="#070503" stop-opacity=".5"/>
+    </linearGradient>
+    <pattern id="lmp-turn" width="233" height="13.5" patternUnits="userSpaceOnUse">
+      <path d="M0 .8h233M0 3.2h233M0 6h233M0 8.3h233M0 10h233M0 10.5h233M0 12.1h233" fill="none" stroke="white" stroke-width=".3" opacity=".29"/>
+      <path d="M0 .05h233M0 1.3h233M0 1.7h233M0 3.7h233M0 4.9h233M0 6.4h233M0 7.6h233M0 8.7h233M0 10.8h233M0 12.6h233" fill="none" stroke="#120c01" stroke-width=".29" opacity=".31"/>
+    </pattern>
+    <linearGradient id="lmp-rim">
+      <stop stop-color="#7e6859"/><stop offset=".05" stop-color="#f7e2cc"/>
+      <stop offset=".19" stop-color="#b3a393"/><stop offset=".3" stop-color="#fcfaf4"/>
+      <stop offset=".37" stop-color="#bbb0a4"/><stop offset=".48" stop-color="#f5f1e7"/>
+      <stop offset=".66" stop-color="#ada08d"/><stop offset=".76" stop-color="#dfcfb2"/>
+      <stop offset=".86" stop-color="#fffbf1"/><stop offset=".96" stop-color="#a58971"/>
+      <stop offset="1" stop-color="#e6d6bf"/>
+    </linearGradient>
+    <linearGradient id="lmp-sun" x1="0" y1=".23" x2=".92" y2=".74">
+      <stop stop-color="#453e3a"/><stop offset=".32" stop-color="#97897e"/>
+      <stop offset=".5" stop-color="#4d423b"/><stop offset=".76" stop-color="#837467"/>
+      <stop offset="1" stop-color="#342a23"/>
+    </linearGradient>
+    <clipPath id="lmp-round"><circle r="81"/></clipPath>
+    <radialGradient id="lmp-foot">
+      <stop stop-color="#080502"/><stop offset=".72" stop-color="#090706" stop-opacity=".96"/>
+      <stop offset=".88" stop-color="#0a0604" stop-opacity=".58"/><stop offset="1" stop-color="#040202" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lmp-off">
+      <stop stop-color="#33312f"/><stop offset=".04" stop-color="#554f4a"/>
+      <stop offset=".25" stop-color="#77746e"/><stop offset=".58" stop-color="#54524f"/>
+      <stop offset=".92" stop-color="#373432"/><stop offset=".99" stop-color="#484641"/>
+      <stop offset="1" stop-color="#302d2a"/>
+    </linearGradient>
+    <radialGradient id="lmp-light" cx=".45" cy=".53" r=".70">
+      <stop stop-color="var(--core,#fff2c4)"/>
+      <stop offset=".55" stop-color="var(--core,#fff2c4)" stop-opacity=".43"/>
+      <stop offset=".76" stop-color="var(--tone,#ffc166)" stop-opacity=".16"/>
+      <stop offset=".92" stop-color="var(--edge,#f79b2b)" stop-opacity=".28"/>
+      <stop offset="1" stop-color="var(--edge,#f79b2b)"/>
+    </radialGradient>
+    <linearGradient id="lmp-frost">
+      <stop stop-color="#351706" stop-opacity=".28"/>
+      <stop offset=".012" stop-color="white" stop-opacity=".18"/>
+      <stop offset=".04" stop-color="white" stop-opacity="0"/>
+      <stop offset=".26" stop-color="white" stop-opacity=".1"/>
+      <stop offset=".61" stop-color="white" stop-opacity="0"/>
+      <stop offset=".89" stop-color="var(--edge,#f79b2b)" stop-opacity=".09"/>
+      <stop offset=".989" stop-color="white" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#3e1d0f" stop-opacity=".29"/>
+    </linearGradient>
+    <linearGradient id="lmp-reflect" href="#lmp-spill" x1="0" y1="1" x2="0" y2="0"/>
+    <linearGradient id="lmp-spill" x2="0" y2="1">
+      <stop stop-color="var(--tone,#ffc166)" stop-opacity=".78"/>
+      <stop offset=".61" stop-color="var(--edge,#f79b2b)" stop-opacity=".14"/>
+      <stop offset="1" stop-color="var(--edge,#f79b2b)" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="lmp-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="1.35 0 0 0 -.17 1.35 0 0 0 -.17 1.35 0 0 0 -.17 0 0 0 0 1"/>
+    </filter>
+    <pattern id="lmp-satin" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" filter="url(#lmp-grain)"/>
+    </pattern>
+    <path id="lmp-a" d="M16 16h168v78c0 17.8-168 17.8-168 0Z"/>
+    <path id="lmp-b" d="M16.5 377c0 25 167 25 167 0v71.5c0 26.2-167 26.2-167 0Z"/>
+    <path id="lmp-c" d="M16.6 93c0 17.9 166.8 17.9 166.8 0v285c0 25.6-166.8 25.6-166.8 0Z"/>
+    <clipPath id="lmp-clip"><use href="#lmp-c"/></clipPath>
+    <linearGradient id="lmp-grad" x2="0" y2="1"><stop stop-color="#ffe891"/><stop offset="1" stop-color="#f86301"/></linearGradient>
+    <linearGradient id="lmp-streak"><stop stop-color="white" stop-opacity="0"/><stop offset=".5" stop-color="white" stop-opacity=".54"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <linearGradient id="lmp-v" x2="0" y2="1" href="#lmp-streak"/>
+  </defs>
+  <ellipse cx="100" cy="456" rx="100" ry="24" fill="url(#lmp-foot)"/>
+  <path d="M18 447v4c0 26.7 164 26.7 164 0v-4Z" fill="#100c0a"/>
+  <use href="#lmp-c" fill="url(#lmp-off)"/>
+  <use href="#lmp-c" fill="url(#lmp-shade)"/>
+  <g id="camKatman">
+    <g style="opacity:min(calc(4 * var(--power,1)),calc(.41 + 1.18 * var(--power,1)),calc(.77 + .23 * var(--power,1)))">
+      <use href="#lmp-c" fill="var(--tone,#ffc166)"/>
+      <use href="#lmp-c" fill="url(#lmp-light)"/>
+      <g clip-path="url(#lmp-clip)">
+        <use id="lmp-degrade" href="#lmp-c" fill="url(#lmp-grad)" opacity=".85"/>
+        <g id="lmp-wave"><rect y="80" width="195" height="350" fill="url(#lmp-streak)"/></g>
+        <g id="lmp-flow"><rect y="155" width="210" height="140" fill="url(#lmp-v)"/></g>
+        <g id="lmp-stars" fill="var(--core)"><circle cx="30" cy="128" r="3" style="animation-delay:calc(var(--pace)*-0.000)"/><circle cx="91" cy="211" r="4" style="animation-delay:calc(var(--pace)*-0.059)"/><circle cx="152" cy="294" r="5" style="animation-delay:calc(var(--pace)*-0.118)"/><circle cx="73" cy="137" r="6" style="animation-delay:calc(var(--pace)*-0.176)"/><circle cx="134" cy="220" r="3" style="animation-delay:calc(var(--pace)*-0.235)"/><circle cx="55" cy="303" r="4" style="animation-delay:calc(var(--pace)*-0.294)"/><circle cx="116" cy="146" r="5" style="animation-delay:calc(var(--pace)*-0.353)"/><circle cx="37" cy="229" r="6" style="animation-delay:calc(var(--pace)*-0.412)"/><circle cx="98" cy="312" r="3" style="animation-delay:calc(var(--pace)*-0.471)"/><circle cx="159" cy="155" r="4" style="animation-delay:calc(var(--pace)*-0.529)"/><circle cx="80" cy="238" r="5" style="animation-delay:calc(var(--pace)*-0.588)"/><circle cx="141" cy="321" r="6" style="animation-delay:calc(var(--pace)*-0.647)"/><circle cx="62" cy="164" r="3" style="animation-delay:calc(var(--pace)*-0.706)"/><circle cx="123" cy="247" r="4" style="animation-delay:calc(var(--pace)*-0.765)"/><circle cx="44" cy="330" r="5" style="animation-delay:calc(var(--pace)*-0.824)"/><circle cx="105" cy="173" r="6" style="animation-delay:calc(var(--pace)*-0.882)"/><circle cx="166" cy="256" r="3" style="animation-delay:calc(var(--pace)*-0.941)"/></g></g>
+      <use href="#lmp-c" fill="url(#lmp-frost)"/>
+    </g>
+  </g>
+  <use href="#lmp-c" fill="url(#lmp-satin)" opacity=".036"/>
+  <use href="#lmp-a" fill="url(#lmp-steel)"/>
+  <use href="#lmp-a" fill="url(#lmp-shade)" opacity=".43"/>
+  <use href="#lmp-a" fill="url(#lmp-turn)" opacity=".26"/>
+  <use href="#lmp-a" fill="url(#lmp-satin)" opacity=".048"/>
+  <path d="M16 94c0 17.8 168 17.8 168 0" fill="none" stroke="#1e120b" stroke-opacity=".56" stroke-width="1.3"/>
+  <use href="#lmp-b" fill="url(#lmp-steel)"/>
+  <use href="#lmp-b" fill="url(#lmp-shade)" opacity=".83"/>
+  <use href="#lmp-b" fill="url(#lmp-turn)" opacity=".29"/>
+  <use href="#lmp-b" fill="url(#lmp-satin)" opacity=".054"/>
+  <path d="M16.5 448c0 26.2 167 26.2 167 0" fill="none" stroke="url(#lmp-rim)" stroke-opacity=".35"/>
+  <g style="opacity:var(--power,1)">
+    <path d="M16 94c0 17.8 168 17.8 168 0V72c0 17.8-168 17.8-168 0Z" fill="url(#lmp-reflect)" opacity=".38"/>
+    <path d="M16 94c0 17.8 168 17.8 168 0" fill="none" stroke="var(--core,#fff2c4)" stroke-opacity=".57" stroke-width=".64"/>
+    <path d="M16.5 377c0 25 167 25 167 0v40c0 25-167 25-167 0Z" fill="url(#lmp-spill)" opacity=".47"/>
+    <path d="M16.5 377c0 25 167 25 167 0" stroke="var(--core,#fff2c4)" stroke-width=".82" fill="none" opacity=".71"/>
+  </g>
+  <ellipse cx="100" cy="16.5" rx="84" ry="12.4" fill="url(#lmp-rim)"/>
+  <ellipse cx="100" cy="16" rx="81.5" ry="11.1" fill="#45403b"/>
+  <g transform="translate(100 16.3) scale(1 .13)" clip-path="url(#lmp-round)">
+    <circle r="81" fill="url(#lmp-sun)"/>
+    <g fill="#fffaf0">
+      <path opacity="0.03" d="M0 0L85.95 2.94 85.95 -2.94ZM0 0L-85.95 -2.94 -85.95 2.94Z"/>
+      <path opacity="0.03" fill="#0c0c0b" d="M0 0L85.55 8.79 85.95 2.94ZM0 0L-85.55 -8.79 -85.95 -2.94Z"/>
+      <path opacity="0.07" fill="#0c0c0b" d="M0 0L84.75 14.61 85.55 8.79ZM0 0L-84.75 -14.61 -85.55 -8.79Z"/>
+      <path opacity="0.09" fill="#0c0c0b" d="M0 0L83.55 20.36 84.75 14.61ZM0 0L-83.55 -20.36 -84.75 -14.61Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L81.97 26.02 83.55 20.36ZM0 0L-81.97 -26.02 -83.55 -20.36Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L80 31.55 81.97 26.02ZM0 0L-80 -31.55 -81.97 -26.02Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L77.66 36.94 80 31.55ZM0 0L-77.66 -36.94 -80 -31.55Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L74.96 42.15 77.66 36.94ZM0 0L-74.96 -42.15 -77.66 -36.94Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L71.91 47.17 74.96 42.15ZM0 0L-71.91 -47.17 -74.96 -42.15Z"/>
+      <path opacity="0.09" fill="#0c0c0b" d="M0 0L68.53 51.96 71.91 47.17ZM0 0L-68.53 -51.96 -71.91 -47.17Z"/>
+      <path opacity="0.06" fill="#0c0c0b" d="M0 0L64.82 56.52 68.53 51.96ZM0 0L-64.82 -56.52 -68.53 -51.96Z"/>
+      <path opacity="0.02" fill="#0c0c0b" d="M0 0L60.81 60.81 64.82 56.52ZM0 0L-60.81 -60.81 -64.82 -56.52Z"/>
+      <path opacity="0.04" d="M0 0L56.52 64.82 60.81 60.81ZM0 0L-56.52 -64.82 -60.81 -60.81Z"/>
+      <path opacity="0.11" d="M0 0L51.96 68.53 56.52 64.82ZM0 0L-51.96 -68.53 -56.52 -64.82Z"/>
+      <path opacity="0.18" d="M0 0L47.17 71.91 51.96 68.53ZM0 0L-47.17 -71.91 -51.96 -68.53Z"/>
+      <path opacity="0.24" d="M0 0L42.15 74.96 47.17 71.91ZM0 0L-42.15 -74.96 -47.17 -71.91Z"/>
+      <path opacity="0.27" d="M0 0L36.94 77.66 42.15 74.96ZM0 0L-36.94 -77.66 -42.15 -74.96Z"/>
+      <path opacity="0.28" d="M0 0L31.55 80 36.94 77.66ZM0 0L-31.55 -80 -36.94 -77.66Z"/>
+      <path opacity="0.25" d="M0 0L26.02 81.97 31.55 80ZM0 0L-26.02 -81.97 -31.55 -80Z"/>
+      <path opacity="0.2" d="M0 0L20.36 83.55 26.02 81.97ZM0 0L-20.36 -83.55 -26.02 -81.97Z"/>
+      <path opacity="0.13" d="M0 0L14.61 84.75 20.36 83.55ZM0 0L-14.61 -84.75 -20.36 -83.55Z"/>
+      <path opacity="0.06" d="M0 0L8.79 85.55 14.61 84.75ZM0 0L-8.79 -85.55 -14.61 -84.75Z"/>
+      <path opacity="0.01" fill="#0c0c0b" d="M0 0L2.94 85.95 8.79 85.55ZM0 0L-2.94 -85.95 -8.79 -85.55Z"/>
+      <path opacity="0.05" fill="#0c0c0b" d="M0 0L-2.94 85.95 2.94 85.95ZM0 0L2.94 -85.95 -2.94 -85.95Z"/>
+      <path opacity="0.08" fill="#0c0c0b" d="M0 0L-8.79 85.55 -2.94 85.95ZM0 0L8.79 -85.55 2.94 -85.95Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L-14.61 84.75 -8.79 85.55ZM0 0L14.61 -84.75 8.79 -85.55Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L-20.36 83.55 -14.61 84.75ZM0 0L20.36 -83.55 14.61 -84.75Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L-26.02 81.97 -20.36 83.55ZM0 0L26.02 -81.97 20.36 -83.55Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L-31.55 80 -26.02 81.97ZM0 0L31.55 -80 26.02 -81.97Z"/>
+      <path opacity="0.1" fill="#0c0c0b" d="M0 0L-36.94 77.66 -31.55 80ZM0 0L36.94 -77.66 31.55 -80Z"/>
+      <path opacity="0.09" fill="#0c0c0b" d="M0 0L-42.15 74.96 -36.94 77.66ZM0 0L42.15 -74.96 36.94 -77.66Z"/>
+      <path opacity="0.07" fill="#0c0c0b" d="M0 0L-47.17 71.91 -42.15 74.96ZM0 0L47.17 -71.91 42.15 -74.96Z"/>
+      <path opacity="0.04" fill="#0c0c0b" d="M0 0L-51.96 68.53 -47.17 71.91ZM0 0L51.96 -68.53 47.17 -71.91Z"/>
+      <path opacity="0.01" d="M0 0L-56.52 64.82 -51.96 68.53ZM0 0L56.52 -64.82 51.96 -68.53Z"/>
+      <path opacity="0.08" d="M0 0L-60.81 60.81 -56.52 64.82ZM0 0L60.81 -60.81 56.52 -64.82Z"/>
+      <path opacity="0.15" d="M0 0L-64.82 56.52 -60.81 60.81ZM0 0L64.82 -56.52 60.81 -60.81Z"/>
+      <path opacity="0.22" d="M0 0L-68.53 51.96 -64.82 56.52ZM0 0L68.53 -51.96 64.82 -56.52Z"/>
+      <path opacity="0.26" d="M0 0L-71.91 47.17 -68.53 51.96ZM0 0L71.91 -47.17 68.53 -51.96Z"/>
+      <path opacity="0.28" d="M0 0L-74.96 42.15 -71.91 47.17ZM0 0L74.96 -42.15 71.91 -47.17Z"/>
+      <path opacity="0.26" d="M0 0L-77.66 36.94 -74.96 42.15ZM0 0L77.66 -36.94 74.96 -42.15Z"/>
+      <path opacity="0.22" d="M0 0L-80 31.55 -77.66 36.94ZM0 0L80 -31.55 77.66 -36.94Z"/>
+      <path opacity="0.16" d="M0 0L-81.97 26.02 -80 31.55ZM0 0L81.97 -26.02 80 -31.55Z"/>
+      <path opacity="0.08" d="M0 0L-83.55 20.36 -81.97 26.02ZM0 0L83.55 -20.36 81.97 -26.02Z"/>
+      <path opacity="0.02" d="M0 0L-84.75 14.61 -83.55 20.36ZM0 0L84.75 -14.61 83.55 -20.36Z"/>
+      <path opacity="0.04" fill="#0c0c0b" d="M0 0L-85.55 8.79 -84.75 14.61ZM0 0L85.55 -8.79 84.75 -14.61Z"/>
+      <path opacity="0.07" fill="#0c0c0b" d="M0 0L-85.95 2.94 -85.55 8.79ZM0 0L85.95 -2.94 85.55 -8.79Z"/>
+    </g>
+    <g fill="none" stroke="#160f09" stroke-width=".48" opacity=".16">
+      <circle r="5"/><circle r="8"/><circle r="11"/><circle r="16"/><circle r="19"/>
+      <circle r="23"/><circle r="26"/><circle r="27.8"/><circle r="30"/><circle r="32"/>
+      <circle r="36"/><circle r="40"/><circle r="42"/><circle r="46"/><circle r="49"/>
+      <circle r="54"/><circle r="56"/><circle r="60"/><circle r="63"/><circle r="65"/>
+      <circle r="68"/><circle r="71"/><circle r="74"/><circle r="76"/><circle r="79"/>
+    </g>
+  </g>
+</svg></div>
+        <div class="perde"></div>
+        <div class="studioTop">
+          <div class="viewLabel"><svg aria-hidden="true" class="icon"><use href="#i-eye"/></svg><span id="gorunum">Önizleme</span></div>
+          <button id="buyut" title="Önizlemeyi büyüt" aria-label="Önizlemeyi büyüt" class="circle glass"><svg aria-hidden="true" class="icon"><use href="#i-max"/></svg></button>
+        </div>
+        <div class="studioBottom">
+          <div><div id="renkBaslik">Gün ışığı</div><div id="renkDetay"></div></div>
+          <button id="cevir" class="glass" aria-pressed="false" title="Yalnızca ekrandaki lambayı ters çevir"><svg aria-hidden="true" class="icon"><use href="#i-flip"/></svg><span>Ters çevir</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <nav class="tabs" aria-label="Ayar bölümleri">
+        <button id="navIsik" aria-controls="panelIsik" aria-pressed="true"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg> Ambiyans</button>
+        <button id="navCagri" aria-controls="panelCagri" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#i-bell"/></svg> Çağrı</button>
+        <button id="navCihaz" aria-controls="panelCihaz" aria-pressed="false"><svg aria-hidden="true" class="icon"><use href="#i-tune"/></svg> Cihaz</button>
+      </nav>
+      <section id="panelIsik" aria-label="Ambiyans">
+        <div id="gelen" hidden>
+          <div><b>Paylaşılan sahne</b><div class="mini" id="gelenOzet"></div></div>
+          <button class="ikincil" id="gelenUygula"></button>
+          <button class="circle" id="gelenKapat" aria-label="Paylaşılan sahneyi kapat"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="line colorLine">
+          <h2>Işık rengi</h2>
+          <div class="actions">
+            <button id="geri" class="link" title="Son ışık ayarını geri al" aria-label="Son ışık ayarını geri al" disabled><svg aria-hidden="true" class="icon"><use href="#i-undo"/></svg></button>
+            <button type="button" class="choose" id="renkAc" aria-haspopup="dialog"><i></i>Özel renk</button>
+            <input id="sariRenk" type="color" aria-label="Seçili renk" hidden value="#ffcf88">
+          </div>
+        </div>
+        <div id="palet" role="group" aria-label="Hazır renkler"></div>
+        <div class="block">
+          <div class="line"><label for="sariParlak">Parlaklık</label><output id="vSariParlak" for="sariParlak"></output></div>
+          <div class="slider"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><input id="sariParlak" type="range" min="0" max="255" value="166"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg></div>
+        </div>
+        <div class="block effectBlock">
+          <div class="line"><h2>Işık efekti</h2><span id="efNot" class="mini"></span></div>
+          <select id="ef" aria-label="Işık efekti" hidden>
+            <option value="0">Düz</option><option value="1">Mum</option><option value="2">Degrade</option>
+            <option value="3">Nefes</option><option value="4">Dalga</option><option value="5">Akış</option><option value="6">Pırıltı</option>
+          </select>
+          <div id="efektler" role="group" aria-label="Işık efekti"></div>
+          <div id="hiz" hidden>
+            <div class="line"><label for="eh">Efekt hızı</label><output for="eh" id="vEh"></output></div>
+            <input id="eh" type="range" min="1" max="10" value="5">
+          </div>
+        </div>
+      </section>
+      <section id="panelCagri" hidden aria-label="Servis çağrısı">
+        <div class="line colorLine"><h2>Servis ışığı</h2><span class="redLabel">Kırmızı</span></div>
+        <p class="desc">Lambayı ters çevirince servis ışığı yanar. Dik konuma döndüğünde seçtiğin ambiyans geri gelir.</p>
+        <div class="block">
+          <div class="line"><label for="kirmiziParlak">Çağrı parlaklığı</label><output id="vKirmiziParlak" for="kirmiziParlak"></output></div>
+          <div class="slider"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><input id="kirmiziParlak" type="range" min="10" max="255" value="218"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg></div>
+        </div>
+        <div id="callPrefs">
+          <div class="block">
+            <div class="line"><label for="onay">Ters çevirme süresi</label><output id="vOnay" for="onay"></output></div>
+            <input id="onay" type="range" min="500" max="5000" step="100" value="1000">
+            <p class="not">Çağrı için lambanın bu süre boyunca ters durması gerekir.</p>
+          </div>
+          <div class="block">
+            <div class="line"><label for="gec">Çağrı ne zaman hızlansın?</label><output id="vGec" for="gec"></output></div>
+            <input id="gec" type="range" min="30" max="1800" step="30" value="180">
+          </div>
+          <label class="anahtar" for="ses">Sesli bildirim<input type="checkbox" id="ses" role="switch"></label>
+        </div>
+        <p class="not" id="cagriNot">Ekrandaki deneme servis çağrısı göndermez.</p>
+      </section>
+      <section id="panelCihaz" hidden aria-label="Cihaz ayarları">
+        <div id="cihazBos">
+          <svg aria-hidden="true" class="icon"><use href="#i-lamp"/></svg>
+          <h2>Lambanı bağla</h2>
+          <p class="desc">Masa adını, sensörü, LED dizilimini ve yazılımı buradan yönetebilirsin.</p>
+          <button id="cihazBaglan"><svg aria-hidden="true" class="icon"><use href="#i-bt"/></svg> Lambaya bağlan</button>
+          <button class="link" id="cihazYardim">Bağlantı yardımı <svg aria-hidden="true" class="icon"><use href="#i-help"/></svg></button>
+        </div>
+        <section id="bolumDurum" class="gizli">
+          <div class="line deviceTitle"><h2 id="masaBaslik">Lamba</h2><button id="btnBul" class="ikincil">Lambayı bul</button></div>
+          <div class="durum">
+            <div><span>Mod</span><b id="dMod">–</b></div>
+            <div><span>Yön sensörü</span><b id="dYon">–</b></div>
+            <div><span>Pil ölçümü</span><b id="dPil">–</b></div>
+            <div><span>Yazılım</span><b id="dFw">–</b></div>
+          </div>
+          <div class="not">Son açılış · <span id="dRst">–</span></div>
+        </section>
+        <section id="bolumDavranis" class="gizli">
+          <details><summary><svg aria-hidden="true" class="icon"><use href="#i-compass"/></svg> Sensör ve kalibrasyon <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+            <div class="inner">
+              <div class="line"><span>Dikey eksen</span><output id="zDeger">–</output></div>
+              <div class="eksen"><i id="zNokta" hidden></i></div>
+              <div class="line mini"><span>Ters</span><span>Yatay</span><span>Dik</span></div>
+              <p class="desc">Lambayı düz bir masaya dik koy ve işlem bitene kadar sabit tut.</p>
+              <button id="btnKalibre">Sensörü kalibre et</button><p id="kalSonuc" class="not" role="status"></p>
+            </div>
+          </details>
+          <details><summary><svg aria-hidden="true" class="icon"><use href="#i-tune"/></svg> Masa adı ve PIN <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+            <div class="inner">
+              <label for="ad">Masa adı</label><input id="ad" type="text" maxlength="20" placeholder="Masa 1">
+              <p class="not">Bluetooth’ta Pardon ile başlar. Ad en fazla 20 bayt olabilir.</p>
+              <label for="yeniPin">Yeni PIN</label><div class="satir"><input id="yeniPin" type="password" inputmode="numeric" placeholder="4–8 rakam" autocomplete="new-password" maxlength="8"><button id="btnPinDegis" class="ikincil">Değiştir</button></div>
+            </div>
+          </details>
+          <details id="ledAyar"><summary><svg aria-hidden="true" class="icon"><use href="#i-lamp"/></svg> LED sayısı ve dizilim <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+            <div class="inner">  <label for="led">LED sayısı (çubuk × 8)</label>
   <div class="satir"><input id="led" type="range" min="8" max="64" step="8"><span class="deger" id="vLed"></span></div>
   <p class="not" role="status" id="ledDurum"></p>
   <p class="not">16 + 16 LED art arda bağlıysa 32 seç. İki grubun girişine aynı veri gidiyorsa 16 seç. Renk kontrolü için lambayı istasyondan çıkar, dik tut ve düşük parlaklıkta Düz efekti seç.</p>
-  <label for="ef">Işık efekti (sarı ışıkta)</label>
-  <select id="ef">
-    <option value="0">Düz</option>
-    <option value="1">Mum (titreyen alev)</option>
-    <option value="2">Degrade (altta turuncu, üstte sarı)</option>
-    <option value="3">Nefes (yavaşça parlayıp söner)</option>
-    <option value="4">Dönen dalga</option>
-    <option value="5">Yukarı akış</option>
-    <option value="6">Pırıltı</option>
-  </select>
-  <label for="eh">Efekt hızı</label>
-  <div class="satir"><input id="eh" type="range" min="1" max="10"><span class="deger" id="vEh"></span></div>
-  <p class="not">Efekt sadece normal sarı ışıkta çalışır; çağrı (kırmızı) ve şarj (yeşil) değişmez. Seçtiğin anda lambada görünür.</p>
   <label for="dz">LED çubuklarının bağlanışı</label>
   <select id="dz">
     <option value="0">Her çubuk alttan üste</option>
@@ -121,49 +787,29 @@
   </div>
   <button id="btnDizilim" class="ikincil" style="margin-top:8px">Bağlanışı test et</button>
   <p class="not">Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa
-     üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)</p>
-</section>
-
-<section id="bolumDavranis" class="gizli">
-  <h2>Davranış</h2>
-  <div class="anahtar"><span>Ses açık</span><input id="ses" type="checkbox"></div>
-  <div class="anahtar"><span>Pil voltajını ölç</span><input id="po" type="checkbox"></div>
-  <p class="not">Kapalıyken pil ölçülmez: düşük pil uyarısı ve "pil bitti" uykusu olmaz. Pil bölücüsü takılı değilse kapat.</p>
-  <label for="onay">Ters çevirme onay süresi</label>
-  <div class="satir"><input id="onay" type="range" min="500" max="5000" step="100"><span class="deger" id="vOnay"></span></div>
-  <label for="gec">Çağrı ne kadar sürünce hızlansın</label>
-  <div class="satir"><input id="gec" type="range" min="30" max="1800" step="30"><span class="deger" id="vGec"></span></div>
-  <label for="ad">Masa adı / numarası</label>
-  <input id="ad" type="text" maxlength="20" placeholder="Masa 1">
-  <p class="not">Bluetooth'ta "Pardon Masa 1" gibi görünür. En fazla 20 bayt. Türkçe harfler daha fazla yer kaplayabilir.</p>
-  <label for="yeniPin">Yeni PIN (isteğe bağlı, 4–8 rakam)</label>
-  <div class="satir"><input id="yeniPin" type="password" autocomplete="new-password" inputmode="numeric" maxlength="8"><button id="btnPinDegis" class="ikincil" style="flex:0 0 110px">Değiştir</button></div>
-  <p class="not">Ayarlar otomatik kaydedilir. Lamba değeri doğrulayınca aşağıdaki kayıtta görünür.</p>
-</section>
-
-<section id="bolumKomut" class="gizli">
-  <h2>İşlemler</h2>
-  <div class="izgara">
-    <button id="btnBul" class="ikincil">Lambayı bul</button>
-    <button id="btnYeniden" class="ikincil">Yeniden başlat</button>
-    <button id="btnVarsayilan" class="ikincil">Varsayılana dön</button>
-    <button id="btnKapat" class="tehlike">Uyku moduna al</button>
-    <button id="btnAc" style="grid-column:1/-1">Uykudan uyandır</button>
-    <button id="btnKalibre" class="ikincil" style="grid-column:1/-1">Sensörü kalibre et</button>
-  </div>
-  <p class="not"><b>Kalibrasyon:</b> lambayı masaya tam düz (dik) koy, sarı yanarken <b>Sensörü kalibre et</b>'e bas ve
-     yarım saniye kıpırdatma. Lamba yeşil yanıp bip derse kaydedildi. Bundan sonra ters çevirince kırmızı olur.</p>
-  <p class="not">Uykuda ışık, ses ve sensör kapanır; lamba çevrilse de tepki vermez. Bluetooth açık kalır,
-     uyandırmak için bu sayfadan bağlanıp <b>Uykudan uyandır</b>'a bas. (Pili söküp takmak da uyandırır.)
-     Uykudayken pil yine de yavaşça biter, birkaç günde bir şarj et.</p>
-  <label for="pilGercek" style="margin-top:14px">Pil ölçümünü düzelt: multimetrede ölçtüğün pil voltajı</label>
-  <div class="satir"><input id="pilGercek" type="text" inputmode="decimal" placeholder="ör. 3.95"><button id="btnPilKal" class="ikincil" style="flex:0 0 110px">Düzelt</button></div>
-  <p class="not">Uygulamadaki pil değeri multimetreden farklıysa ölçtüğünü yaz. Sıfırlamak için 0 yaz.</p>
-</section>
-
-<section id="bolumOta" class="gizli">
-  <h2>Yazılım güncelleme</h2>
-  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
+     üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)</p></div>
+          </details>
+        </section>
+        <section id="bolumKomut" class="gizli">
+          <details><summary><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg> Güç ve bakım <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+            <div class="inner">
+              <div class="izgara"><button id="btnKapat" class="ikincil">Uykuya al</button><button id="btnAc">Uyandır</button></div>
+              <p class="not">Uyku modunda ışık, ses ve yön sensörü kapanır. Bluetooth açık kalır.</p>
+              <div id="pilSecenek">
+                <label class="anahtar" for="po">Pil voltajını ölç<input id="po" type="checkbox" role="switch"></label>
+              <p class="not">Yalnızca pil gerilimi ölçüm devresi varsa kullan. Ölçüm kapalıyken düşük pil uyarısı verilemez.</p>
+              </div>
+              <div id="pilPanel" hidden>
+                <label for="pilGercek">Multimetrede okunan voltaj</label>
+                <div class="satir"><input id="pilGercek" type="text" inputmode="decimal" placeholder="Örn. 3,95"><button id="btnPilKal" class="ikincil">Düzelt</button></div>
+                <p class="not">Düzeltmeyi sıfırlamak için 0 gir.</p>
+              </div>
+              <div class="izgara son"><button id="btnYeniden" class="ikincil">Yeniden başlat</button><button id="btnVarsayilan" class="tehlike">Varsayılana dön</button></div>
+            </div>
+          </details>
+        </section>
+        <section id="bolumOta" class="gizli">
+          <details id="otaPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg> Yazılım güncelleme <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary><div class="inner">  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
   <details class="rehber">
     <summary>Wi-Fi ile güncelleme adımları</summary>
     <ol>
@@ -184,15 +830,272 @@
   <input id="dosya" type="file">
   <button id="btnOta" disabled>Güncellemeyi yükle</button>
   <progress id="otaBar" class="gizli" value="0" max="1"></progress>
-  <p class="not" id="otaYazi"></p>
-</section>
+  <p class="not" id="otaYazi"></p></div></details>
+        </section>
+        <details class="kayit"><summary><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg> İşlem kaydı <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
+          <div class="inner"><pre id="log"></pre><button id="btnLogKopya" class="ikincil">Kaydı kopyala</button></div>
+        </details>
+      </section>
+      <div id="bolumAyar" role="status" class="gizli"></div>
+    </div>
+  </div>
+  <section class="scenes" id="ortamlar">
+    <div class="line"><h2>Sahneler</h2><div class="actions">
+      <button class="link" id="sahnePaylas" aria-label="Sahne bağlantısını kopyala" title="Işık ayarlarını bağlantı olarak kopyala"><svg aria-hidden="true" class="icon"><use href="#i-link"/></svg>Linki al</button>
+      <button class="link" id="sahneEkle"><svg aria-hidden="true" class="icon"><use href="#i-plus"/></svg> Sahne kaydet</button>
+    </div></div>
+    <div id="sahneler"></div>
+  </section>
+</main>
+<dialog id="renkPanel" aria-labelledby="ozelBaslik">
+  <div class="line"><h2 id="ozelBaslik">Özel renk</h2><button class="circle" data-close aria-label="Kapat"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button></div>
+  <div class="satir hexSatir">
+    <label id="renkOrnek" for="ozelSecim" title="Renk seçiciyi aç">
+      <input id="ozelSecim" type="color" aria-label="Renk seçici">
+    </label>
+    <div><label for="hexGiris">Renk kodu</label><input id="hexGiris" type="text" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="#FFCF88"></div>
+  </div>
+  <div class="rgb" id="rgbEtiket"></div>
+  <div class="fromPhoto">
+    <label class="dosyaButon" for="fotoKaynak">
+      <svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-4 3 2.5L16 10l5 6"/></svg>
+      <span id="fotoButon">Fotoğraftan renk al</span>
+      <input id="fotoKaynak" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+    </label>
+    <p class="not" id="fotoBilgi" role="status">Mekânın bir fotoğrafını veya logonu seç. Görsel bu cihazda kalır.</p>
+    <div id="ornekAl" hidden>
+      <canvas id="ornekKanvas" width="1" height="1" aria-label="Fotoğraftan bir renk seç"></canvas>
+      <i id="imlec" hidden></i>
+    </div>
+    <div id="fotoRenkler" role="group" aria-label="Fotoğraftaki renkler"></div>
+  </div>
+  <p role="status" class="not" id="ozelUyari"></p>
+  <button id="ozelUygula" class="son">Rengi seç</button>
+</dialog>
+<dialog id="yardimPanel" aria-labelledby="yardimBaslik">
+  <div class="line"><h2 id="yardimBaslik">Lambaya bağlan</h2><button class="circle" data-close aria-label="Kapat"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button></div>
+  <ol><li>Mac ve Android’de Chrome, iPhone’da <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> kullan. Bluetooth erişimine izin ver.</li>
+  <li>Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. Mavi yanıp söndüğünde üç dakika boyunca görünür.</li>
+  <li>Diğer cihazlardaki bağlantıyı kapat. <b>Lambaya bağlan</b> ile listeden lambanı seç ve PIN’ini gir.</li></ol>
+  <p class="not">Önizlemede denediğin ayarlar bağlanınca uygulanmaz. Lamba bağlandıktan sonra düzenlediğin ayarlar otomatik kaydedilir.</p>
+  <button class="ikincil son" data-close>Anladım</button>
+</dialog>
+<dialog id="sahnePanel" aria-labelledby="sahneBaslik">
+  <div class="line"><h2 id="sahneBaslik">Sahne kaydet</h2><button class="circle" data-close aria-label="Kapat"><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button></div>
+  <div id="sahneOzet"></div>
+  <form id="sahneForm">
+    <label for="sahneAdi">Sahne adı</label>
+    <input id="sahneAdi" type="text" maxlength="28" required autocomplete="off" placeholder="Örn. Akşam servisi">
+    <p class="not">Renk, parlaklık, efekt ve hız bu tarayıcıda saklanır.</p>
+    <button class="son" id="sahneKaydet" type="submit">Kaydet</button>
+  </form>
+</dialog>
+<div id="tost" role="status" hidden></div>
+<template id="sahne0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="s1-sky" x2="0" y2="1"><stop offset="0%" stop-color="#993949"/><stop offset="25%" stop-color="#dd4941"/><stop offset="50%" stop-color="#f9743c"/><stop offset="75%" stop-color="#ffaf57"/><stop offset="100%" stop-color="#ffcb75"/></linearGradient>
 
-<section>
-  <h2>Kayıt</h2>
-  <pre id="log"></pre>
-  <button id="btnLogKopya" class="ikincil" style="margin-top:8px">Kaydı kopyala</button>
-</section>
+<radialGradient id="s1-aura" ><stop offset="0%" stop-color="#fffecf"/><stop offset="33%" stop-color="#ffa035" stop-opacity=".95"/><stop offset="67%" stop-color="#fe7b30" stop-opacity=".35"/><stop offset="100%" stop-color="#f85520" stop-opacity="0"/></radialGradient>
 
+<linearGradient id="s1-sun" x2="0" y2="1"><stop offset="0%" stop-color="#ffffe8"/><stop offset="50%" stop-color="#fff6bf"/><stop offset="100%" stop-color="#ffde66"/></linearGradient>
+
+<linearGradient id="s1-sea" x2="0" y2="1"><stop offset="0%" stop-color="#ff9950"/><stop offset="33%" stop-color="#b64a3e"/><stop offset="67%" stop-color="#6a2940"/><stop offset="100%" stop-color="#331640"/></linearGradient>
+
+<radialGradient id="s1-gold" ><stop offset="0%" stop-color="#fff096" stop-opacity=".9"/><stop offset="50%" stop-color="#ff992a" stop-opacity=".55"/><stop offset="100%" stop-color="#ff8323" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="s1-cliff" x2="0" y2="1"><stop offset="0%" stop-color="#412133"/><stop offset="100%" stop-color="#220e29"/></linearGradient>
+
+<linearGradient id="s1-side" x2="1" y2=".08"><stop offset="0%" stop-color="#240f1c" stop-opacity=".8"/><stop offset="30%" stop-color="#240f1c" stop-opacity=".51"/><stop offset="69%" stop-color="#240f1c" stop-opacity="0"/></linearGradient>
+<linearGradient id="s1-floor" x2="0" y2="1"><stop offset="42%" stop-color="#240f1c" stop-opacity="0"/><stop offset="76%" stop-color="#240f1c" stop-opacity=".13"/><stop offset="100%" stop-color="#240f1c" stop-opacity=".75"/></linearGradient>
+
+</defs>
+<path fill="url(#s1-sky)" d="M0 0h530v200H0Z"/>
+
+<ellipse cx="369" cy="102" rx="278" ry="154" fill="url(#s1-aura)"/>
+
+<path fill="#fabc84" opacity=".38" d="M190 54l127-4-38 4zm182-30 116-4-48 4zm-247 48 218-12-30 5zm310-12 95-19v10zm-126 3 81-2-56 3z"/>
+<path fill="#f15028" opacity=".53" d="M0 15Q146 38 238 35l-41 4 86 1-141 6L0 44zM530 9l-93 24 93-15zM0 60l247 10-60 4L0 86z"/>
+<circle cx="369" cy="95" r="39" fill="url(#s1-sun)"/>
+<path fill="#fbac3d" opacity=".58" d="M319 95h59l-25 1zm45-11 80-2-39 3zm-87 24 89-4-23 3z"/>
+<path fill="#cb5044" d="M0 113l47-25 77-8 19 4 16-1 24-5 19 9 6-1 26 8 18 1 35 15 39 4 18 6h36l20-5 16-2 13-6 9-2 4-4 30-4 9-5 22 2 27-18v50H0Z"/>
+<path fill="#983240" d="M0 113l111-36 26 5 10-4 39 18 26 1 30 12 24-2 35 8 9 5 32 2H0zm391 10 30-4 15-8 14-1 22-16 13-5 20-8 25-16v67z"/>
+<path fill="url(#s1-sea)" d="M0 121h530v79H0Z"/>
+
+<ellipse cx="369" cy="120" rx="106" ry="111" fill="url(#s1-gold)"/>
+
+<path fill="none" stroke-width="1" stroke="#ffb771" opacity=".45" d="M150 149h24M371 123h33M482 150h24M335 181h29M398 178h34M172 143h39M256 146h29M460 151h12M245 142h34M233 126h37M312 160h21M482 128h14M238 139h40M218 143h19M215 151h11M174 130h26M377 174h16M471 133h19M439 134h30M152 156h25M141 140h18M319 158h39M415 123h38M384 125h24M456 152h22M156 151h30M391 171h15M258 142h38M137 134h10M447 130h12M300 168h38M414 167h6M159 126h22M396 148h35M226 160h36M399 170h8M144 131h12M239 173h28M369 174h8M297 150h23M433 129h20M443 180h24M294 149h39M438 176h6M376 133h23M178 131h29M374 128h25M318 183h9"/>
+<path fill="none" stroke="#ffed91" stroke-width="1.5" opacity=".89" d="M366 144h23M356 160h25M340 129h5M363 126h8M375 135h19M359 126h18M356 156h18M367 124h10M374 147h25M350 138h12M359 135h10M374 137h21M352 140h14M342 124h9M364 151h12M351 164h15M343 122h8M355 159h2M366 177h19M350 132h12M369 138h9M348 162h26M373 146h20M372 137h5M369 125h10M358 123h13M349 156h8M349 153h7M355 155h5M363 171h5M360 123h10M363 176h19M369 151h5M354 176h18M369 123h25M375 135h9M359 157h16M362 142h16M376 162h5M368 136h20M366 144h10M359 174h25M362 142h10M371 148h16"/>
+<path fill="#70253a" d="m0 111 112-17 55 3 26 11 44 4 16 11 42 11 8 4 23 2H0zm401 11 34-4 21-10 46-24 28 3v45l-74-4-33-3z"/>
+<path fill="url(#s1-cliff)" d="M0 86l110-25 34 14 17 17 8 3 7 13 17 15 38 7 47 28 20 7 16 2 21 5-75 5-42 23H0zm403 56 29-11 14-14 23-8 15-14 10-8 3-13 33-17v92l-67-2-17-4z"/>
+<path fill="#1d1022" d="M0 101q118-9 193 52l35 6 34 18 42 4 26 14 61 5H0zm387 99 29-16 16-6 20-13 11-2 10-10 38-9 19-14v70z"/>
+<path fill="none" stroke="#401523" stroke-width="2" stroke-linecap="round" d="M249 67q9-3 15 6 1-8 10-11m-43-14q5-1 9 5 3-7 9-7m33-8q6 0 9 4 3-8 9-9"/>
+<path fill="url(#s1-side)" d="M0 0h530v200H0Z"/>
+<path fill="url(#s1-floor)" d="M0 0h530v200H0Z"/>
+
+</svg></template>
+<template id="sahne1"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="s2-sky" x2="0" y2="1"><stop offset="0%" stop-color="#0f2b63"/><stop offset="25%" stop-color="#1879a4"/><stop offset="50%" stop-color="#58bdbf"/><stop offset="70%" stop-color="#eeca90" stop-opacity="1"/><stop offset="100%" stop-color="#317f9b"/></linearGradient>
+
+<radialGradient id="s2-aura" ><stop offset="0%" stop-color="#fab880" stop-opacity=".76"/><stop offset="50%" stop-color="#57e0df" stop-opacity=".47"/><stop offset="100%" stop-color="#16b0cb" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="s2-sea" x2="0" y2="1"><stop offset="0%" stop-color="#177387"/><stop offset="50%" stop-color="#155574"/><stop offset="100%" stop-color="#0b2a46"/></linearGradient>
+
+<radialGradient id="s2-gold" ><stop offset="0%" stop-color="#ffe692" stop-opacity=".75"/><stop offset="50%" stop-color="#fcb450" stop-opacity=".32"/><stop offset="100%" stop-color="#ff8323" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s2-aqua" ><stop offset="0%" stop-color="#6dffff" stop-opacity=".67"/><stop offset="50%" stop-color="#0cebe5" stop-opacity=".22"/><stop offset="100%" stop-color="#53edfc" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="s2-tower" x2="1" y2="0"><stop offset="0%" stop-color="#061327"/><stop offset="50%" stop-color="#162d41"/><stop offset="100%" stop-color="#07182b"/></linearGradient>
+
+<linearGradient id="s2-side" x2="1" y2=".08"><stop offset="0%" stop-color="#04182e" stop-opacity=".8"/><stop offset="30%" stop-color="#04182e" stop-opacity=".51"/><stop offset="69%" stop-color="#04182e" stop-opacity="0"/></linearGradient>
+<linearGradient id="s2-floor" x2="0" y2="1"><stop offset="42%" stop-color="#04182e" stop-opacity="0"/><stop offset="76%" stop-color="#04182e" stop-opacity=".22"/><stop offset="100%" stop-color="#04182e" stop-opacity=".75"/></linearGradient>
+
+</defs>
+<path fill="url(#s2-sky)" d="M0 0h530v200H0Z"/>
+
+<ellipse cx="365" cy="136" rx="305" ry="164" fill="url(#s2-aura)"/>
+
+<path fill="#ceeddf" opacity=".29" d="M48 36l99 9 56 3-18 2 49 3-93-1zm327 15 103-21-24 9 49-11-53 16zm-150 29 71 1 60-3-55 6zM0 49l184 18-67 1L0 66zm328-16 71-18-47 14z"/>
+<path fill="#478e9b" d="M0 105l45 9 38-6 49 1 18 5 40-18 35-2 23 8 29 5 32 7 19-1 34 5 9-2 29 4 25-8 25-4 14-6 29-3 37-8v64H0Z"/>
+<path fill="#215372" d="M0 117l122-28 42 18 32-4 32 6 21 11 41-1 53 12 41-1 42-8 14-9 17 1 38-6 35-18v66H0Z"/>
+<path fill="#12344d" d="M0 68l135 25 26 23 24-3 14 10 77 5 16 5 54 1 24-5 43 1 21-4 31-5 21 1 44-15v50H0Z"/>
+<path stroke="#12344d" stroke-width="5" d="M230 143v-15M235 143v-19M240 143v-15M245 143v-16M250 143v-15M255 143v-16M260 143v-18M265 143v-18M270 143v-14M275 143v-15M280 143v-17M285 143v-14M290 143v-15M295 143v-16M300 143v-16M305 143v-13M310 143v-15M315 143v-16M320 143v-15M325 143v-15M330 143v-13M335 143v-14M340 143v-15M345 143v-12M350 143v-14M355 143v-14M360 143v-13M365 143v-12M370 143v-11M375 143v-13M380 143v-10M385 143v-10M390 143v-13M395 143v-13M400 143v-10M405 143v-11M410 143v-10M415 143v-10M420 143v-12M425 143v-10M430 143v-11M435 143v-11M440 143v-9M445 143v-11M450 143v-8M455 143v-8M460 143v-8M465 143v-7M470 143v-8M475 143v-9M480 143v-8M485 143v-10M490 143v-8M495 143v-10M500 143v-10M505 143v-9M510 143v-9M515 143v-8M520 143v-9M525 143v-8"/>
+<path fill="#16334a" d="M327 138v-16h5q3-8 9-8l1-4 1 4q7 1 9 8h4v16zm-4 0v-24l1-13 2 12v25zm35 0v-24l2-13 1 11v26z"/>
+<path fill="none" stroke="#ffce83" stroke-width="1.7" d="M212 138h4M213 135h5M397 133h4M337 134h1M474 141h5M239 141h3M350 138h3M434 138h5M204 136h2M457 135h2M515 137h5M395 137h1M245 134h5M359 140h4M374 135h4M366 138h2M218 135h2M398 138h2M308 139h1M510 140h1M430 135h4M450 140h1M505 140h5M440 139h1M321 136h5M281 135h2M317 135h1M210 141h2M370 140h4M194 136h5M262 135h2M303 134h3M515 137h3M222 134h2M518 135h2M361 134h4M496 140h5M394 138h4M214 137h4M497 137h3M395 138h5M203 134h3M291 133h4M367 137h1M198 133h3M430 136h1M324 141h3M299 136h4M372 138h3M253 137h5M469 140h3M433 138h2M356 134h4M433 134h5M225 135h3M212 134h3M340 135h2M199 139h2M449 133h4M530 140h3M328 133h2M254 140h2M320 134h5M513 137h3M380 135h2M450 139h2M517 136h2M280 137h3M205 139h4M293 140h5M411 139h4M348 141h2M445 139h3M297 138h4M194 137h1M519 134h1M472 137h2M201 139h3M438 139h1M293 139h3M235 133h3M500 135h5M387 136h3M350 137h2M214 140h5"/>
+<path fill="url(#s2-sea)" d="M0 143h530v57H0Z"/>
+
+<ellipse cx="282" cy="143" rx="47" ry="60" fill="url(#s2-gold)"/>
+<ellipse cx="402" cy="146" rx="34" ry="64" fill="url(#s2-aqua)"/>
+<ellipse cx="461" cy="144" rx="59" ry="41" fill="url(#s2-gold)"/>
+
+<path stroke="#91daca" stroke-width=".8" opacity=".47" d="M347 159h14M306 170h17M467 188h19M200 186h15M415 162h9M279 162h20M182 182h18M319 192h12M179 185h11M194 169h13M470 177h10M228 189h20M453 186h21M242 158h17M202 186h18M469 174h19M280 147h14M278 183h11M291 168h21M338 169h7M196 176h21M277 168h6M199 174h8M212 185h13M358 169h18M261 175h20M376 151h21M481 188h21M473 163h6M494 193h9M398 186h11M267 169h14M396 166h16M264 177h21M294 158h16M455 195h7M352 180h6M312 162h13M506 184h14M515 178h14M408 190h10M498 155h6M271 176h6M288 191h12M287 158h8M213 188h6M291 162h13M248 185h19M245 175h19M406 180h11M256 174h6M206 166h18M519 189h15M258 165h14"/>
+<path stroke="#ffca6a" stroke-width="1.5" opacity=".8" d="M450 179h5M268 155h4M464 174h8M280 153h5M449 158h4M276 179h9M458 163h4M271 147h8M449 147h2M279 149h10M468 162h11M281 173h1M449 180h5M271 153h3M467 155h11M276 165h10M450 153h4M280 179h2M468 148h1M285 175h8M450 153h8M285 162h2M459 177h2M273 170h12M464 181h10M273 182h6M449 156h4M282 162h10M465 163h1M274 177h1M467 161h4M281 182h3M453 148h4M272 175h5M451 154h6M275 167h4"/>
+<path fill="none" stroke="#153549" stroke-width="1.1" d="M254.8 37.0V86.0M264.6 44.3V86.4M274.5 51.0V86.9M284.5 56.9V87.4M294.5 62.2V87.8M304.6 66.8V88.3M314.8 70.7V88.8M325.0 74.0V89.3M335.3 76.6V89.8M345.6 78.5V90.2M356.0 79.7V90.7M366.5 80.3V91.2M377.0 80.1V91.7M387.6 79.3V92.2M398.3 77.8V92.7M409.0 75.7V93.2M419.8 72.8V93.7M430.6 69.3V94.2M441.5 65.1V94.8M452.5 60.3V95.3M463.5 54.7V95.8M474.6 48.5V96.3M485.8 41.6V96.8"/>
+<path d="M135 80Q205 61 245 29Q362 129 497 34L530 54" fill="none" stroke="#10263a" stroke-width="3"/>
+<path d="M135 79Q205 60 245 28Q362 128 497 33L530 53" fill="none" stroke="#c8fffb" stroke-width="1.8" stroke-dasharray="2 3"/>
+<path fill="url(#s2-tower)" fill-rule="evenodd" d="M236 137l1-112h7v5h8v-5h6l1 112h-8v-27h-7v27zm8-101v64h7V36zm240 103 1-109h6v5h7v-5h6l1 109h-6v-29h-9v29zm7-98v57h7V41z"/>
+<path stroke="#6cf1ec" stroke-width="1.2" d="M237 26v100m16-99v86m233-82v92m13-92v91"/>
+<path fill="#fff9ca" d="M236 24h8v2h-8zm15 0h7v2h-7zm234 5h6v2h-6zm13 0h6v2h-6z"/>
+<path d="M0 74L530 99v6L0 84Z" fill="#0c1e36"/>
+<path d="M0 73L530 98" stroke="#ffe2a5" stroke-width="1.8" stroke-dasharray="3 3"/>
+<path fill="#0b1f30" d="M0 61l138 15 21 6 30 37 22 10 21 1 2 6 32 4 4 5h-86l-14 4 40 8 63 4 5 3-27 6 47 6 18 13 38 11H0z"/>
+<path fill="#081b30" d="M338 158h57l-9 6h-40zm8-8h38v8h-38zm7-5h24v5h-24zm10-4h4v6h-4z"/>
+<path stroke="#ffe5a0" stroke-width="2" stroke-dasharray="3 2" d="M348 153h33m-26-5h21"/>
+<path fill="#c1fdee" opacity=".65" d="M298 164h47l42-1 15 1-17 1z"/>
+<path fill="url(#s2-side)" d="M0 0h530v200H0Z"/>
+<path fill="url(#s2-floor)" d="M0 0h530v200H0Z"/>
+
+</svg></template>
+<template id="sahne2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="s3-sky" x2="0" y2="1"><stop offset="0%" stop-color="#1c090e"/><stop offset="33%" stop-color="#3b1810"/><stop offset="67%" stop-color="#59200f"/><stop offset="100%" stop-color="#291116"/></linearGradient>
+
+<linearGradient id="s3-table" x2="0" y2="1"><stop offset="0%" stop-color="#37120b"/><stop offset="25%" stop-color="#8d3809"/><stop offset="50%" stop-color="#8a350d"/><stop offset="75%" stop-color="#512011"/><stop offset="100%" stop-color="#1e0d10"/></linearGradient>
+
+<linearGradient id="s3-wax" x2="0" y2="1"><stop offset="0%" stop-color="#fffcb9"/><stop offset="33%" stop-color="#ffb12d"/><stop offset="67%" stop-color="#a64310"/><stop offset="100%" stop-color="#43140d"/></linearGradient>
+
+<linearGradient id="s3-edge" x2="1" y2="0"><stop offset="0%" stop-color="#52150c" stop-opacity=".8"/><stop offset="17%" stop-color="#a42c0e" stop-opacity=".3"/><stop offset="33%" stop-color="#ffc468" stop-opacity=".2"/><stop offset="50%" stop-color="#fdd577" stop-opacity=".25"/><stop offset="67%" stop-color="#ffa53b" stop-opacity=".28"/><stop offset="83%" stop-color="#a42c0e" stop-opacity=".35"/><stop offset="100%" stop-color="#410d05" stop-opacity=".85"/></linearGradient>
+
+<radialGradient id="s3-aura" ><stop offset="0%" stop-color="#fa9b32" stop-opacity=".67"/><stop offset="50%" stop-color="#ca4910" stop-opacity=".53"/><stop offset="100%" stop-color="#b63c0d" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s3-bokeh" ><stop offset="0%" stop-color="#ffffde" stop-opacity="1"/><stop offset="80%" stop-color="#fcc755" stop-opacity=".9"/><stop offset="100%" stop-color="#ffa900" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s3-flick" ><stop offset="0%" stop-color="#fffbbc"/><stop offset="25%" stop-color="#ffd367" stop-opacity=".89"/><stop offset="50%" stop-color="#ff9500" stop-opacity=".4"/><stop offset="75%" stop-color="#ff6400" stop-opacity=".12"/><stop offset="100%" stop-color="#f25512" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s3-foot" ><stop offset="40%" stop-color="#110502" stop-opacity="1"/><stop offset="50%" stop-color="#130400" stop-opacity=".8"/><stop offset="100%" stop-color="#1a0b06" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s3-gold" ><stop offset="0%" stop-color="#fff270" stop-opacity=".8"/><stop offset="50%" stop-color="#fa9508" stop-opacity=".5"/><stop offset="100%" stop-color="#e94404" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="s3-side" x2="1" y2=".08"><stop offset="0%" stop-color="#19090c" stop-opacity=".8"/><stop offset="30%" stop-color="#19090c" stop-opacity=".51"/><stop offset="69%" stop-color="#19090c" stop-opacity="0"/></linearGradient>
+<linearGradient id="s3-floor" x2="0" y2="1"><stop offset="42%" stop-color="#19090c" stop-opacity="0"/><stop offset="76%" stop-color="#19090c" stop-opacity=".22"/><stop offset="100%" stop-color="#19090c" stop-opacity=".75"/></linearGradient>
+
+<g id="s3-light">
+<ellipse cx="0" cy="108" rx="77" ry="13" fill="url(#s3-foot)"/>
+<path fill="url(#s3-wax)" d="M-36 0Q0-11 36 0v100c0 14-72 14-72 0z"/>
+<path fill="url(#s3-edge)" d="M-36 0Q0-11 36 0v100c0 14-72 14-72 0z"/>
+<path fill="#ffdaa0" opacity=".34" d="M-29 2v75l3-47q0-10 2-11l2 3 3-16zm51 3 1 30 2 1 1-24 3-2 1-9z"/>
+<ellipse rx="36" ry="6" fill="#ffed9a"/>
+<ellipse rx="24" ry="4" fill="#ffe25d"/>
+<ellipse cy="-18" rx="72" ry="77" fill="url(#s3-flick)"/>
+<path fill="#ffce26" d="M0-56C3-39 16-33 12-15Q9-5 0-4Q-15-5-11-24C-9-34 0-41 0-56"/>
+<path fill="#fffef1" d="M1-48C7-36 11-27 9-17Q8-8 0-8Q-12-9-8-23L1-48"/>
+<path fill="#e06d07" d="M0-1Q1-14-3-18Q-1-11-2-1Z"/>
+<path stroke="#6e3302" stroke-width="2" d="M-1-2l.5-7"/>
+</g>
+</defs>
+<path fill="url(#s3-sky)" d="M0 0h530v200H0Z"/>
+
+<ellipse cx="364" cy="96" rx="245" ry="192" fill="url(#s3-aura)"/>
+
+<path fill="#1e0c09" opacity=".35" d="M0 94h530v54H0zM158 0h36v93h-36zm49 0h10v92h-10zm229 0h20v94h-20z"/>
+<g opacity=".65"><circle cx="171" cy="42" r="10" opacity=".1" fill="url(#s3-bokeh)"/><circle cx="126" cy="53" r="15" opacity=".3" fill="url(#s3-bokeh)"/><circle cx="371" cy="93" r="14" opacity=".1" fill="url(#s3-bokeh)"/><circle cx="215" cy="94" r="9" opacity=".3" fill="url(#s3-bokeh)"/><circle cx="115" cy="120" r="4" opacity=".2" fill="url(#s3-bokeh)"/><circle cx="119" cy="101" r="8" opacity=".5" fill="url(#s3-bokeh)"/><circle cx="539" cy="124" r="8" opacity=".7" fill="url(#s3-bokeh)"/><circle cx="187" cy="90" r="9" opacity=".7" fill="url(#s3-bokeh)"/><circle cx="240" cy="124" r="6" opacity=".6" fill="url(#s3-bokeh)"/><circle cx="513" cy="108" r="15" opacity=".6" fill="url(#s3-bokeh)"/><circle cx="119" cy="16" r="12" opacity=".4" fill="url(#s3-bokeh)"/><circle cx="294" cy="47" r="8" opacity=".6" fill="url(#s3-bokeh)"/><circle cx="132" cy="70" r="14" opacity=".7" fill="url(#s3-bokeh)"/><circle cx="348" cy="20" r="10" opacity=".5" fill="url(#s3-bokeh)"/><circle cx="150" cy="23" r="11" opacity=".6" fill="url(#s3-bokeh)"/><circle cx="138" cy="115" r="4" opacity=".5" fill="url(#s3-bokeh)"/><circle cx="458" cy="120" r="8" opacity=".1" fill="url(#s3-bokeh)"/><circle cx="459" cy="19" r="5" opacity=".5" fill="url(#s3-bokeh)"/><circle cx="440" cy="57" r="7" opacity=".3" fill="url(#s3-bokeh)"/><circle cx="294" cy="13" r="5" opacity=".4" fill="url(#s3-bokeh)"/><circle cx="467" cy="10" r="15" opacity=".7" fill="url(#s3-bokeh)"/><circle cx="123" cy="76" r="7" opacity=".6" fill="url(#s3-bokeh)"/><circle cx="270" cy="70" r="8" opacity=".3" fill="url(#s3-bokeh)"/><circle cx="485" cy="51" r="5" opacity=".1" fill="url(#s3-bokeh)"/><circle cx="205" cy="26" r="8" opacity=".3" fill="url(#s3-bokeh)"/><circle cx="220" cy="76" r="13" opacity=".7" fill="url(#s3-bokeh)"/><circle cx="371" cy="35" r="7" opacity=".2" fill="url(#s3-bokeh)"/></g>
+<path fill="url(#s3-table)" d="M0 132h530v68H0Z"/>
+
+<ellipse cx="359" cy="179" rx="194" ry="71" fill="url(#s3-gold)"/>
+
+<ellipse cx="438" cy="179" rx="17" ry="67" fill="url(#s3-gold)"/>
+<ellipse cx="286" cy="169" rx="19" ry="68" fill="url(#s3-gold)"/>
+
+<path fill="none" stroke="#ffe4a2" opacity=".33" d="M267 169h24M492 174h38M238 175h10M349 166h23M390 164h13M415 192h25M342 164h35M402 182h3M254 174h20M346 170h5M249 162h28M399 199h14M315 159h26M379 149h37M322 169h15M514 159h30M497 187h8M414 160h4M358 191h39M305 153h38M473 166h34M487 195h13M404 187h3M473 191h18"/>
+<use href="#s3-light" transform="translate(296 90) scale(.55)"/>
+<use href="#s3-light" transform="translate(361 65) scale(.92)"/>
+<use href="#s3-light" transform="translate(427 110) scale(.64)"/>
+<path fill="none" stroke-width="2" stroke="#ffde83" opacity=".5" d="M171 37c-4 35-8 67 21 70v34q-7 9-23 9m52-113c5 35 7 67-22 70v34q7 9 24 9m-47-112q21 4 40 0"/>
+<path fill="#f6b45e" opacity=".42" d="M175 42q0 51 11 54-9-10-5-53zm37 22h7q-1 24-13 30 9-12 6-30z"/>
+<path fill="#812914" opacity=".46" d="M172 75q30 4 48 0-5 28-25 29-21-4-23-29z"/>
+<path fill="#47200c" d="M225 200q38-39 85-25l19 5 15 9 158-2 28-12v25z" opacity=".5"/>
+<path fill="url(#s3-side)" d="M0 0h530v200H0Z"/>
+<path fill="url(#s3-floor)" d="M0 0h530v200H0Z"/>
+
+</svg></template>
+<template id="sahne3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="s4-sky" x2="0" y2="1"><stop offset="0%" stop-color="#171443"/><stop offset="25%" stop-color="#442380"/><stop offset="50%" stop-color="#9256c9"/><stop offset="75%" stop-color="#f18fa6"/><stop offset="100%" stop-color="#543d93"/></linearGradient>
+
+<radialGradient id="s4-aura" ><stop offset="0%" stop-color="#e5ccfa" stop-opacity=".89"/><stop offset="50%" stop-color="#b27ed3" stop-opacity=".5"/><stop offset="100%" stop-color="#5630a2" stop-opacity="0"/></radialGradient>
+
+<radialGradient id="s4-moonglow" ><stop offset="25%" stop-color="#f7ecee" stop-opacity="1"/><stop offset="39%" stop-color="#eedbff" stop-opacity=".47"/><stop offset="100%" stop-color="#9532b0" stop-opacity="0"/></radialGradient>
+
+<linearGradient id="s4-water" x2="0" y2="1"><stop offset="0%" stop-color="#e48eaf"/><stop offset="50%" stop-color="#703a8a"/><stop offset="100%" stop-color="#361d71"/></linearGradient>
+
+<linearGradient id="s4-moon" x2="0" y2="1"><stop offset="0%" stop-color="#fff9d8"/><stop offset="100%" stop-color="#ffdaff"/></linearGradient>
+
+<linearGradient id="s4-pinefog" x2="0" y2="1"><stop offset="0%" stop-color="#5d3696"/><stop offset="50%" stop-color="#372469"/><stop offset="100%" stop-color="#261746"/></linearGradient>
+
+<linearGradient id="s4-side" x2="1" y2=".08"><stop offset="0%" stop-color="#0f0b26" stop-opacity=".8"/><stop offset="30%" stop-color="#0f0b26" stop-opacity=".51"/><stop offset="69%" stop-color="#0f0b26" stop-opacity="0"/></linearGradient>
+<linearGradient id="s4-floor" x2="0" y2="1"><stop offset="42%" stop-color="#0f0b26" stop-opacity="0"/><stop offset="76%" stop-color="#0f0b26" stop-opacity=".22"/><stop offset="100%" stop-color="#0f0b26" stop-opacity=".75"/></linearGradient>
+
+<path id="s4-pine" d="M0-102-3-87-2-88-8-76-3-78-13-64-6-66-10-59-7-59-17-49-11-50-22-36-10-40-25-22-14-24-31-8-13-11-27-1-2-5-2 0H2V-5L26-1 14-11 30-8 17-22 24-20 11-38 22-34 12-51 18-49 7-65 14-62 4-77 9-75 2-89 3-88Z"/>
+</defs>
+<path fill="url(#s4-sky)" d="M0 0h530v200H0Z"/>
+
+<ellipse cx="366" cy="98" rx="215" ry="162" fill="url(#s4-aura)"/>
+
+<path d="M109 26Q191 35 261 67c49 24 181 10 215-7l54-7v8c-97 18-185 32-247 18S185 44 109 26Z" fill="#cca1ff" opacity=".15"/>
+<path d="M0 44Q69 38 179 85 311 141 494 57 325 118 215 87 100 30 0 44Z" fill="#e4b9ff" opacity=".14"/>
+<path stroke="#ffeedb" stroke-linecap="round" stroke-width="1.8" opacity=".86" d="M161 87h.2M119 81h.2M101 28h.2M509 91h.2M122 37h.2M471 78h.2M65 75h.2M193 55h.2M241 104h.2M252 63h.2M402 82h.2M469 81h.2M195 37h.2M175 21h.2M183 70h.2M78 55h.2M410 108h.2M237 112h.2M159 19h.2M503 111h.2M247 58h.2M505 98h.2M329 57h.2M309 38h.2M420 47h.2M161 95h.2M402 62h.2M282 88h.2M443 30h.2M177 26h.2M117 27h.2M257 18h.2M240 104h.2M158 10h.2M397 97h.2M150 23h.2M371 105h.2M441 35h.2M484 90h.2M495 26h.2M96 51h.2M201 89h.2M96 90h.2M272 66h.2M296 83h.2M482 4h.2M431 26h.2M492 4h.2M208 34h.2M456 111h.2M383 54h.2M96 54h.2M277 8h.2M116 34h.2M133 67h.2M405 28h.2M221 68h.2M381 46h.2M168 100h.2M446 9h.2M249 51h.2M380 61h.2M431 18h.2M453 87h.2M446 55h.2M313 5h.2M417 79h.2M502 62h.2M337 82h.2M405 48h.2M161 17h.2M515 47h.2M85 74h.2M293 7h.2M405 99h.2M255 65h.2M266 76h.2M208 108h.2M482 6h.2M449 24h.2M217 80h.2M489 53h.2M347 5h.2M140 32h.2M431 93h.2M427 26h.2M158 78h.2M124 5h.2M217 91h.2M113 28h.2M153 38h.2M490 12h.2M162 27h.2M334 13h.2"/>
+<path fill="#fffae6" d="M357 12l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM146 20l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM156 16l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM487 41l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM386 15l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM431 83l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM438 58l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM425 65l1 4 3 1-3 1-1 4-1-4-3-1 3-1zM165 23l1 4 3 1-3 1-1 4-1-4-3-1 3-1z"/>
+<path fill="#ffebfd" opacity=".8" d="M304 18l-47 32-2-2zm-41-5-26 18-1-1z"/>
+<ellipse cx="368" cy="58" rx="95" ry="92" fill="url(#s4-moonglow)"/>
+
+<circle cx="368" cy="58" r="33" fill="url(#s4-moon)"/>
+<path fill="#cdb3e4" opacity=".20" d="M356 32l9 4-6 9-7-3-4 4-3-6zm17 12 6-2 7 6 4-3 3 5-10 3zm-32 16 3-3 4 9 5 1 8 6-4 8-11-6z"/>
+<path fill="#ffe2e8" opacity=".39" d="m327 73 50-2-23 4zm40 8 79-6-43 6zm-132-22 48 3h-41z"/>
+<path fill="#9155ac" d="M0 67l52 13 40-8 20 7 62-14 49 32 21-6 6-5 30 16 6-3 23 8 31-12 16 4 5 5 34 8 34-19 5 3 47-19 49 9v48H0Z"/>
+<path fill="url(#s4-pinefog)" d="M0 37l52 12 46-3 69 23 24-4 17 7 55 35 13 4 29 4 41 17 47-7 26-12 22-5 35-16 32-14 22 4v70H0Z"/>
+<path fill="url(#s4-water)" d="M0 137h530v63H0Z"/>
+
+<path stroke="#f8b8da" stroke-width="1.7" opacity=".89" d="M342 150h30M368 160h25M337 153h7M352 172h12M347 153h7M364 144h17M338 142h11M362 169h15M354 139h18M353 156h6M346 173h28M362 166h5M351 150h28M358 165h8M362 169h33M340 141h18M345 156h18M346 170h28M351 156h5M339 140h21"/>
+<path fill="#241344" d="M0 38l210 49 59 29 12 6 76 17H0zm392 102 33-13 25-16 80-50v81z"/>
+<g fill="#28134d"><use href="#s4-pine" transform="translate(146 94) scale(0.14)"/><use href="#s4-pine" transform="translate(154 96) scale(0.21)"/><use href="#s4-pine" transform="translate(162 98) scale(0.24)"/><use href="#s4-pine" transform="translate(170 100) scale(0.28)"/><use href="#s4-pine" transform="translate(178 102) scale(0.13)"/><use href="#s4-pine" transform="translate(186 104) scale(0.17)"/><use href="#s4-pine" transform="translate(194 106) scale(0.14)"/><use href="#s4-pine" transform="translate(202 108) scale(0.28)"/><use href="#s4-pine" transform="translate(210 110) scale(0.27)"/><use href="#s4-pine" transform="translate(218 112) scale(0.14)"/><use href="#s4-pine" transform="translate(226 114) scale(0.18)"/><use href="#s4-pine" transform="translate(234 116) scale(0.17)"/><use href="#s4-pine" transform="translate(242 118) scale(0.26)"/><use href="#s4-pine" transform="translate(250 120) scale(0.21)"/><use href="#s4-pine" transform="translate(258 122) scale(0.12)"/><use href="#s4-pine" transform="translate(266 124) scale(0.13)"/><use href="#s4-pine" transform="translate(274 126) scale(0.07)"/><use href="#s4-pine" transform="translate(282 128) scale(0.08)"/><use href="#s4-pine" transform="translate(290 130) scale(0.09)"/><use href="#s4-pine" transform="translate(298 132) scale(0.28)"/><use href="#s4-pine" transform="translate(306 134) scale(0.12)"/><use href="#s4-pine" transform="translate(314 136) scale(0.1)"/><use href="#s4-pine" transform="translate(424 136) scale(0.3)"/><use href="#s4-pine" transform="translate(432 134) scale(0.14)"/><use href="#s4-pine" transform="translate(440 132) scale(0.23)"/><use href="#s4-pine" transform="translate(448 130) scale(0.12)"/><use href="#s4-pine" transform="translate(456 128) scale(0.22)"/><use href="#s4-pine" transform="translate(464 126) scale(0.34)"/><use href="#s4-pine" transform="translate(472 124) scale(0.24)"/><use href="#s4-pine" transform="translate(480 122) scale(0.27)"/><use href="#s4-pine" transform="translate(488 120) scale(0.14)"/><use href="#s4-pine" transform="translate(496 118) scale(0.28)"/><use href="#s4-pine" transform="translate(504 116) scale(0.26)"/><use href="#s4-pine" transform="translate(512 114) scale(0.4)"/><use href="#s4-pine" transform="translate(520 112) scale(0.18)"/><use href="#s4-pine" transform="translate(528 110) scale(0.1)"/><use href="#s4-pine" transform="translate(536 108) scale(0.36)"/></g>
+<path fill="#171133" d="M0 132l104-17 114 4 49 11 34 14 42 4 32 5-64 4-76 22L0 175zm374 52 23-18 32-7 53-16 48-49v106H340z"/>
+<g fill="#120d2c"><use href="#s4-pine" transform="translate(95 149) scale(0.65)"/><use href="#s4-pine" transform="translate(107 150) scale(0.43)"/><use href="#s4-pine" transform="translate(119 151) scale(0.66)"/><use href="#s4-pine" transform="translate(131 152) scale(0.31)"/><use href="#s4-pine" transform="translate(143 153) scale(0.66)"/><use href="#s4-pine" transform="translate(155 154) scale(0.67)"/><use href="#s4-pine" transform="translate(167 155) scale(0.71)"/><use href="#s4-pine" transform="translate(179 156) scale(0.29)"/><use href="#s4-pine" transform="translate(191 157) scale(0.38)"/><use href="#s4-pine" transform="translate(203 158) scale(0.3)"/><use href="#s4-pine" transform="translate(215 159) scale(0.57)"/><use href="#s4-pine" transform="translate(227 160) scale(0.69)"/><use href="#s4-pine" transform="translate(239 161) scale(0.23)"/><use href="#s4-pine" transform="translate(251 162) scale(0.49)"/><use href="#s4-pine" transform="translate(263 163) scale(0.28)"/><use href="#s4-pine" transform="translate(275 164) scale(0.62)"/><use href="#s4-pine" transform="translate(287 165) scale(0.7)"/><use href="#s4-pine" transform="translate(399 190) scale(0.45)"/><use href="#s4-pine" transform="translate(409 188) scale(0.66)"/><use href="#s4-pine" transform="translate(419 186) scale(0.64)"/><use href="#s4-pine" transform="translate(429 184) scale(0.67)"/><use href="#s4-pine" transform="translate(439 182) scale(0.31)"/><use href="#s4-pine" transform="translate(449 180) scale(0.58)"/><use href="#s4-pine" transform="translate(459 178) scale(0.33)"/><use href="#s4-pine" transform="translate(469 176) scale(0.46)"/><use href="#s4-pine" transform="translate(479 174) scale(0.61)"/><use href="#s4-pine" transform="translate(489 172) scale(0.51)"/><use href="#s4-pine" transform="translate(499 170) scale(0.62)"/><use href="#s4-pine" transform="translate(509 168) scale(0.62)"/><use href="#s4-pine" transform="translate(519 166) scale(0.69)"/><use href="#s4-pine" transform="translate(529 164) scale(0.24)"/></g>
+<path fill="#0b0b21" d="M0 105l238 58 100 21 40 16H0zm530-33v128H373l49-19 57-57z"/>
+<g fill="#0d0b26"><use href="#s4-pine" transform="translate(435 186) scale(0.78)"/><use href="#s4-pine" transform="translate(466 182) scale(1.43)"/><use href="#s4-pine" transform="translate(490 187) scale(1.13)"/><use href="#s4-pine" transform="translate(507 175) scale(1.85)"/><use href="#s4-pine" transform="translate(161 181) scale(1.49)"/><use href="#s4-pine" transform="translate(206 187) scale(1.23)"/><use href="#s4-pine" transform="translate(236 190) scale(0.94)"/><use href="#s4-pine" transform="translate(276 193) scale(0.7)"/></g>
+<path fill="url(#s4-side)" d="M0 0h530v200H0Z"/>
+<path fill="url(#s4-floor)" d="M0 0h530v200H0Z"/>
+
+</svg></template>
 <script>
 const SERVIS = '7a6b0001-5c1e-4b8e-9f3a-2d1c0e7f9a10';
 const U = { ayar:'7a6b0002-5c1e-4b8e-9f3a-2d1c0e7f9a10', durum:'7a6b0003-5c1e-4b8e-9f3a-2d1c0e7f9a10',
@@ -210,7 +1113,11 @@ function log(s) {
   l.textContent = (new Date().toLocaleTimeString() + '  ' + s + '\n' + l.textContent).slice(0, 8000);
 }
 function goster(id, evet) { $(id).classList.toggle('gizli', !evet); }
-function bildir(metin) { $('baglantiNotu').textContent = metin; log(metin); }
+function bildir(metin) {
+  if (aktif?.hazir) haber(metin);
+  else $('baglantiNotu').textContent = metin;
+  log(metin);
+}
 function ayristir(m) {
   const o = Object.create(null);
   for (const p of m.split(';')) {
@@ -229,6 +1136,7 @@ function dinle(s, hedef, tur, fn) {
 function kapat(s, neden) {
   if (s !== aktif) return;
   aktif = null;
+  taslakKapat();
   clearTimeout(s.gecikme);
   clearTimeout(s.wifiSaat);
   s.temizlik.forEach(fn => fn());
@@ -242,12 +1150,24 @@ function kapat(s, neden) {
   $('btnBaglan').textContent = 'Lambaya bağlan';
   $('btnBaglan').disabled = $('btnPin').disabled = false;
   goster('btnListe', !s.hazir);
+  document.body.classList.remove('bagli');
+  $('cihazBos').hidden=false;
+  $('dYon').textContent=$('zDeger').textContent='–';
+  $('kalSonuc').textContent='';
+  $('zNokta').hidden=true;
+  $('ad').value=''; $('masaBaslik').textContent='Lamba';
+  $('po').checked=false;
+  $('panelCihaz').querySelectorAll('details').forEach(d=>d.open=false);
   kilitle(false);
+  sifirla();
   bildir(neden);
+  if (s.hazir) haber(neden);
 }
 function kilitle(kilit) {
-  document.querySelectorAll('#bolumAyar :is(input,select,button), #bolumDavranis :is(input,button), #bolumKomut :is(input,button), #btnWifi, #btnWifiKapat, #dosya, #btnBaglan')
+  document.querySelectorAll('.controls :is(input,select,button), #ortamlar button, #btnBaglan')
     .forEach(el => el.disabled = kilit);
+  $('geri').disabled = kilit || !gecmis.length;
+  $('cihazBaglan').disabled = kilit || $('btnBaglan').disabled;
   if (!kilit && aktif && !aktif.ota) $('dosya').disabled = true;
   $('btnOta').disabled = kilit || !aktif?.ota || !$('dosya').files.length;
 }
@@ -335,11 +1255,17 @@ function durumGeldi(s, metin) {
     if (s.wifiOnay || !$('agUyari')) wifiTemizle(s);
     else $('agUyari').textContent = 'Ağın açıldığı doğrulanamadı. Telefonun Wi-Fi listesini kontrol et.';
   }
-  if (d.pil) $('dPil').textContent = parseFloat(d.pil) > 0 ? d.pil + ' V' : ($('po').checked ? 'ölçülemiyor' : 'kapalı');
+  if (d.pil!=null) {
+    s.pil=d.pil;
+    pilGoster(s);
+  }
   if (d.sensor === '0' && d.mod !== 'KAPALI' && !s.sensorUyari) { log('Yön sensörü okunamıyor.'); s.sensorUyari = true; }
   if (d.sensor === '1') s.sensorUyari = false;
   if (d.mod) $('dMod').textContent = { NORMAL: 'Normal', CAGRI: 'Çağrı', ISTASYON: 'Şarj', KAPALI: 'Uykuda' }[d.mod] || d.mod;
   if (d.rst) $('dRst').textContent = d.rst;
+  const mod=s.mod;
+  sensorGoster(s,d);
+  if (s.hazir && s.mod!==mod) ciz();
 }
 
 if (!window.isSecureContext || !navigator.bluetooth?.requestDevice) {
@@ -348,11 +1274,25 @@ if (!window.isSecureContext || !navigator.bluetooth?.requestDevice) {
   $('btnBaglan').disabled = true;
 }
 $('btnAdres').onclick = () => {
-  const adres = location.protocol === 'https:' ? location.origin + location.pathname : 'https://biskineremir.github.io/pardon-ayar/';
+  const adres = paylasilan && !$('gelen').hidden ? sahneBaglantisi(paylasilan) : sayfaYolu;
   kopyala(adres, 'Ayar adresi', adres);
 };
 $('btnListe').onclick = () => baglan(true);
-$('btnBaglan').onclick = () => aktif ? kapat(aktif, 'Bağlantı kapatıldı.') : baglan(false);
+// Yalnızca kullanıcı bağlantıyı kapattığında son değişikliklerin onayını bekle.
+$('btnBaglan').onclick = async () => {
+  const s=aktif;
+  if (!s) return baglan(false);
+  if (s.kapatiliyor || s.guncelleme) return;
+  if (s.hazir) {
+    s.kapatiliyor=true;
+    kilitle(true);
+    kaydet(s);
+    await s.kuyruk;
+    if (aktif!==s) return;
+  }
+  const hata=s.hazir && $('bolumAyar').dataset.durum==='hata';
+  kapat(s, hata?'Son ayar doğrulanamadı. Bağlantı kapatıldı.':'Bağlantı kapatıldı.');
+};
 async function baglan(tum) {
   if (aktif) return;
   const s = aktif = {temizlik: [], kuyruk: Promise.resolve(), degisiklik: new Map()};
@@ -386,6 +1326,7 @@ async function baglan(tum) {
     await sureli(s, () => s.komut.startNotifications(), asama);
     s.servis = servis;
     $('baslikAlt').textContent = (cihaz.name || 'Lamba') + ' – bağlı';
+    document.body.classList.add('bagli');
     $('btnBaglan').textContent = 'Bağlantıyı kes';
     $('btnBaglan').disabled = false;
     $('btnPin').textContent = 'Gir';
@@ -438,13 +1379,18 @@ async function pinGir() {
     bildir('PIN doğrulandı. Ayarlar okunuyor…');
     const a = await ayarlariOku(s);
     kontrol(s);
-    ekranaYaz(a);
     await ekKanallar(s);
     kontrol(s);
+    taslakKapat();
+    ekranaYaz(a);
     s.hazir = true;
     goster('pinAlani', false);
     bolumler.forEach(id => goster(id, true));
-    bildir('Ayarlar okundu. LED sayısını Işık bölümünden kontrol edebilirsin.');
+    $('cihazBos').hidden=true;
+    $('baglantiNotu').textContent='';
+    senkron('Ayarlar okundu. Değişiklikler otomatik kaydedilir.');
+    log('Lambanın ayarları okundu.');
+    sifirla();
   } catch (e) {
     if (aktif === s) {
       bildir(s.onay ? 'Ayarlar okunamadı. ' + e.message : e.message);
@@ -462,6 +1408,7 @@ async function ayarlariOku(s) {
       !['onay','gec','ses'].every(k => /^\d+$/.test(a[k])) ||
       (a.dz != null && !/^[012]$/.test(a.dz) && !(a.dz === '3' && a.ym != null)))
     throw new Error('Eksik veya geçersiz ayar yanıtı.');
+  s.sonOkunan=a;
   return a;
 }
 function yonleriGoster() {
@@ -495,6 +1442,13 @@ function yonuKaydet() {
 function ledGoster(a) {
   $('ledDurum').textContent = 'Cihazdan okunan ayar ' + a.led + ' LED (' + a.led/8 + ' × 8).';
 }
+function taslakKapat() {
+  for (const id of ['renkPanel','sahnePanel']) if ($(id).open) $(id).close();
+}
+function pilGoster(s) {
+  $('dPil').textContent = !$('po').checked ? 'Kapalı' : !s.pil ? '–' :
+    parseFloat(s.pil)>0 ? s.pil+' V' : 'Ölçülemiyor';
+}
 function ekranaYaz(a) {
   ledGoster(a);
   const hex = n => (+n).toString(16).padStart(2, '0');
@@ -504,32 +1458,40 @@ function ekranaYaz(a) {
   $('dz').querySelector('[value="3"]')?.remove();
   if (aktif.ym != null) $('dz').add(new Option('Her çubuğu ayrı ayarla', '3'));
   $('ef').value = a.ef || '0'; $('eh').value = a.eh || '5'; $('dz').value = a.dz || '0';
-  $('led').value = a.led; $('ses').checked = a.ses === '1'; $('po').checked = a.po !== '0';
+  $('led').value = a.led; $('ses').checked = a.ses === '1'; $('po').checked = a.po === '1';
+  $('pilSecenek').hidden=!['1','0'].includes(a.po);
+  pilGoster(aktif);
   $('onay').value = a.onay; $('gec').value = a.gec; $('ad').value = a.ad || '';
   $('dFw').textContent = a.fw || '–';
+  $('masaBaslik').textContent=a.ad||'Lamba';
   yonleriGoster();
-  degerleriYaz();
+  sifirla();
 }
 
 function degerleriYaz() {
-  $('vSariParlak').textContent = Math.round($('sariParlak').value / 2.55) + ' %';
-  $('vKirmiziParlak').textContent = Math.round($('kirmiziParlak').value / 2.55) + ' %';
+  $('vSariParlak').textContent = yuzde(+$('sariParlak').value);
+  $('vKirmiziParlak').textContent = yuzde(+$('kirmiziParlak').value);
   $('vLed').textContent = $('led').value;
-  $('vEh').textContent = $('eh').value;
-  $('vOnay').textContent = ($('onay').value / 1000).toFixed(1) + ' sn';
-  const g = +$('gec').value; $('vGec').textContent = g < 60 ? g + ' sn' : (g / 60).toFixed(g % 60 ? 1 : 0) + ' dk';
-  // önizleme: lambanın göstereceği rengi telefonda yaklaşık göster
-  const c = $('sariRenk').value, k = 0.35 + 0.65 * $('sariParlak').value / 255;  // LED gözde ekrandan parlak görünür
-  const r = parseInt(c.slice(1, 3), 16), gr = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16);
-  $('sariOrnek').style.background = `rgb(${r * k | 0},${gr * k | 0},${b * k | 0})`;
+  $('vEh').textContent = $('eh').value + ' / 10';
+  $('vOnay').textContent = (+$('onay').value/1000).toLocaleString('tr') + ' sn';
+  const g = +$('gec').value;
+  $('vGec').textContent = g < 60 ? g + ' sn' : (g / 60).toLocaleString('tr') + ' dk';
+  for (const el of document.querySelectorAll('input[type=range]')) {
+    const pct=100*(+el.value - +el.min)/(+el.max - +el.min);
+    el.style.setProperty('--pct',pct+'%');
+    const out=$('v'+el.id[0].toUpperCase()+el.id.slice(1));
+    if (out) el.setAttribute('aria-valuetext',out.textContent);
+  }
+  $('pilPanel').hidden=!$('po').checked;
+  ciz();
 }
-
 
 // Son kaydırıcı değerlerini tut. Açık bir bağlantıya ait değişiklik başka lambaya gitmez.
 function beklet(anahtar, metin) {
   const s = aktif;
-  if (!s?.hazir || s.guncelleme) return;
+  if (!s?.hazir || s.guncelleme || s.kapatiliyor) return;
   s.degisiklik.set(anahtar, metin);
+  senkron('Lambaya kaydediliyor…','bekle');
   if (anahtar === 'led' || anahtar === 'dz') $('ledDurum').textContent = 'LED ayarı doğrulanıyor…';
   clearTimeout(s.gecikme);
   s.gecikme = setTimeout(() => kaydet(s), 250);
@@ -540,25 +1502,44 @@ function kaydet(s) {
   const bekleyen = s.degisiklik;
   s.degisiklik = new Map();
   sirala(s, async () => {
+    let okunan;
     const hedef = ayristir([...bekleyen.values()].join(';'));
     try {
       for (const metin of bekleyen.values()) await istek(s, metin, 'OK:AYAR', s.ayar);
-      const a = await ayarlariOku(s);
+      const a = okunan = await ayarlariOku(s);
       kontrol(s);
       const uyusmayan = Object.keys(hedef).filter(k => a[k] !== hedef[k]);
       if (uyusmayan.length) {
-        if (!s.degisiklik.size && s.sonGrup === bekleyen) ekranaYaz(a);
         throw new Error('Lambadaki değer farklı (' + uyusmayan.join(', ') + '). Cihaz ' + a.led + ' LED bildiriyor.');
       }
       if (bekleyen.has('led') || bekleyen.has('dz')) { s.ledHata = false; ledGoster(a); }
+      if (!s.degisiklik.size && s.sonGrup===bekleyen) {
+        if (s.yenile) { ekranaYaz(a); s.yenile=false; }
+        $('masaBaslik').textContent=a.ad||'Lamba';
+        senkron('Lambaya kaydedildi.');
+      }
       log('Ayar doğrulandı · ' + [...bekleyen.keys()].join(', '));
     } catch (e) {
       if (s !== aktif) return;
+      // Yeni bir seçim geldiyse ekranı eski bir okuma ile ezme.
+      s.yenile=true;
+      if (!s.degisiklik.size && s.sonGrup===bekleyen) {
+        if (!okunan) {
+          try { okunan=await ayarlariOku(s); }
+          catch (_) { okunan=s.sonOkunan; }
+        }
+        if (s!==aktif) return;
+        if (okunan && !s.degisiklik.size && s.sonGrup===bekleyen) {
+          ekranaYaz(okunan);
+          s.yenile=false;
+        }
+      }
       if (bekleyen.has('led') || bekleyen.has('dz')) {
         s.ledHata = true;
         $('ledDurum').textContent = 'Ayar doğrulanamadı. ' + e.message;
       }
-      bildir('Ayar doğrulanamadı. ' + e.message);
+      senkron('Ayar doğrulanamadı. '+(e?.message||'Tekrar bağlan.'),'hata');
+      bildir('Ayar doğrulanamadı. ' + (e?.message||'Tekrar bağlan.'));
     }
   });
   s.sonGrup = bekleyen;
@@ -568,41 +1549,62 @@ const renkMetni = () => {
   const c = $('sariRenk').value;
   return 'sr=' + parseInt(c.slice(1, 3),16) + ';sg=' + parseInt(c.slice(3, 5),16) + ';sb=' + parseInt(c.slice(5, 7),16);
 };
-for (const [id, key] of Object.entries({sariRenk:'renk',sariParlak:'sp',kirmiziParlak:'kp',led:'led',onay:'onay',gec:'gec',eh:'eh'})) {
+$('sariRenk').oninput = $('sariRenk').onchange = () => isikDegisti('renk');
+$('sariParlak').oninput=()=>isikDegisti('sp');
+$('eh').oninput=()=>isikDegisti('eh');
+$('ef').onchange=()=>isikDegisti('ef');
+for (const [id, key] of Object.entries({kirmiziParlak:'kp',led:'led',onay:'onay',gec:'gec'})) {
   $(id).oninput = () => {
+    if (key==='kp') ters=true;
     degerleriYaz();
     if (id === 'led') yonleriGoster();
-    beklet(key, id === 'sariRenk' ? renkMetni() : key + '=' + $(id).value);
+    beklet(key,key+'='+$(id).value);
   };
 }
 $('dz').onchange = () => { yonleriGoster(); yonuKaydet(); };
-for (const id of ['ses','po','ef']) {
+for (const id of ['ses','po']) {
   const el = $(id);
-  el.onchange = () => beklet(id, id + '=' + (el.type === 'checkbox' ? Number(el.checked) : el.value));
+  el.onchange = () => {
+    if (id==='po') {
+      if (el.checked && !confirm('Pil ölçüm devresi takılı mı? Yalnızca takılıysa ölçümü aç.')) { el.checked=false; return; }
+      $('pilPanel').hidden=!el.checked;
+      pilGoster(aktif);
+    }
+    beklet(id,id+'='+Number(el.checked));
+  };
 }
 $('ad').onchange = () => {
   const harfler = Array.from($('ad').value.replace(/[;=\x00-\x1f]/g, '').trim());
   while (enc.encode(harfler.join('')).length > 20) harfler.pop();
   $('ad').value = harfler.join('');
   if ($('ad').value) beklet('ad', 'ad=' + $('ad').value);
+  else { $('ad').value=$('masaBaslik').textContent; haber('Masa adı boş bırakılamaz.'); }
 };
 
 function islem(id, fn) {
   $(id).onclick = async () => {
     const s = aktif;
     if (!s?.hazir || s.guncelleme || $(id).disabled) return;
+    const pinIslemi=id==='btnPinDegis';
+    const deger=pinIslemi ? $('yeniPin').value.trim() : undefined;
+    if (pinIslemi) $('yeniPin').disabled=true;
     $(id).disabled = true;
     kaydet(s);
-    try { await sirala(s, () => fn(s)); }
+    try { await sirala(s, () => fn(s,deger)); }
     catch (e) { if (s === aktif) bildir($(id).textContent + ' işlemi tamamlanamadı. ' + e.message); }
-    finally { if (s === aktif && !s.guncelleme) $(id).disabled = false; }
+    finally {
+      if (s === aktif && !s.guncelleme && !s.kapatiliyor) {
+        $(id).disabled = false;
+        if (pinIslemi) $('yeniPin').disabled=false;
+      }
+    }
   };
 }
 
 islem('btnDizilim', async s => {
   const a = await ayarlariOku(s);
   kontrol(s);
-  if (s.ledHata || a.led !== $('led').value || a.dz !== $('dz').value ||
+  if (s.ledHata || a.led !== $('led').value || (a.dz ?? '0') !== $('dz').value ||
       (a.dz === '3' && a.ym !== String(s.ym)) || s.degisiklik.has('led') || s.degisiklik.has('dz')) {
     $('ledDurum').textContent = 'Test durduruldu. Lambada ' + a.led + ' LED okundu. Sayıyı ve çubuk yönünü kontrol et.';
     throw new Error($('ledDurum').textContent);
@@ -612,8 +1614,7 @@ islem('btnDizilim', async s => {
   ledGoster(a);
   log(a.led + ' LED için yön testi başladı. Her çubuğun altı yeşil, üstü kırmızı olmalı.');
 });
-islem('btnPinDegis', async s => {
-  const p = $('yeniPin').value.trim();
+islem('btnPinDegis', async (s,p) => {
   if (!/^\d{4,8}$/.test(p)) throw new Error('PIN 4–8 rakam olmalı.');
   await istek(s, 'pin=' + p, 'OK:AYAR', s.ayar);
   kontrol(s);
@@ -672,12 +1673,19 @@ for (const [id, komut] of Object.entries({btnBul:'BUL',btnYeniden:'YENIDEN',btnK
   islem(id, async s => {
     if (komut === 'KAPAT' && !confirm('Lamba uyku moduna geçsin mi? Tekrar bu sayfadan uyandırabilirsin.')) return;
     if (komut === 'KALIBRE' && !confirm('Lamba dik ve masada sabit mi? Onaydan sonra yarım saniye kıpırdatma.')) return;
-    await istek(s, komut, 'OK:' + komut);
+    if (komut==='YENIDEN' && !confirm('Lamba yeniden başlatılsın mı? Bluetooth bağlantısı kesilecek.')) return;
+    if (komut==='KALIBRE') $('kalSonuc').textContent='Lambayı sabit tut…';
+    try { await istek(s, komut, 'OK:' + komut); }
+    catch (e) {
+      if (komut==='KALIBRE' && s===aktif) $('kalSonuc').textContent='Kalibrasyon doğrulanamadı.';
+      throw e;
+    }
+    if (komut==='KALIBRE' && s===aktif) $('kalSonuc').textContent='Lamba kalibrasyonu onayladı.';
     if (s === aktif) log($(id).textContent + ' işlemi onaylandı.');
   });
 }
 islem('btnVarsayilan', async s => {
-  if (!confirm('LED sayısı dahil lamba ayarları ilk değerlere dönsün mü?')) return;
+  if (!confirm('LED sayısı ve pil ölçümü dahil lamba ayarları ilk değerlere dönsün mü?')) return;
   await istek(s, 'VARSAYILAN', 'OK:AYAR');
   const a = await ayarlariOku(s);
   kontrol(s);
@@ -751,6 +1759,7 @@ $('btnOta').onclick = async () => {
   s.guncelleme = true;
   s.otaHata = null;
   kilitle(true);
+  $('otaPanel').open=true;
   $('otaBar').value = 0;
   goster('otaBar', false);
   $('otaYazi').textContent = 'Dosya kontrol ediliyor…';
@@ -788,6 +1797,415 @@ $('btnOta').onclick = async () => {
     if (s === aktif) { s.guncelleme = false; kilitle(false); }
   }
 };
+// Ekrandaki önizleme bağlantı istemez. Gerçek ayarlar yalnızca hazır oturumda kuyruğa girer.
+const tonlar = [
+  ['Beyaz','#ffffff','#f8fafc'], ['Gün ışığı','#ffcf88','#ffda99'],
+  ['Sarı','#ffdf00','#ffdf44'], ['Kehribar','#ff790f','#ff983b'], ['Şeftali','#ff875f','#ff947f'],
+  ['Yeşil','#00ff00','#55db87'], ['Turkuaz','#00d6c8','#43d8d2'],
+  ['Mavi','#0066ff','#529bfd'], ['Mor','#9542ff','#ad7dfa'], ['Pembe','#ff439c','#fa76b8']
+];
+const efektIkon = [
+  '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
+  '<path d="M12 21a7 7 0 0 1-6.7-9c.6-2 2.7-4.3 2.7-4.3s-.2 2.2 1.3 3.4C12 8 12 3 12 3s7.2 5.5 7.2 11A7.2 7.2 0 0 1 12 21Z"/><path d="M10 20c-1.6-2 .4-4.4 2-6.5 1.8 2.5 3.4 4.5 2 6.5"/>',
+  '<path d="M3 6h18" stroke-width="3"/><path d="M3 12h18" stroke-width="3" opacity=".65"/><path d="M3 18h18" stroke-width="3" opacity=".3"/>',
+  '<path d="M2 12h4l3.5-8 5 16 3-8H22"/>',
+  '<path d="M2 8q5-5 10 0t10 0M2 13q5-5 10 0t10 0M2 18q5-5 10 0t10 0"/>',
+  '<path d="m5 12 7-7 7 7M5 19l7-7 7 7"/>',
+  '<path d="m9.5 5 1.9 6 5.6 1.8-5.6 1.9-1.9 6-2-6L2 13l5.5-2ZM18 2v6m-3-3h6M20 15v5m-2.5-2.5h5"/>'
+];
+const ornekler = [
+  {ad:'Gün batımı', renk:'#ff875f', sp:148, ef:0, eh:5},
+  {ad:'Boğaz', renk:'#00d6c8', sp:119, ef:4, eh:3},
+  {ad:'Mum ışığı', renk:'#ff790f', sp:93, ef:1, eh:4},
+  {ad:'Gece', renk:'#9542ff', sp:66, ef:3, eh:2}
+];
+const sahneKey = 'pardon.sahneler.1';
+let kayitlar = [], panel = 'Isik', ters = false, sonAyar = null, gecmis = [];
+let sonGirdi = '', sonAn = 0, tostSaati, kayitTaslak;
+const ikon = ad => '<svg aria-hidden="true" class="icon"><use href="#i-'+ad+'"/></svg>';
+function haber(metin) {
+  clearTimeout(tostSaati);
+  $('tost').textContent = metin;
+  $('tost').hidden = false;
+  tostSaati = setTimeout(() => $('tost').hidden=true, 3100);
+}
+function senkron(metin, kod='ok') {
+  $('bolumAyar').textContent = metin;
+  $('bolumAyar').dataset.durum = kod;
+}
+function seciliIsik() {
+  return {renk:$('sariRenk').value.toLowerCase(), sp:+$('sariParlak').value, ef:+$('ef').value, eh:+$('eh').value};
+}
+function ayni(a,b) { return a && b && ['renk','sp','ef','eh'].every(k => a[k]===b[k]); }
+const yuzde = x => '%' + Math.round(x * 100 / 255);
+const adBul = hex => tonlar.find(t => t[1]===hex)?.[0] || hex.toUpperCase();
+const efektAdi = ef => $('ef').options[ef]?.text || 'Düz';
+
+function renkleriKur() {
+  for (const [ad,hex,ornek] of tonlar) {
+    const b=document.createElement('button');
+    b.type='button';
+    b.style.setProperty('--sw',ornek);
+    b.dataset.renk=hex;
+    b.innerHTML='<span class="sw">'+ikon('check')+'</span>';
+    b.append(ad);
+    b.onclick=()=>{ $('sariRenk').value=hex; isikDegisti('renk'); };
+    $('palet').append(b);
+  }
+  efektIkon.forEach((svg,i) => {
+    const b=document.createElement('button');
+    b.type='button';
+    b.innerHTML='<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">'+svg+'</svg>';
+    b.append(efektAdi(i));
+    b.onclick=()=>{ $('ef').value=String(i); isikDegisti('ef'); };
+    $('efektler').append(b);
+  });
+}
+
+// Yalnızca dört ışık değeri ve kullanıcının verdiği sahne adı saklanır.
+function kayitOku() {
+  try {
+    const satirlar=JSON.parse(localStorage.getItem(sahneKey)||'[]');
+    if (Array.isArray(satirlar)) kayitlar=satirlar.filter(a => a && typeof a.ad==='string' &&
+      a.ad.trim() && a.ad.length<=28 && /^#[0-9a-f]{6}$/.test(a.renk) &&
+      [a.sp,a.ef,a.eh].every(Number.isInteger) && a.sp>=0 && a.sp<=255 &&
+      a.ef>=0 && a.ef<=6 && a.eh>=1 && a.eh<=10).slice(0,16)
+      .map(({ad,renk,sp,ef,eh})=>({ad,renk,sp,ef,eh}));
+  } catch (_) {}
+}
+function sahneleriYaz() {
+  $('sahneler').replaceChildren();
+  [...ornekler,...kayitlar].forEach((a,i) => {
+    const kutu=document.createElement('div');
+    kutu.className='sceneBox';
+    const b=document.createElement('button');
+    b.type='button'; b.className='scene';
+    const kendi=i>=ornekler.length;
+    if (!kendi) b.append($('sahne'+i).content.cloneNode(true));
+    else {
+      const d=document.createElement('i'); d.className='special';
+      d.style.setProperty('--sw',a.renk); b.append(d);
+    }
+    const ad=document.createElement('span');
+    ad.textContent=a.ad; b.append(ad);
+    b.title=a.ad+' · '+adBul(a.renk)+' · '+yuzde(a.sp)+' · '+efektAdi(a.ef);
+    b.onclick=()=>{
+      if (aktif?.guncelleme) return;
+      panelSec('Isik');
+      uygula(a);
+      if (matchMedia('(max-width:760px)').matches)
+        $('vitrin').scrollIntoView({behavior:hareket()? 'smooth':'auto',block:'start'});
+    };
+    kutu.append(b);
+    if (kendi) {
+      const sil=document.createElement('button');
+      sil.className='sil circle glass'; sil.innerHTML=ikon('close');
+      sil.setAttribute('aria-label',a.ad+' sahnesini sil');
+      sil.onclick=()=>{
+        if (aktif?.guncelleme || !confirm('“'+a.ad+'” bu tarayıcıdan silinsin mi?')) return;
+        if (sakla(kayitlar.filter(k=>k!==a))) haber('Sahne silindi.');
+      };
+      kutu.append(sil);
+    }
+    $('sahneler').append(kutu);
+  });
+}
+function sakla(liste) {
+  try { localStorage.setItem(sahneKey,JSON.stringify(liste)); }
+  catch (_) { haber('Sahne kaydedilemedi. Tarayıcının yerel depolama iznini kontrol et.'); return false; }
+  kayitlar=liste; sahneleriYaz(); ciz();
+  return true;
+}
+$('sahneEkle').onclick=()=>{
+  kayitTaslak=seciliIsik();
+  const a=kayitTaslak;
+  $('sahneOzet').textContent=adBul(a.renk)+' · '+yuzde(a.sp)+' · '+efektAdi(a.ef);
+  $('sahneOzet').style.setProperty('--sw',a.renk);
+  $('sahneAdi').value='';
+  $('sahneAdi').setCustomValidity('');
+  $('sahnePanel').showModal(); $('sahneAdi').focus();
+};
+$('sahneAdi').oninput=()=>$('sahneAdi').setCustomValidity('');
+$('sahneForm').onsubmit=e=>{
+  e.preventDefault();
+  if (!kayitTaslak || aktif?.guncelleme) return;
+  const ad=$('sahneAdi').value.trim();
+  function uyar(m){ $('sahneAdi').setCustomValidity(m); $('sahneAdi').reportValidity(); }
+  if (!ad) return uyar('Sahnene bir ad ver.');
+  if ([...ornekler,...kayitlar].some(a=>a.ad.toLocaleLowerCase('tr')===ad.toLocaleLowerCase('tr')))
+    return uyar('Bu ad kullanılıyor. Başka bir ad seç.');
+  if (kayitlar.length>=16) return uyar('16 sahne kayıtlı. Önce kullanmadığın birini sil.');
+  $('sahnePanel').close();
+  if (sakla([...kayitlar,{ad,...kayitTaslak}])) haber('“'+ad+'” bu tarayıcıya kaydedildi.');
+};
+function uygula(a,geri=false) {
+  $('sariRenk').value=a.renk;
+  $('sariParlak').value=a.sp; $('ef').value=a.ef; $('eh').value=a.eh;
+  isikDegisti(geri?'geri':'sahne');
+}
+function isikDegisti(tur) {
+  if (aktif?.guncelleme) return;
+  ters=false;
+  if (tur==='renk' && $('ef').value==='2') {
+    $('ef').value='0';
+    haber('Seçtiğin rengi göstermek için degrade kapatıldı.');
+  }
+  const a=seciliIsik(), once=sonAyar;
+  if (!ayni(a,once) && once) {
+    const now=Date.now();
+    const devam=tur===sonGirdi && ['sp','eh'].includes(tur) && now-sonAn<700;
+    if (tur!=='geri' && !devam) {
+      gecmis.push(once);
+      if (gecmis.length>25) gecmis.shift();
+    }
+    sonAn=now; sonGirdi=tur;
+    // Önce ışığı kıs, parlaklık artacaksa yeni rengi gönderdikten sonra arttır.
+    if (a.sp<once.sp) beklet('sp','sp='+a.sp);
+    if (a.renk!==once.renk) beklet('renk',renkMetni());
+    if (a.eh!==once.eh) beklet('eh','eh='+a.eh);
+    if (a.ef!==once.ef) beklet('ef','ef='+a.ef);
+    if (a.sp>once.sp) beklet('sp','sp='+a.sp);
+  }
+  sonAyar=a;
+  degerleriYaz();
+}
+$('geri').onclick=()=>{ if (gecmis.length && !aktif?.guncelleme) uygula(gecmis.pop(),true); };
+function sifirla() {
+  gecmis=[]; sonAyar=seciliIsik(); sonGirdi=''; ters=false;
+  degerleriYaz();
+}
+function hareket(){ return !matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function tersCevir(yeni) {
+  ters=yeni;
+  if (hareket() && $('figur').animate) {
+    $('figur').getAnimations?.().forEach(a=>a.cancel());
+    $('figur').animate([
+      {transform:'translateX(-50%) rotate(0) scale(1)'},
+      {transform:'translateX(-50%) rotate(88deg) scale(.74)',offset:.5},
+      {transform:'translateX(-50%) rotate(180deg) scale(1)'}
+    ],{duration:540,direction:yeni?'normal':'reverse',easing:'cubic-bezier(.34,.04,.28,1)'});
+  }
+  ciz();
+}
+$('cevir').onclick=()=>tersCevir(!ters);
+$('figur').onclick=()=>$('cevir').click();
+function boyut(aktifMi) {
+  $('studyo').classList.toggle('tam',aktifMi);
+  document.body.classList.toggle('buyuk',aktifMi);
+  $('buyut').innerHTML=ikon(aktifMi?'close':'max');
+  $('buyut').title=aktifMi?'Küçült':'Önizlemeyi büyüt';
+  $('buyut').setAttribute('aria-label',$('buyut').title);
+  for (const d of [document.querySelector('header'),document.querySelector('.controls'),$('ortamlar'),$('mesaj'),$('destekYok')]) d.inert=aktifMi;
+  $('buyut').focus({preventScroll:true});
+}
+$('buyut').onclick=()=>boyut(!$('studyo').classList.contains('tam'));
+document.addEventListener('keydown',e=>{
+  if (e.key==='Escape' && $('studyo').classList.contains('tam')) boyut(false);
+});
+for(const id of ['yardim','cihazYardim']) $(id).onclick=()=>$('yardimPanel').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('cihazBaglan').onclick=()=>{
+  if (!aktif) $('btnBaglan').click();
+  else $('pin').focus();
+};
+$('cihazBaglan').disabled=$('btnBaglan').disabled;
+
+function panelSec(ad) {
+  if (aktif?.guncelleme) return;
+  panel=ad;
+  for (const k of ['Isik','Cagri','Cihaz']) {
+    $('panel'+k).hidden=k!==ad;
+    $('nav'+k).setAttribute('aria-pressed',k===ad);
+  }
+  $('ortamlar').hidden=ad!=='Isik';
+  ters=ad==='Cagri';
+  ciz();
+}
+for (const ad of ['Isik','Cagri','Cihaz']) $('nav'+ad).onclick=()=>panelSec(ad);
+
+function sensorGoster(s,d) {
+  if (d.mod) s.mod=d.mod;
+  if (d.z==null && d.sensor==null) return;
+  const z=Number(d.z);
+  const varMi=d.sensor!=='0' && d.mod!=='KAPALI' && d.z!=='' && Number.isFinite(z);
+  $('dYon').textContent=varMi?(z>.60?'Dik':z<-.60?'Ters':'Eğik'):'–';
+  $('zDeger').textContent=varMi?z.toFixed(2).replace('.',','):'–';
+  $('zNokta').hidden=!varMi;
+  if (varMi) $('zNokta').style.left=50+Math.min(1,Math.max(-1,z))*50+'%';
+}
+function ciz() {
+  const a=seciliIsik(), canli=!!aktif?.hazir, mod=canli?aktif.mod:'';
+  $('gelenUygula').textContent=canli?'Lambaya uygula':'Önizle';
+  const cagri=ters || mod==='CAGRI', sarj=!ters && mod==='ISTASYON', uyku=!ters && mod==='KAPALI';
+  const ef=cagri || sarj || uyku ? 0:a.ef;
+  const renk=cagri?'#ff1d22':sarj?'#00d445':ef===2?'#ff9200':a.renk;
+  const duzey=cagri?+$('kirmiziParlak').value:sarj?40:uyku?0:a.sp;
+  const rgb=renk.slice(1).match(/../g).map(v=>parseInt(v,16));
+  const max=Math.max(...rgb);
+  const sat=max?(max-Math.min(...rgb))/max:0;
+  const css=$('studyo').style;
+  const goster=(ad,arr)=>css.setProperty('--'+ad,'rgb('+arr.map(n=>Math.round(n)).join(',')+')');
+  const ton=rgb.map(v=>v*255/(max||1));
+  goster('tone',ton);
+  goster('core',ton.map(v=>v+(255-v)*(.7-.27*sat)));
+  goster('edge',ton.map((v,i)=>v*(i===0?1:1-.28*sat)));
+  const guc=duzey/255*(max/255);
+  css.setProperty('--power',guc); css.setProperty('--glow',Math.pow(guc,.69));
+  css.setProperty('--pace',(7.2-a.eh*.6)+'s');
+  $('studyo').dataset.effect=String(ef);
+  $('renkBaslik').textContent=cagri?'Servis çağrısı':sarj?'İstasyonda':uyku?'Uyku modu':ef===2?'Degrade':adBul(a.renk);
+  $('renkDetay').textContent=uyku?'Işık kapalı':sarj?'Şarj ışığı':yuzde(duzey)+' parlaklık  ·  '+(cagri?'Kırmızı':efektAdi(ef));
+  $('gorunum').textContent=ters?'Çağrı önizlemesi':canli?($('ad').value||'Lamba')+' · Önizleme':'Önizleme';
+  $('cevir').setAttribute('aria-pressed',ters);
+  $('cevir').querySelector('span').textContent=ters?'Düz çevir':'Ters çevir';
+  $('cevir').hidden=canli && ['CAGRI','KAPALI','ISTASYON'].includes(mod) && !ters;
+  $('geri').disabled=!gecmis.length || !!aktif?.guncelleme || !!aktif?.kapatiliyor;
+  for(const b of $('palet').children) b.setAttribute('aria-pressed',b.dataset.renk===a.renk);
+  document.querySelector('.choose').classList.toggle('ozel',!tonlar.some(t=>t[1]===a.renk));
+  [...$('efektler').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===a.ef));
+  $('efNot').textContent=a.ef===2?'Sabit turuncu ve sarı':a.ef===4?'Dönen dalga':a.ef===5?'Yukarı akış':'';
+  $('hiz').hidden=[0,2].includes(a.ef);
+  const liste=[...ornekler,...kayitlar];
+  document.querySelectorAll('#sahneler .scene').forEach((b,i)=>b.setAttribute('aria-pressed',ayni(liste[i],a)));
+  $('cagriNot').textContent=canli?'Ayarlar lambaya kaydedilir. Ekrandaki deneme çağrı göndermez.':'Önizleme modu. Değerler lambaya gönderilmez.';
+}
+renkleriKur();
+kayitOku();
+sahneleriYaz();
+sifirla();
+
+// Görsel yalnızca geçici bir canvas'a çizilir. İletilen tek veri seçilen RGB değeridir.
+let fotoSira=0;
+const fotoCtx=$('ornekKanvas').getContext('2d',{willReadFrequently:true});
+const hexYap = d => '#'+Array.from(d).slice(0,3).map(x=>x.toString(16).padStart(2,'0')).join('');
+function ozelAyarla(deger,koddan=false) {
+  const renk=deger.trim().replace(/^#/,'').toLowerCase();
+  const gecerli=/^[a-f0-9]{6}$/.test(renk);
+  $('ozelUygula').disabled=!gecerli;
+  $('hexGiris').setAttribute('aria-invalid',!gecerli);
+  if (!gecerli) { $('ozelUyari').textContent='Altı haneli bir renk kodu gir.'; return; }
+  $('ozelSecim').value='#'+renk;
+  if(!koddan) $('hexGiris').value='#'+renk.toUpperCase();
+  $('renkOrnek').style.backgroundColor='#'+renk;
+  const [r,g,b]=renk.match(/../g).map(n=>parseInt(n,16));
+  $('rgbEtiket').textContent='RGB  '+[r,g,b].join('  ·  ');
+  $('ozelUyari').textContent = r>155 && g<48 && b<48 ? 'Bu ton kırmızı servis ışığıyla karışabilir.' :
+    Math.max(r,g,b)<25 ? 'Bu renk çok koyu. Lamba sönük görünebilir.' : '';
+}
+$('renkAc').onclick=()=>{
+  ozelAyarla($('sariRenk').value);
+  $('ozelUygula').textContent=aktif?.hazir?'Lambaya uygula':'Önizlemede kullan';
+  $('renkPanel').showModal();
+};
+$('ozelSecim').oninput=$('ozelSecim').onchange=e=>ozelAyarla(e.target.value);
+$('hexGiris').oninput=e=>ozelAyarla(e.target.value,true);
+$('hexGiris').onkeydown=e=>{if(e.key==='Enter') $('ozelUygula').click();};
+$('ozelUygula').onclick=()=>{
+  if (aktif?.guncelleme || $('ozelUygula').disabled) return;
+  $('sariRenk').value=$('ozelSecim').value;
+  $('renkPanel').close();
+  isikDegisti('renk');
+};
+function temizleFoto() {
+  fotoSira++;
+  $('ornekKanvas').width=$('ornekKanvas').height=1;
+  $('ornekAl').hidden=$('imlec').hidden=true;
+  $('fotoRenkler').replaceChildren();
+  $('fotoButon').textContent='Fotoğraftan renk al';
+  $('fotoBilgi').textContent='Mekânın bir fotoğrafını veya logonu seç. Görsel bu cihazda kalır.';
+}
+$('renkPanel').onclose=()=>{ $('fotoKaynak').value=''; temizleFoto(); };
+function fotoTonlari(ctx,w,h) {
+  const d=ctx.getImageData(0,0,w,h).data;
+  const say=new Map();
+  for(let i=0;i<d.length;i+=16) {
+    if (d[i+3]<192) continue;
+    const [r,g,b]=[d[i],d[i+1],d[i+2]];
+    const k=(r>>5)*64+(g>>5)*8+(b>>5);
+    const a=say.get(k)||{n:0,r:0,g:0,b:0};
+    a.n++; a.r+=r; a.g+=g; a.b+=b; say.set(k,a);
+  }
+  const renkler=[...say.values()].sort((a,b)=>b.n-a.n)
+    .map(a=>[a.r,a.g,a.b].map(v=>Math.round(v/a.n)));
+  const secilen=[];
+  for (const renk of renkler) {
+    if(secilen.some(v=>Math.hypot(...v.map((x,i)=>x-renk[i]))<51)) continue;
+    secilen.push(renk);
+    const btn=document.createElement('button'), kod=hexYap(renk);
+    btn.style.backgroundColor=kod;
+    btn.setAttribute('aria-label',kod+' rengini seç');
+    btn.title=kod;
+    btn.onclick=()=>{ $('imlec').hidden=true; ozelAyarla(kod); };
+    $('fotoRenkler').append(btn);
+    if(secilen.length===6) break;
+  }
+}
+$('fotoKaynak').onchange=async e=>{
+  const file=e.target.files?.[0]; if(!file) return;
+  temizleFoto(); e.target.value='';
+  if (!fotoCtx || file.size>20*1024*1024 || !/^image\/(png|jpeg|webp|avif)$/.test(file.type)) {
+    $('fotoBilgi').textContent='En fazla 20 MB boyutunda JPG, PNG, WebP veya AVIF seç.'; return;
+  }
+  const n=fotoSira, img=new Image(), url=URL.createObjectURL(file);
+  $('fotoBilgi').textContent='Renkler hazırlanıyor…';
+  try {
+    img.src=url;
+    await img.decode();
+    if (n!==fotoSira || !$('renkPanel').open) return;
+    const k=Math.min(1,720/img.naturalWidth,480/img.naturalHeight);
+    const w=$('ornekKanvas').width=Math.max(1,Math.round(img.naturalWidth*k));
+    const h=$('ornekKanvas').height=Math.max(1,Math.round(img.naturalHeight*k));
+    fotoCtx.drawImage(img,0,0,w,h);
+    fotoTonlari(fotoCtx,w,h);
+    $('ornekAl').hidden=false;
+    $('fotoButon').textContent='Fotoğrafı değiştir';
+    $('fotoBilgi').textContent='Fotoğrafta bir noktaya veya alttaki renklerden birine dokun.';
+  } catch (_) {
+    if(n===fotoSira) $('fotoBilgi').textContent='Görsel açılamadı. Başka bir fotoğraf dene.';
+  } finally { URL.revokeObjectURL(url); }
+};
+$('ornekKanvas').onclick=e=>{
+  const c=e.currentTarget, r=c.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+  const d=fotoCtx.getImageData(Math.min(c.width-1,Math.floor(x*c.width)),Math.min(c.height-1,Math.floor(y*c.height)),1,1).data;
+  if(d[3]<32) { $('fotoBilgi').textContent='Şeffaf alan yerine renkli bir noktaya dokun.'; return; }
+  ozelAyarla(hexYap(d));
+  $('imlec').hidden=false;
+  Object.assign($('imlec').style,{left:x*100+'%',top:y*100+'%'});
+};
+
+// Paylaşım bağlantısına yalnızca ışık değerleri girer. Alıcıya ait lamba ayarları korunur.
+const sayfaYolu = location.protocol==='https:' ? location.origin+location.pathname : 'https://biskineremir.github.io/pardon-ayar/';
+function sahneBaglantisi(a) {
+  return sayfaYolu+'#sahne='+[a.renk.slice(1),a.sp,a.ef,a.eh].join('-');
+}
+function gelenSahne() {
+  const m=/^#sahne=([a-f0-9]{6})-(\d{1,3})-([0-6])-([1-9]|10)$/i.exec(location.hash);
+  if (!m || +m[2]>255) return null;
+  return {renk:'#'+m[1].toLowerCase(),sp:+m[2],ef:+m[3],eh:+m[4]};
+}
+const paylasilan=gelenSahne();
+$('sahnePaylas').onclick=async()=>{
+  const link=sahneBaglantisi(seciliIsik());
+  try {
+    await navigator.clipboard.writeText(link);
+    haber('Sahne bağlantısı kopyalandı. Yalnızca ışık ayarlarını içerir.');
+  } catch (_) { window.prompt('Sahne bağlantısını kopyala',link); }
+};
+if (paylasilan) {
+  const a=paylasilan;
+  $('gelenOzet').textContent=adBul(a.renk)+' · '+yuzde(a.sp)+' · '+efektAdi(a.ef);
+  $('gelen').style.setProperty('--sw',a.renk);
+  $('gelen').hidden=false;
+  // Sayfa ilk açıldığında Bluetooth oturumu yoktur. Bağlanınca her zaman cihazın ayarları okunur.
+  uygula(a);
+  sifirla();
+  $('gelenUygula').onclick=()=>uygula(a);
+  $('gelenKapat').onclick=()=>{
+    $('gelen').hidden=true;
+    try { history.replaceState(null,'',location.pathname+location.search); } catch (_) {}
+  };
+}
 </script>
 </body>
 </html>
