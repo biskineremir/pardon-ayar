@@ -41,7 +41,7 @@ rc4, NVS içinde `pardon_v5/cfg4` kaydını kullanır. Bu kayıt yoksa önce rc3
 
 Bu prototipin ilk ayarı 32 LED ve çubuğa özel yöndür. Uçları, ESP32’ye bağlı çubuktan başlayıp kabloyu takip ederek sırala. Düz bağlantı testinde yeşil sırasıyla üstte, altta, altta ve üstte görünüyorsa **Her çubuğu ayrı ayarla** altında yalnız 1 ve 4 işaretli olmalı. Dördüncü uç, dört çubuktaki iki yeşil üst uçtan ve ilk üçünün testinden çıkarıldı. Kurulumdan sonra dört alt ucun da yeşil olduğunu tekrar kontrol et.
 
-BLE ayarında `dz=3` bağımsız yön seçimini etkinleştirir. `ym` bir bayttır. En düşük bit ilk çubuk, ikinci bit ikinci çubuktur. Bir bitin 1 olması, o çubuğun veriyi üstten aldığını belirtir. Bu prototipin değeri `ym=9`. 4.x yazılımına yalnızca önceki üç seçenek sunulur.
+BLE ayarında `dz=3` bağımsız yön seçimini etkinleştirir. `ym` bir bayttır. En düşük bit ilk çubuk, ikinci bit ikinci çubuktur. Bir bitin 1 olması, o çubuğun veriyi üstten aldığını belirtir. İlk kurulumda `ym=9` kullanılır. rc4 konum testinde prototipin üçüncü çubuğunda LED 17 üstte ve 24 altta görüldü. Bu lambaya özel kayıt `ym=13` olarak düzeltildi. Dördüncü çubuğun yönünü ayrı olarak doğrula. 4.x yazılımına yalnızca önceki üç seçenek sunulur.
 
 ### Işığın gövdeye dağılımı
 
