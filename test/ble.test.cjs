@@ -977,3 +977,40 @@ test('diğer sürümler, istasyon veya pil ölçümü normal OTA yolunu kullanı
     assert.equal((await kayit(p)).some(s => s.startsWith('OTA_HARICI:')),false);
   }
 });
+
+test('rc2’de ışık açık, istasyon ve pil ölçümü yoksa Wi-Fi isteği yalnızca uyku adımını gösterir', async t => {
+  const p = await ac(t,{ayar:{fw:'5.0.0-rc2',po:0}});
+  await giris(p);
+  await panelAc(p,'Cihaz','#btnWifi');
+  await p.evaluate(() => deney.durum('rst=9;ist=0;mod=NORMAL'));
+  assert.match(await p.textContent('#dRst'),/Besleme gerilimi düştü.*Wi-Fi/);
+  assert.match(await p.textContent('#wifiGucNotu'),/Ağ kapandıktan sonra Uyandır/);
+  const once = await kayit(p);
+  await p.click('#btnWifi');
+  await p.waitForSelector('#uykuNotu');
+  assert.ok(await p.isVisible('#btnKapat'));
+  assert.deepEqual(await kayit(p),once);
+  await p.evaluate(() => deney.durum('mod=KAPALI'));
+  assert.equal(await p.isVisible('#uykuNotu'),false);
+  await p.click('#btnWifi');
+  await p.waitForSelector('#wifiBilgi');
+  p.once('dialog',d => d.accept());
+  await p.click('#btnWifiKapat');
+  await bekle(p,'OK:WIFI_KAPAT');
+  assert.match(await p.textContent('#log'),/Wi-Fi kapandı.*Uyandır/);
+  assert.deepEqual((await kayit(p)).filter(s=>['WIFI','WIFI_KAPAT','AC','KAPAT'].includes(s)),['WIFI','WIFI_KAPAT']);
+  assert.deepEqual(await yazilanlar(p),[]);
+});
+
+test('istasyon, açık ölçüm veya eski yazılımda Wi-Fi doğrudan başlatılır', async t => {
+  for (const [fw,po,ist] of [['4.3.3-idf',0,0],['5.0.0-rc2',0,1],['5.0.0-rc2',1,0]]) {
+    const p = await ac(t,{ayar:{fw,po}});
+    await giris(p);
+    await panelAc(p,'Cihaz','#btnWifi');
+    await p.evaluate(n => deney.durum('rst=9;ist='+n),ist);
+    if (fw.startsWith('4.')) assert.equal(await p.textContent('#dRst'),'9');
+    await p.click('#btnWifi');
+    await p.waitForSelector('#wifiBilgi');
+    assert.equal(await p.isVisible('#uykuNotu'),false);
+  }
+});
