@@ -49,6 +49,8 @@ uint32_t session = 1;
 float batteryV = 0;
 bool asleep = false, needsAdvertising = true;
 uint32_t visibleSince = 0, specialUntil = 0, restartAt = 0;
+uint32_t balanceUntil = 0;
+uint8_t balanceTest = 0;
 Mode special = Mode::Normal;
 uint8_t failures = 0;
 uint32_t blockedUntil = 0;
@@ -228,6 +230,18 @@ String command(const Packet& msg) {
         next.batteryFactor=cfg.batteryFactor;
         return commit(next);
     }
+    if (cmd.startsWith("WB_")) {
+        if (asleep || hw.station || hw.call || pending(specialUntil,now)) return "HATA:AYAR";
+        if (cmd=="WB_NOTR") balanceTest=kNeutralWhite;
+        else if (cmd=="WB_BEYAZ") balanceTest=kBalancedWhite;
+        else if (cmd=="WB_HAM") balanceTest=kRawBlue;
+        else if (cmd=="WB_MAVI") balanceTest=kBalancedBlue;
+        else if (cmd.startsWith("WB_BUL:") && cmd.length()==8 &&
+                 cmd[7]>='1' && cmd[7]<='0'+cfg.light.count/8) balanceTest=cmd[7]-'0';
+        else return "HATA:AYAR";
+        balanceUntil=now+3000;
+        return balanceTest<=8 ? String("OK:WB_BUL") : "OK:" + cmd;
+    }
     if (cmd=="DIZILIM_TEST" || cmd=="BUL") {
         if (asleep) return "HATA:LAMBA UYKUDA";
         showMode(cmd=="BUL" ? Mode::Find : Mode::LayoutTest,4000);
@@ -262,6 +276,7 @@ void handleBle() {
     if (session != epoch) {
         session=epoch.load();
         authorized=false;
+        balanceTest=0;
         ota.disconnected();
         visibleSince=millis();
     }
@@ -285,6 +300,7 @@ void lights(uint32_t now) {
     calling=hw.call;
     Mode mode=asleep ? Mode::Sleep : hw.station ? Mode::Charging : hw.call ? Mode::Call : Mode::Normal;
     if (!asleep && pending(specialUntil,now)) mode=special;
+    if (mode!=Mode::Normal || ota.busy() || !pending(balanceUntil,now)) balanceTest=0;
     LightConfig light=cfg.light;
     if (mode==Mode::Call && now-calledAt>=cfg.fastSeconds*1000UL && now%500>=250)
         light.callBrightness /= 4;
@@ -294,9 +310,7 @@ void lights(uint32_t now) {
         const size_t progress=ota.total() ? ota.received()*light.count/ota.total() : 0;
         for (size_t i=0; i<progress && i<light.count; ++i) frame[i].b=24;
     } else {
-        if (mode==Mode::Normal) light.brightness=sceneLevel(light);
-        render(frame,light,mode,now);
-        if (mode==Mode::Normal) soften(frame,light,cfg.diffusion);
+        renderScene(frame,light,mode,now,cfg.diffusion,cfg.balance,balanceTest);
     }
     if (now-sentAt<1000 && !memcmp(previous,frame,sizeof(frame))) return;
     if (stripSend(frame,light.count)) {

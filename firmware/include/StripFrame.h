@@ -1,4 +1,5 @@
 #pragma once
+#include "BarBalance.h"
 #include "LightFrame.h"
 #include <stddef.h>
 #include <string.h>
@@ -27,14 +28,53 @@ inline uint8_t sceneLevel(const LightConfig& c) {
     return detail::scale(c.brightness, uint8_t(kBudget*510u/peak));
 }
 
+inline unsigned frameDivisor(const Rgb* pixels, size_t count) {
+    unsigned sum = 0;
+    for (size_t i=0; i<count; ++i) sum += pixels[i].r + pixels[i].g + pixels[i].b;
+    return sum > kBudget ? sum : kBudget;
+}
+
+// Sıralama önemlidir. Önce yumuşatma, sonra güç sınırı, mavi ton
+// düzeltmesi ve en son kanal kazançları. Bir çubuk kısıldığında
+// diğerlerine ayrılan güç artmaz.
+inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
+                        uint8_t diffusion, const BarBalance& wb, uint8_t test) {
+    if (mode == Mode::Normal) light.brightness = sceneLevel(light);
+    render(frame, light, mode, now);
+    if (mode != Mode::Normal) return;
+    const unsigned n = light.count > 64 ? 64 : light.count;
+    if (!test) {
+        soften(frame, light, diffusion);
+    } else if (test <= 8) {
+        for (unsigned i=0; i<n; ++i)
+            frame[i] = i/8+1 == test ? Rgb{0,0,32} : Rgb{0,0,0};
+        return;
+    } else {
+        const Rgb color = test == kRawBlue || test == kBalancedBlue ? Rgb{0,0,32} : Rgb{24,24,24};
+        for (unsigned i=0; i<n; ++i) frame[i] = color;
+        if (test == kNeutralWhite || test == kRawBlue) return;
+    }
+    const unsigned divisor = frameDivisor(frame, n);
+    auto corrected = [](unsigned value, unsigned gain) -> uint8_t {
+        return (value*gain+50)/100;
+    };
+    for (unsigned i=0; i<n; ++i) {
+        const uint8_t* gain = wb.gain + (i/8)*3;
+        Rgb& p = frame[i];
+        const unsigned r=p.r*kBudget/divisor, g=p.g*kBudget/divisor, b=p.b*kBudget/divisor;
+        // Yalnız yeşile sığan miktarı maviden düş. Toplam değişmesin.
+        unsigned transfer=(b*wb.blueToGreen[i/8]+50)/100;
+        if (transfer > 255-g) transfer = 255-g;
+        p = {corrected(r,gain[0]), corrected(g+transfer,gain[1]), corrected(b-transfer,gain[2])};
+    }
+}
+
 // Bir karenin tüm noktaları için aynı ölçeği uygula. Başlangıçta toplam yükü sınırla.
 // Bu yazılımsal sınır besleme devresinin akım korumasının yerini tutmaz.
 inline size_t encode(const Rgb* pixels, size_t count, uint8_t (&data)[kFrameSize]) {
     if (!count || count > 64) return 0;
     constexpr unsigned budget = kBudget;
-    unsigned sum = 0;
-    for (size_t i=0; i<count; ++i) sum += pixels[i].r + pixels[i].g + pixels[i].b;
-    const unsigned divisor = sum > budget ? sum : budget;
+    const unsigned divisor = frameDivisor(pixels, count);
     memset(data, 0, kResetBytes);
     size_t offset = kResetBytes;
     for (size_t i=0; i<count; ++i) {

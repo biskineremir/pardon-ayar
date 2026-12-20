@@ -2,7 +2,7 @@
 
 [Ayar sayfasını aç](https://biskineremir.github.io/pardon-ayar/) · [ESP32-C3 kaynak kodu](firmware/) · [Mac ve Linux için denetim aracı](tools/lamba.py)
 
-Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc2 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
+Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc3 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
 
 | Dizin | İçerik |
 | --- | --- |
@@ -15,9 +15,20 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 ## Bağlantı ve ışık ayarları
 
 - **4.3.3-idf** açılış ve çevirme hareketinden sonra 3 dakika görünür. Güncelleme dışında, son Bluetooth yazmasından 10 dakika sonra boş bağlantıyı kesebilir. Arayüz 9. dakikada uyarır.
-- **5.0.0-rc2** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
+- **5.0.0-rc2 ve rc3** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
 - **Ambiyans → Işığı yumuşat** yalnızca destekleyen lambalarda görünür. Ayar cihaza özeldir. Sahne bağlantısı, kayıt ve geri alma bu değeri değiştirmez.
 - **Pil ölçümü** yeni kurulumda kapalıdır. Donanımda ölçüm devresi yoksa kapalı tut.
+
+## Çubuk renk kalibrasyonu
+
+5.0.0-rc3 ile **Cihaz → Çubuk renk kalibrasyonu** bölümünü aç. Eski sürümlerde bu denetimler kullanılamaz. 32 LED seçildiğinde veri kablosu sırasıyla dört çubuk görünür.
+
+1. **Çubuğu bul** ile yalnızca seçili sekiz LED'i üç saniye mavi yak. Numara fiziksel veri zincirindeki sırayı gösterir.
+2. **Nötr mavi** ve **Nötr beyaz** ile bütün çubuklara aynı ışığı ver. Testler bitince lamba önceki ambiyansa döner.
+3. Seçili çubuğun mavisi mora kayıyorsa **Mavi tonunu düzelt** değerini önce %4 dene. Kırmızı, yeşil ve maviyi başlangıçta %100 bırak. **Ayarlı mavi** ve **Ayarlı beyaz** ile karşılaştır. Gerekirse küçük adımlarla ilerle. Amaç bir çubuğun tonunu diğerlerine yaklaştırmak. Bu değer ölçülmüş bir fabrika ayarı değildir.
+4. Bir renk fazla parlaksa yalnız o kanalı azalt. Değişiklikler otomatik kaydedilir ve lambadan geri okunur. İlk duruma dönmek için **Bu çubuğu sıfırla** düğmesini kullan.
+
+Kalibrasyon lambaya özeldir. Sahne paylaşımına girmez. Ambiyans efektlerine uygulanır, servis çağrısının kırmızısını değiştirmez.
 
 ## Önce mevcut cihazı kontrol et
 

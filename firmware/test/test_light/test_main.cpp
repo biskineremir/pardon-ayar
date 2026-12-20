@@ -2,6 +2,7 @@
 #include "StripFrame.h"
 #include <cassert>
 #include <cstdio>
+#include <initializer_list>
 
 using namespace lamp;
 static const Rgb off = {0, 0, 0};
@@ -228,7 +229,164 @@ static void stripBytes() {
     assert(encode(pixels,0,bytes)==0);
 }
 
+static void balanceFields() {
+    BarBalance wb;
+    char hex[BarBalance::hexLength+1];
+    BarBalance::format(wb.gain,hex);
+    assert(strcmp(hex,"646464646464646464646464646464646464646464646464")==0);
+    for (unsigned v=0; v<=100; ++v) {
+        for (unsigned i=0; i<24; ++i) wb.gain[i]=(v+i)%101;
+        BarBalance::format(wb.gain,hex);
+        BarBalance parsed;
+        assert(strlen(hex)==48 && wb.valid() && parsed.parseGains(hex,48));
+        assert(!memcmp(wb.gain,parsed.gain,sizeof(wb.gain)));
+    }
+    assert(!wb.parseGains(hex,47) && !wb.parseGains(hex,49));
+    assert(wb.parseGains("5a6400646464646464646464646464646464646464646464",48));
+    assert(wb.gain[0]==90 && wb.gain[1]==100 && wb.gain[2]==0);
+    // Bozuk bir alan, önceki ayarlardan hiçbirini değiştirmemeli.
+    const BarBalance saved=wb;
+    for (unsigned i=0; i<24; ++i) {
+        for (const char* bad : {"65","ff","-1","0z","0\0"}) {
+            memset(hex,'0',48);
+            memcpy(hex+i*2,bad,2);
+            assert(!wb.parseGains(hex,48));
+            assert(!memcmp(wb.gain,saved.gain,sizeof(wb.gain)));
+        }
+        wb.gain[i]=101;
+        assert(!wb.valid());
+        wb=saved;
+    }
+
+    char bt[BarBalance::tintLength+1];
+    BarBalance::format(wb.blueToGreen,bt);
+    assert(strcmp(bt,"0000000000000000")==0);
+    assert(!wb.parseTint(bt,15) && !wb.parseTint(bt,17));
+    for (unsigned v=0; v<=20; ++v) {
+        for (unsigned i=0; i<8; ++i) wb.blueToGreen[i]=(v+i)%21;
+        BarBalance::format(wb.blueToGreen,bt);
+        BarBalance parsed;
+        assert(strlen(bt)==16 && wb.valid() && parsed.parseTint(bt,16));
+        assert(!memcmp(wb.blueToGreen,parsed.blueToGreen,8));
+    }
+    assert(wb.parseTint("140a000000000000",16));
+    assert(wb.blueToGreen[0]==20 && wb.blueToGreen[1]==10);
+    const BarBalance tint=wb;
+    for (unsigned i=0; i<8; ++i) {
+        for (const char* bad : {"15","ff","0x","-1"}) {
+            memset(bt,'0',16);
+            memcpy(bt+i*2,bad,2);
+            assert(!wb.parseTint(bt,16) && !memcmp(&tint,&wb,sizeof(wb)));
+        }
+        wb.blueToGreen[i]=21;
+        assert(!wb.valid());
+        wb=tint;
+    }
+    assert(!memcmp(wb.gain,saved.gain,sizeof(wb.gain)));
+}
+
+static void perBarBalance() {
+    LightConfig c={{255,233,210},255,72,32,0,10,3,9};
+    Rgb reference[64], actual[64];
+    uint8_t before[kFrameSize], after[kFrameSize];
+    const BarBalance neutral;
+    BarBalance wb;
+    // Her çubuk için farklı RGB. Ters yön seçimi kablo sırasını değiştirmez.
+    for (unsigned i=0; i<8; ++i) {
+        wb.gain[3*i]=10*i;
+        wb.gain[3*i+2]=100-10*i;
+    }
+    for (c.count=8; c.count<=64; c.count+=8) {
+        for (c.effect=0; c.effect<=6; ++c.effect) {
+            for (uint8_t diffusion : {0,60,100}) {
+                LightConfig old=c;
+                old.brightness=sceneLevel(c);
+                render(reference,old,Mode::Normal,1337);
+                soften(reference,old,diffusion);
+                const size_t bytes=encode(reference,c.count,before);
+                renderScene(actual,c,Mode::Normal,1337,diffusion,neutral,0);
+                assert(encode(actual,c.count,after)==bytes && !memcmp(before,after,bytes));
+                renderScene(actual,c,Mode::Normal,1337,diffusion,wb,0);
+                assert(encode(actual,c.count,after)==bytes);
+                for (unsigned i=0; i<c.count; ++i) {
+                    const unsigned off=kResetBytes+i*9;
+                    const uint8_t *a=before+off, *b=after+off;
+                    const unsigned bar=i/8;
+                    assert(decode(b)==decode(a));
+                    assert(decode(b+3)==(decode(a+3)*bar+5)/10);
+                    assert(decode(b+6)==(decode(a+6)*(10-bar)+5)/10);
+                }
+            }
+        }
+    }
+    c.count=32;
+    memset(wb.gain,0,sizeof(wb.gain));
+    memset(wb.blueToGreen,20,sizeof(wb.blueToGreen));
+    renderScene(actual,c,Mode::Normal,10,60,wb,0);
+    checkFrame(actual,0,off);
+    renderScene(actual,c,Mode::Normal,10,60,wb,kNeutralWhite);
+    checkFrame(actual,32,{24,24,24});
+    renderScene(actual,c,Mode::Normal,10,60,wb,kBalancedWhite);
+    checkFrame(actual,0,off);
+    for (unsigned b=0; b<4; ++b) {
+        renderScene(actual,c,Mode::Normal,10,60,wb,b+1);
+        for (unsigned i=0; i<64; ++i) assert(same(actual[i],i/8==b ? Rgb{0,0,32}:off));
+    }
+    for (Mode mode : {Mode::Call,Mode::Sleep,Mode::Charging,Mode::LayoutTest,Mode::Find}) {
+        render(reference,c,mode,100);
+        for (unsigned test=0; test<=12; ++test) {
+            renderScene(actual,c,mode,100,100,wb,test);
+            assert(!memcmp(reference,actual,sizeof(reference)));
+        }
+    }
+}
+
+static void blueTint() {
+    LightConfig c={{0,0,255},255,96,32,0,5,3,9};
+    Rgb before[64], after[64];
+    BarBalance wb;
+    wb.blueToGreen[2]=20;
+    renderScene(before,c,Mode::Normal,0,60,wb,kRawBlue);
+    checkFrame(before,32,{0,0,32});
+    renderScene(after,c,Mode::Normal,0,60,wb,kBalancedBlue);
+    for (unsigned i=0; i<64; ++i) assert(same(after[i],i/8==2 ? Rgb{0,6,26}:before[i]));
+    // Aktarılan kısım hedef kanalın kazancından da geçer.
+    wb.gain[7]=50;
+    renderScene(after,c,Mode::Normal,0,0,wb,kBalancedBlue);
+    assert(same(after[16],{0,3,26}));
+    wb.gain[7]=100;
+    renderScene(after,c,Mode::Normal,0,0,wb,kBalancedWhite);
+    assert(same(after[16],{24,29,19}));
+    c.count=8;
+    c.color={0,252,100};
+    wb.blueToGreen[0]=20;
+    renderScene(after,c,Mode::Normal,0,0,wb,0);
+    checkFrame(after,8,{0,255,97});
+
+    // Tek bir çubukta mavi ton kaydırma diğerlerini veya toplamı etkilemez.
+    c.count=64;
+    c.color={77,110,236};
+    for (unsigned b=0; b<8; ++b) {
+        wb=BarBalance{};
+        for (c.effect=0; c.effect<=6; ++c.effect) {
+            renderScene(before,c,Mode::Normal,3191,75,BarBalance{},0);
+            for (unsigned t=0; t<=20; ++t) {
+                wb.blueToGreen[b]=t;
+                renderScene(after,c,Mode::Normal,3191,75,wb,0);
+                for (unsigned i=0; i<64; ++i) {
+                    const Rgb p=before[i], q=after[i];
+                    const unsigned shift=i/8==b ? (p.b*t+50)/100 : 0;
+                    assert(p.r==q.r && p.g+shift==q.g && q.b+shift==p.b);
+                }
+            }
+        }
+    }
+}
+
 int main() {
+    balanceFields();
+    perBarBalance();
+    blueTint();
     stripBytes();
     solidAndLimits();
     orientations();

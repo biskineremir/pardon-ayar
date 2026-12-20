@@ -1,6 +1,7 @@
 #pragma once
 #include "Hardware.h"
 #include "LightFrame.h"
+#include "BarBalance.h"
 #include "Version.h"
 #include "LocalPin.h"
 #include <Arduino.h>
@@ -8,7 +9,7 @@
 
 namespace lamp {
 struct Config {
-    uint32_t schema = 2;
+    uint32_t schema = 3;
     // Dört çubuklu prototipte veri girişi 1 ve 4'te üstte, 2 ve 3'te altta.
     LightConfig light{{255,98,17},60,96,32,0,5,3,0x09};
     uint16_t confirmMs = 1500, fastSeconds = 180;
@@ -18,13 +19,18 @@ struct Config {
     uint8_t diffusion = 0; // Eski kayıtta hizalama için ayrılmış iki baytın ilki.
     float batteryFactor = 1.0f;
     Vector axis{0,0,1};
+    BarBalance balance;
 
     String settings() const {
         char buffer[220];
+        char wb[BarBalance::hexLength+1];
+        char bt[BarBalance::tintLength+1];
+        BarBalance::format(balance.gain,wb);
+        BarBalance::format(balance.blueToGreen,bt);
         snprintf(buffer, sizeof(buffer),
-            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s",
+            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s;wb=%s;bt=%s",
             light.color.r,light.color.g,light.color.b,light.brightness,light.callBrightness,
-            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION);
+            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION,wb,bt);
         return String(buffer);
     }
 
@@ -43,6 +49,8 @@ struct Config {
 
     bool field(const String& key, const String& val) {
         if (!val.length()) return false;
+        if (key == "wb") return balance.parseGains(val.c_str(),val.length());
+        if (key == "bt") return balance.parseTint(val.c_str(),val.length());
         if (key == "ad") {
             if (val.length() > 20 || val.indexOf('=') >= 0) return false;
             for (unsigned i=0; i<val.length(); ++i) if (uint8_t(val[i]) < 32) return false;
@@ -73,20 +81,29 @@ struct Config {
     }
 };
 
-// Önceki yazılımın alanını değiştirme. Bir ayar grubu tek NVS kaydıdır.
+// Eski imaj, geri dönüşte yalnız kendi 68 baytlık cfg kaydını okur.
+// Yeni sürümde tüm ayarlar tek bir cfg3 kaydında atomik olarak yazılır.
 class Storage {
     Preferences nvs;
 public:
     bool load(Config& c) {
         if (!nvs.begin("pardon_v5",false)) return false;
-        if (!nvs.isKey("cfg")) return save(c);
-        if (nvs.getBytesLength("cfg") != sizeof(c) ||
-            nvs.getBytes("cfg",&c,sizeof(c)) != sizeof(c)) return false;
-        static_assert(offsetof(Config,batteryFactor)==52 && sizeof(Config)==68, "NVS layout");
-        if (c.schema==1) { c.schema=2; c.diffusion=0; }
-        return c.schema==2 && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
+        static_assert(offsetof(Config,batteryFactor)==52 && offsetof(Config,balance)==68 &&
+                      sizeof(Config)==100, "NVS layout");
+        const bool legacy = !nvs.isKey("cfg3");
+        if (legacy && !nvs.isKey("cfg")) return save(c);
+        const char* key = legacy ? "cfg" : "cfg3";
+        const size_t size = legacy ? offsetof(Config,balance) : sizeof(c);
+        if (nvs.getBytesLength(key)!=size || nvs.getBytes(key,&c,size)!=size) return false;
+        if (legacy) {
+            if (c.schema!=1 && c.schema!=2) return false;
+            if (c.schema==1) c.diffusion=0;
+            c.balance=BarBalance{};
+            c.schema=3;
+        }
+        return c.schema==3 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
                c.light.count<=64 && c.light.count%8==0 && c.light.layout<=3;
     }
-    bool save(const Config& c) { return nvs.putBytes("cfg",&c,sizeof(c)) == sizeof(c); }
+    bool save(const Config& c) { return nvs.putBytes("cfg3",&c,sizeof(c)) == sizeof(c); }
 };
 } // namespace lamp
