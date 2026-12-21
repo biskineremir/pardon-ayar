@@ -74,6 +74,8 @@ function sahteLamba(secenek) {
       secenek.yazmaHatasi=false;
       throw new DOMException('Yazma hatası', 'NetworkError');
     }
+    // rc6 (gb alanı var) LED sayısı ile düzeni birlikte doğrular.
+    const yedek = { ...ayar };
     for (const alan of s.split(';')) {
       const [k, v] = alan.split('=');
       if (secenek.ledUyusmaz && k === 'led' || secenek.yonUyusmaz && k === 'ym' ||
@@ -81,6 +83,16 @@ function sahteLamba(secenek) {
           secenek.pxUyusmaz && k === 'px' ||
           secenek.renkUyusmaz && ['sr', 'sg', 'sb'].includes(k)) continue;
       ayar[k] = v;
+    }
+    if (ayar.gb != null) {
+      const led = +ayar.led, dz = +ayar.dz, gb = +ayar.gb;
+      const gecerli = (dz <= 3 ? led >= 8 && led <= 64 && led % 8 === 0
+        : dz <= 5 && led >= 8 && led <= 24 && led % 4 === 0) && gb >= 120 && gb <= 960 && gb % 10 === 0;
+      if (!gecerli) {
+        for (const k of Object.keys(ayar)) delete ayar[k];
+        Object.assign(ayar, yedek);
+        return bildir('HATA:AYAR');
+      }
     }
     bildir('OK:AYAR');
   };
@@ -99,7 +111,8 @@ function sahteLamba(secenek) {
     else if (/^WB_(BUL:[1-8]|NOTR|BEYAZ|HAM|MAVI)$/.test(s)) {
       const [komut, no] = s.split(':');
       const mavi = ['WB_HAM','WB_MAVI'].includes(komut);
-      const hata = secenek.wbRed || !ayar.wb || (mavi && !ayar.bt) || (no && +no > ayar.led/8);
+      const gruplar = ayar.gb != null && +ayar.dz === 4 ? 1 : ayar.gb != null && +ayar.dz === 5 ? 2 : ayar.led/8;
+      const hata = secenek.wbRed || !ayar.wb || (mavi && !ayar.bt) || (no && +no > gruplar);
       bildir(hata ? 'HATA:AYAR' : 'OK:' + komut);
     }
     else if (['DIZILIM_TEST', 'BUL', 'WIFI_KAPAT'].includes(s)) bildir('OK:' + s);
@@ -1410,4 +1423,71 @@ test('istasyon, açık ölçüm veya listedeki sürümler dışında Wi-Fi doğr
     await p.waitForSelector('#wifiBilgi');
     assert.equal(await p.isVisible('#uykuNotu'),false);
   }
+});
+
+const halkaAyar = { ...pxAyar, fw:'5.0.0-rc6', gb:240 };
+const dzYazilari = async p => (await kayit(p)).filter(s => /(^|;)dz=|^led=|^gb=/.test(s));
+
+test('rc6 halka düzeni LED sayısıyla tek yazmada gider ve geri okunur', async t => {
+  const p = await ac(t, { android:true, ayar: halkaAyar });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  assert.deepEqual(await p.locator('#dz option').evaluateAll(els => els.map(el => el.value)),
+    ['0','1','2','3','4','5']);
+  assert.ok(await p.isVisible('#gb'));
+  await p.selectOption('#dz', '4');
+  await p.waitForFunction(() => document.getElementById('ledDurum').textContent.includes('tek halka'));
+  assert.deepEqual(await dzYazilari(p), ['led=12;dz=4']);
+  assert.deepEqual(await p.evaluate(() => [deney.ayar.led, deney.ayar.dz]), ['12', '4']);
+  assert.deepEqual(await p.evaluate(() => { const l = document.getElementById('led'); return [l.max, l.step, l.value]; }),
+    ['24', '4', '12']);
+  // Halkada çubuk yönleri ve yumuşatma görünmez, renk dengesi tek gruptur.
+  assert.ok(!await p.isVisible('#ozelYon'));
+  assert.ok(!await p.isVisible('#df'));
+  await panelAc(p, 'Cihaz', '#wbCubuklar');
+  assert.equal(await p.locator('#wbCubuklar button').count(), 1);
+  assert.equal(await p.textContent('#wbEtiket'), 'Halka');
+  // Halkada LED sayısı değişikliği de düzenle birlikte gönderilir.
+  await p.fill('#led', '16');
+  await p.waitForFunction(() => window.deney.ayar.led === '16');
+  assert.deepEqual((await dzYazilari(p)).at(-1), 'led=16;dz=4');
+  await p.click('#btnDizilim');
+  await bekle(p, 'OK:DIZILIM_TEST');
+  assert.match(await p.textContent('#dizilimNot'), /ilk LED yeşil/);
+});
+
+test('halkadan çubuğa dönüşte LED sayısı 8in katına çekilir', async t => {
+  const p = await ac(t, { ayar: { ...halkaAyar, led:12, dz:4 } });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  assert.equal(await p.inputValue('#led'), '12');
+  await p.selectOption('#dz', '0');
+  await p.waitForFunction(() => window.deney.ayar.dz === '0');
+  assert.deepEqual(await dzYazilari(p), ['led=16;dz=0;ym=9']);
+  assert.equal(await p.inputValue('#led'), '16');
+});
+
+test('güç sınırı yalnız destekleyen lambada görünür ve kaydedilir', async t => {
+  const p = await ac(t, { ayar: halkaAyar });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#gb');
+  await p.fill('#gb', '500');
+  await p.waitForFunction(() => window.deney.ayar.gb === '500');
+  assert.equal(await p.textContent('#vGb'), '~500 mA');
+  assert.deepEqual(await dzYazilari(p), ['gb=500']);
+  // Eski sürümde ne güç sınırı ne halka seçeneği görünür.
+  await p.click('#btnBaglan');
+  await p.evaluate(() => { delete window.deney.ayar.gb; window.deney.ayar.fw = '5.0.0-rc5'; });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  assert.ok(!await p.isVisible('#gb'));
+  assert.deepEqual(await p.locator('#dz option').evaluateAll(els => els.map(el => el.value)),
+    ['0','1','2','3']);
+});
+
+test('eski sürüm halka düzeni bildirirse ayar reddedilir', async t => {
+  const p = await ac(t, { ayar: { ...pxAyar, led:12, dz:4 } });
+  await p.click('#btnBaglan');
+  await pin(p);
+  await p.waitForFunction(() => /geçersiz/.test(document.getElementById('baglantiNotu').textContent));
 });

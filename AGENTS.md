@@ -62,6 +62,8 @@ Durum alanları `pil mod ist z ota wifi rst sensor fw`. Ayarlar UTF-8 `anahtar=d
 
 ## Açık işler ve doğrulama
 
+- **Panel halka desteği (Claude, `claude/panel-halka` → PR #2 dalı).** Ayarlarda `gb` varsa `dz` 4/5 seçenekleri ve güç kaydırıcısı görünür. Halkaya geçişte ve halka modunda `led` ile `dz` tek yazmada gider. Halkada çubuk yönleri ve yumuşatma gizlenir, renk dengesi tek ya da iki gruptur. Firmware karşılığı `claude/halka-12`. 76 taklit BLE testi geçti. Kartta denenmedi.
+
 - 4.3.3-idf için [yanıt](https://github.com/biskineremir/pardon-ayar/pull/1#issuecomment-7909248485) ve [eski kaynak](https://github.com/biskineremir/emir/tree/0dae18ce13695a5ed43ad01102c33e93779fa262/pardon-lamba/firmware/pardon_lamba_v4_idf) kontrol edildi. Eski CSV iki adet 1.966.080 baytlık yuva tanımlıyor. rc5 derleme sınırı hâlâ 1.310.720 bayt. Gerçek kart tablosunu karşılaştırma ve `pardon` NVS kaydından otomatik geçiş henüz yapılmadı. `--yedek` ve `--tasi` yalnız ortak BLE ayarları içindir. Eksen kalibrasyonunu yeniden yap.
 - Dördüncü çubuğun iki ucunu tek tek bul, tüm yönleri doğrula. iPhone ve Bluefy'dan tam OTA sonrası sürümü iki kanalda geri oku.
 - Yedekli kartta Wi-Fi başlangıç gerilimi, iPhone ağda kalma, yerel DNS, Safari aktarımı, yavaş istemci, Task WDT tetiklemesi, kesik aktarım, ilk açılış ve FT232 kurtarmayı doğrula. Sonuçları PR #1'e işle.

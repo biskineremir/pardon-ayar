@@ -810,11 +810,11 @@
             </div>
           </details>
           <details id="ledAyar"><summary><svg aria-hidden="true" class="icon"><use href="#i-lamp"/></svg> LED sayısı ve dizilim <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
-            <div class="inner">  <label for="led">LED sayısı (çubuk × 8)</label>
+            <div class="inner">  <label for="led" id="ledEtiket">LED sayısı (çubuk × 8)</label>
   <div class="satir"><input id="led" type="range" min="8" max="64" step="8"><span class="deger" id="vLed"></span></div>
   <p class="not" role="status" id="ledDurum"></p>
   <p class="not">16 + 16 LED art arda bağlıysa 32 seç. İki grubun girişine aynı veri gidiyorsa 16 seç. Renk kontrolü için lambayı istasyondan çıkar, dik tut ve düşük parlaklıkta Düz efekti seç.</p>
-  <label for="dz">LED çubuklarının bağlanışı</label>
+  <label for="dz" id="dzEtiket">LED çubuklarının bağlanışı</label>
   <select id="dz">
     <option value="0">Her çubuk alttan üste</option>
     <option value="1">Zikzak (biri alttan üste, sonraki üstten alta)</option>
@@ -824,8 +824,13 @@
     <p class="not" id="yonAciklama">ESP32’ye bağlı ilk çubuktan başlayıp kablo sırasını izle. Veriyi üstten alan çubukları işaretle.</p>
     <div id="cubuklar" class="izgara" role="group" aria-labelledby="yonAciklama"></div>
   </div>
+  <div id="gucSatir" hidden>
+    <div class="line"><label for="gb">LED güç sınırı</label><output for="gb" id="vGb">~240 mA</output></div>
+    <input id="gb" type="range" min="120" max="960" step="10" value="240" aria-describedby="gbNot">
+    <p class="not" id="gbNot">Işığın en parlak anında LED'lere izin verilen yaklaşık akım. 240 mA eski sabit sınırdır. 12'li halkada tam beyaz yaklaşık 720 mA çeker. Yükseltmeden önce pil ve beslemeyi ölç. Değer gerçek akımı ölçmez, yalnız ışığı sınırlar.</p>
+  </div>
   <button id="btnDizilim" class="ikincil" style="margin-top:8px">Bağlanışı test et</button>
-  <p class="not">Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa
+  <p class="not" id="dizilimNot">Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa
      üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)</p></div>
           </details>
           <details id="wbPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-rgb"/></svg> Çubuk renk kalibrasyonu <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary>
@@ -1283,7 +1288,7 @@ function kapat(s, neden) {
   $('ad').value=''; $('masaBaslik').textContent='Lamba';
   $('po').checked=false;
   $('uykuNotu').hidden=$('wifiGucNotu').hidden=true;
-  $('yumusatma').hidden=true;
+  $('yumusatma').hidden=$('gucSatir').hidden=true;
   $('df').value='0';
   wbKur(null);
   $('panelCihaz').querySelectorAll('details').forEach(d=>d.open=false);
@@ -1535,13 +1540,17 @@ async function pinGir() {
 }
 async function ayarlariOku(s) {
   const a = ayristir(dec.decode(await sureli(s, () => s.ayar.readValue(), 'Ayar okuma')));
-  if (!/^(8|16|24|32|40|48|56|64)$/.test(a.led)) throw new Error('LED sayısı eksik veya geçersiz.');
+  // rc6 güç sınırı gb ile birlikte halka düzenlerini (dz 4 ve 5) getirir.
+  if (!(/^\d{3}$/.test(a.gb) && +a.gb >= 120 && +a.gb <= 960 && +a.gb % 10 === 0)) delete a.gb;
+  const halka = a.gb != null && halkaMi(a.dz);
+  if (!(halka ? /^(8|12|16|20|24)$/ : /^(8|16|24|32|40|48|56|64)$/).test(a.led))
+    throw new Error('LED sayısı eksik veya geçersiz.');
   // 4.x yazılımında yalnızca üç hazır dizilim var.
   if (!(parseInt(a.fw, 10) >= 5 && /^\d{1,3}$/.test(a.ym) && +a.ym <= 255)) delete a.ym;
   else a.ym = String(+a.ym);
   if (!['sr','sg','sb','sp','kp'].every(k => /^\d{1,3}$/.test(a[k]) && +a[k] <= 255) ||
       !['onay','gec','ses'].every(k => /^\d+$/.test(a[k])) ||
-      (a.dz != null && !/^[012]$/.test(a.dz) && !(a.dz === '3' && a.ym != null)))
+      (a.dz != null && !/^[012]$/.test(a.dz) && !(a.dz === '3' && a.ym != null) && !halka))
     throw new Error('Eksik veya geçersiz ayar yanıtı.');
   // Yumuşatma yalnızca destekleyen cihazlarda değiştirilir. Eski sürüme df gönderme.
   if (!(parseInt(a.fw,10)>=5 && a.fw!=='5.0.0-rc1' && /^(?:0|[1-9]\d?|100)$/.test(a.df))) delete a.df;
@@ -1553,6 +1562,28 @@ async function ayarlariOku(s) {
   if (s.hazir && (!a.wb || (s.bt && !a.bt) || (s.px && !a.px))) wbKur(s);
   wifiGucGoster(s);
   return a;
+}
+
+// Halka düzenleri: 4 tek çevre, 5 aynı deseni yakan iki eş halka.
+function halkaMi(dz) { return dz === '4' || dz === '5'; }
+// Renk dengesi grubu sayısı: çubukta 8 LED, tek halkada 1, eş halkalarda 2.
+function grupSayisi(a) { return a.dz === '4' ? 1 : a.dz === '5' ? 2 : +a.led / 8; }
+function grupAdi(a, i) {
+  return a?.dz === '4' ? 'Halka' : a?.dz === '5' ? (i + 1) + '. halka' : (i + 1) + '. çubuk';
+}
+// Kaydırıcı aralığı seçili düzene uyar. Geçersiz kalan sayı en yakın geçerli değere çekilir.
+function ledAraligi() {
+  const halka = halkaMi($('dz').value), led = $('led');
+  const once = +led.value;
+  led.min = '8'; led.max = halka ? '24' : '64'; led.step = halka ? '4' : '8';
+  if (halka && (once > 24 || once % 4)) led.value = '12';
+  else if (!halka && once % 8) led.value = String(Math.max(8, Math.ceil(once / 8) * 8));
+  $('ledEtiket').textContent = halka ? 'LED sayısı (halkadaki toplam)' : 'LED sayısı (çubuk × 8)';
+  $('dzEtiket').textContent = 'LED düzeni';
+  $('dizilimNot').innerHTML = halka
+    ? 'Teste basınca 4 sn boyunca halkada <b>veri girişindeki ilk LED yeşil, son LED kırmızı</b> yanar. Yan yana oldukları için dönüş yönü görülür. Efektler bu sıraya göre döner.'
+    : 'Teste basınca 4 sn boyunca her çubuğun <b>en altı yeşil, en üstü kırmızı</b> yanmalı. Ters görünen çubuk varsa üstteki seçeneği değiştirip tekrar test et. (Degrade, akış ve dalga efektleri buna göre çizilir.)';
+  $('yumusatma').hidden = aktif?.sonOkunan?.df == null || halka;
 }
 
 // Kazançların sırası fiziksel veri hattını izler. Yön ayarı veya sahne seçimi bunu değiştirmez.
@@ -1575,7 +1606,7 @@ function wbKilitle() {
 }
 function wbKur(s) {
   const a=s?.sonOkunan;
-  const sayi=a?.wb ? +a.led/8 : 0;
+  const sayi=a?.wb ? grupSayisi(a) : 0;
   const liste=$('wbCubuklar');
   $('wbNot').hidden=!!sayi;
   $('wbKontrol').hidden=!sayi;
@@ -1602,7 +1633,7 @@ function wbKur(s) {
       const b=document.createElement('button');
       b.className='ikincil';
       b.dataset.bar=b.textContent=String(i+1);
-      b.setAttribute('aria-label',(i+1)+'. çubuk');
+      b.setAttribute('aria-label',grupAdi(a,i));
       b.onclick=()=>{
         if (s!==aktif || b.disabled || !s.wb) return;
         s.wbSecim=i;
@@ -1617,7 +1648,7 @@ function wbKur(s) {
 function wbGoster(s) {
   const i=s.wbSecim;
   const ton=j=>s.bt ? parseInt(s.bt.slice(2*j,2*j+2),16) : 0;
-  $('wbEtiket').textContent=(i+1)+'. çubuk';
+  $('wbEtiket').textContent=grupAdi(s.sonOkunan,i);
   for (const b of $('wbCubuklar').children) {
     const j=+b.dataset.bar-1;
     b.setAttribute('aria-pressed',String(j===i));
@@ -1641,7 +1672,7 @@ function wbDegistir(tumu=false) {
   if (!s?.hazir || !s.wb || !s.sonOkunan?.wb || $('wbR').disabled ||
       s.sonOkunan.led!==$('led').value || s.guncelleme || s.kapatiliyor) return;
   const hex=id=>(+$(id).value).toString(16).padStart(2,'0');
-  const sayi=+s.sonOkunan.led/8;
+  const sayi=grupSayisi(s.sonOkunan);
   // Kullanılmayan çubukların değerleri, LED sayısı tekrar artırıldığında da korunur.
   function degistir(veri, renk, sifir) {
     const n=renk.length, i=n*s.wbSecim;
@@ -1711,7 +1742,14 @@ function pxKur(s) {
   s.pxDizilim=dizilim;
   const adres=pxAdres(s.px);
   liste.replaceChildren();
-  for (let i=0;i<a.led/8;i++) {
+  if (halkaMi(a.dz)) {
+    const boy=a.dz==='5' ? a.led/2 : +a.led;
+    for (let n=1;n<=+a.led;n++) {
+      const yer=a.dz==='5' ? (n<=boy?'1. halka':'2. halka')+' · '+((n-1)%boy+1)+'. sıra' : (n===1?'Veri girişi':n+'. sıra');
+      liste.add(new Option(yer+' · LED '+n,n));
+    }
+  }
+  for (let i=0;!halkaMi(a.dz) && i<a.led/8;i++) {
     const ters=a.dz==='2' || (a.dz==='1' && i%2) || (a.dz==='3' && (+a.ym & (1<<i)));
     for (let ust=0;ust<8;ust++) {
       const n=8*i+(ters?1+ust:8-ust);
@@ -1856,14 +1894,24 @@ function yonleriGoster() {
   }
 }
 function yonuKaydet() {
-  const dz = $('dz').value;
-  if (!/^[012]$/.test(dz) && !(dz === '3' && aktif?.ym != null)) return;
+  const dz = $('dz').value, halka = halkaMi(dz);
+  if (halka ? aktif?.sonOkunan?.gb == null : !/^[012]$/.test(dz) && !(dz === '3' && aktif?.ym != null)) return;
+  ledAraligi();
+  degerleriYaz();
   wbKilitle();
+  // Halkaya geçerken veya halkadan çıkarken LED sayısı ve düzen tek yazmada
+  // gider. Lamba ikisini birlikte doğrular.
+  if (halka || halkaMi(aktif?.sonOkunan?.dz)) {
+    aktif?.degisiklik?.delete('led');
+    beklet('dz', 'led=' + $('led').value + ';dz=' + dz + (halka || aktif?.ym == null ? '' : ';ym=' + aktif.ym));
+    return;
+  }
   // Yön ve kutucuklar aynı onay ve geri okumayla doğrulanır.
   beklet('dz', 'dz=' + dz + (aktif?.ym == null ? '' : ';ym=' + aktif.ym));
 }
 function ledGoster(a) {
-  $('ledDurum').textContent = 'Cihazdan okunan ayar ' + a.led + ' LED (' + a.led/8 + ' × 8).';
+  $('ledDurum').textContent = 'Cihazdan okunan ayar ' + a.led + ' LED (' +
+    (a.dz === '4' ? 'tek halka' : a.dz === '5' ? 'iki halka × ' + a.led/2 : a.led/8 + ' × 8') + ').';
 }
 function taslakKapat() {
   for (const id of ['renkPanel','sahnePanel']) if ($(id).open) $(id).close();
@@ -1880,9 +1928,16 @@ function ekranaYaz(a) {
   $('yumusatma').hidden=a.df==null;
   $('df').value=a.df ?? '0';
   aktif.ym = a.ym == null ? null : +a.ym;
-  $('dz').querySelector('[value="3"]')?.remove();
+  $('dz').querySelectorAll('[value="3"],[value="4"],[value="5"]').forEach(o => o.remove());
   if (aktif.ym != null) $('dz').add(new Option('Her çubuğu ayrı ayarla', '3'));
+  if (a.gb != null) {
+    $('dz').add(new Option('Tek halka (LED’ler bir çember üzerinde)', '4'));
+    $('dz').add(new Option('İki eş halka (aynı ışık)', '5'));
+  }
+  $('gucSatir').hidden = a.gb == null;
+  $('gb').value = a.gb ?? '240';
   $('ef').value = a.ef || '0'; $('eh').value = a.eh || '5'; $('dz').value = a.dz || '0';
+  ledAraligi();
   $('led').value = a.led; $('ses').checked = a.ses === '1'; $('po').checked = a.po === '1';
   $('pilSecenek').hidden=!['1','0'].includes(a.po);
   pilGoster(aktif);
@@ -1898,6 +1953,7 @@ function degerleriYaz() {
   $('vSariParlak').textContent = yuzde(+$('sariParlak').value);
   $('vKirmiziParlak').textContent = yuzde(+$('kirmiziParlak').value);
   $('vLed').textContent = $('led').value;
+  $('vGb').textContent = '~' + $('gb').value + ' mA';
   $('vEh').textContent = $('eh').value + ' / 10';
   $('vDf').textContent = '%' + $('df').value;
   $('vOnay').textContent = (+$('onay').value/1000).toLocaleString('tr') + ' sn';
@@ -1997,11 +2053,19 @@ for (const [id, key] of Object.entries({kirmiziParlak:'kp',led:'led',onay:'onay'
   $(id).oninput = () => {
     if (key==='kp') ters=true;
     degerleriYaz();
-    if (id === 'led') { yonleriGoster(); wbKilitle(); }
+    if (id === 'led') {
+      yonleriGoster(); wbKilitle();
+      if (halkaMi($('dz').value) || halkaMi(aktif?.sonOkunan?.dz)) return yonuKaydet();
+    }
     beklet(key,key+'='+$(id).value);
   };
 }
 $('dz').onchange = () => { yonleriGoster(); yonuKaydet(); };
+$('gb').oninput = () => {
+  if (!aktif?.hazir || aktif.sonOkunan?.gb == null || $('gb').disabled) return;
+  degerleriYaz();
+  beklet('gb', 'gb=' + $('gb').value);
+};
 for (const id of ['ses','po']) {
   const el = $(id);
   el.onchange = () => {
@@ -2052,7 +2116,8 @@ islem('btnDizilim', async s => {
   await istek(s, 'DIZILIM_TEST', 'OK:DIZILIM_TEST');
   kontrol(s);
   ledGoster(a);
-  log(a.led + ' LED için yön testi başladı. Her çubuğun altı yeşil, üstü kırmızı olmalı.');
+  log(a.led + ' LED için yön testi başladı. ' + (halkaMi(a.dz)
+    ? 'Halkada ilk LED yeşil, son LED kırmızı olmalı.' : 'Her çubuğun altı yeşil, üstü kırmızı olmalı.'));
 });
 islem('btnPinDegis', async (s,p) => {
   if (!/^\d{4,8}$/.test(p)) throw new Error('PIN 4–8 rakam olmalı.');
