@@ -909,7 +909,7 @@
           <details id="otaPanel"><summary><svg aria-hidden="true" class="icon"><use href="#i-file"/></svg> Yazılım güncelleme <svg aria-hidden="true" class="icon"><use href="#i-chevron"/></svg></summary><div class="inner">  <p class="not">Önce ayarlarını kaydet ve kesintisiz güç sağla. Yalnızca bu karta uygun, güvendiğin <b>uygulama .bin</b> dosyasını seç. İlk yükleme ve factory dosyaları kablolu kurulum içindir.</p>
   <details class="rehber">
     <summary>Wi-Fi ile güncelleme adımları</summary>
-    <p>Bu ağ yalnızca güncelleme içindir. Işık ayarları için Bluetooth kullan. 5.0.0-rc2, 5.0.0-rc3 ve 5.0.0-rc4 sürümlerinde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
+    <p>Bu ağ yalnızca güncelleme içindir. Işık ayarları için Bluetooth kullan. 5.0.0-rc2, 5.0.0-rc3, 5.0.0-rc4 ve 5.0.0-rc5 sürümlerinde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
     <ol>
       <li>Uygulama dosyasını telefona kaydet. Bu ayar sayfasını Android’de Chrome, iPhone’da Bluefy içinde aç.</li>
       <li><b>Wi-Fi’yi aç</b> düğmesine dokun. Çıkan ağ adını ve şifreyi kullan. Ağ geçicidir.</li>
@@ -976,9 +976,9 @@
   <ol><li>Mac ve Android’de Chrome, iPhone’da <a href="https://apps.apple.com/tr/app/bluefy-web-ble-browser/id1492822055">Bluefy</a> kullan. Bluetooth erişimine izin ver.</li>
   <li>Lambayı istasyona koy veya üç kez hızlıca ters çevirip düzelt. Mavi ışık yanıp söndüğünde lambayı listede ara.</li>
   <li>Diğer cihazlardaki bağlantıyı kapat. <b>Lambaya bağlan</b> ile listeden lambanı seç ve PIN’ini gir.</li></ol>
-  <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2, 5.0.0-rc3 ve 5.0.0-rc4 sürümlerinde 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
-  <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2 ve sonraki sürümlerde bu sınır yok.</p>
-  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir. 5.0.0-rc2 ve sonraki sürümlerde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
+  <p class="not">Üç kez çevirince lamba 4.3.3 ve 5.0.0-rc1 sürümlerinde 3 dakika, 5.0.0-rc2, 5.0.0-rc3, 5.0.0-rc4 ve 5.0.0-rc5 sürümlerinde 15 dakika listede görünür. Bu süre dolduğunda mevcut bağlantı devam eder.</p>
+  <p class="not">4.3.3’te 10 dakika boyunca ayar veya komut göndermezsen lamba bağlantıyı kapatır. Tekrar bağlanmak için <b>Lambaya bağlan</b> düğmesini kullan. 5.0.0-rc2’den 5.0.0-rc5’e kadar olan sürümlerde bu sınır yok.</p>
+  <p class="not">Wi-Fi ağı yalnızca yazılım güncellemek içindir. Işık ayarları Bluetooth ile gönderilir. 5.0.0-rc2’den 5.0.0-rc5’e kadar olan sürümlerde pil ölçümü kapalıysa Wi-Fi ile yükleme için lambayı istasyona koy.</p>
   <p class="not">Önizlemede denediğin ayarlar bağlanınca uygulanmaz. Bağlandıktan sonra ambiyans ve çubuk renkleri otomatik kaydedilir. Tek LED düzeltmesini uygulamak için <b>LED’i kaydet</b> düğmesine dokun.</p>
   <button class="ikincil son" data-close>Anladım</button>
 </dialog>
@@ -2079,7 +2079,7 @@ function wifiTemizle(s) {
   goster('btnWifiKapat', false);
 }
 function gucOnayiGerekli(s) {
-  return ['5.0.0-rc2','5.0.0-rc3','5.0.0-rc4'].includes(s.sonOkunan?.fw) && s.sonOkunan.po==='0';
+  return ['5.0.0-rc2','5.0.0-rc3','5.0.0-rc4','5.0.0-rc5'].includes(s.sonOkunan?.fw) && s.sonOkunan.po==='0';
 }
 function wifiUykuGerekli(s) {
   return gucOnayiGerekli(s) && s.ist!=='1' && s.mod!=='KAPALI';

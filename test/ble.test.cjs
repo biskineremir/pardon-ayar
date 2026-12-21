@@ -1325,7 +1325,8 @@ test('tek LED taslağı yeni cihaza taşınmaz ve uzaktan güncellemede kontroll
   assert.deepEqual((await kayit(p)).filter(s => /^(px=|WB_LED)/.test(s)),['WB_LED:3']);
 });
 
-const hariciGucSurumleri = ['5.0.0-rc2', '5.0.0-rc3', '5.0.0-rc4'];
+const hariciGucSurumleri = ['5.0.0-rc2', '5.0.0-rc3', '5.0.0-rc4', '5.0.0-rc5'];
+const digerSurumler = ['4.3.3-idf', '5.0.0-rc1', '5.0.0-rc6', '5.0.0-rc50'].map(fw => [fw,0,0]);
 const istasyonVeyaPil = hariciGucSurumleri.flatMap(fw => [[fw,1,0],[fw,0,1]]);
 for (const fw of hariciGucSurumleri)
 test(fw+' istasyon ve pil ölçümü yoksa her Bluetooth yüklemesinde ayrı güç onayı ister', async t => {
@@ -1363,7 +1364,7 @@ test(fw+' istasyon ve pil ölçümü yoksa her Bluetooth yüklemesinde ayrı gü
 });
 
 test('diğer sürümler, istasyon veya pil ölçümü normal OTA yolunu kullanır', async t => {
-  for (const [fw,po,ist] of [['4.3.3-idf',0,0],['5.0.0-rc1',0,0],...istasyonVeyaPil]) {
+  for (const [fw,po,ist] of [...digerSurumler,...istasyonVeyaPil]) {
     const p = await ac(t,{ayar:{fw,po}});
     await giris(p);
     await p.evaluate(n => {deney.durum('ist='+n);deney.durum('z=1.00');},ist);
@@ -1398,8 +1399,8 @@ test(fw+' ışık açık, istasyon ve pil ölçümü yoksa Wi-Fi isteğinde yaln
   assert.deepEqual(await yazilanlar(p),[]);
 });
 
-test('istasyon, açık ölçüm veya eski yazılımda Wi-Fi doğrudan başlatılır', async t => {
-  for (const [fw,po,ist] of [['4.3.3-idf',0,0],...istasyonVeyaPil]) {
+test('istasyon, açık ölçüm veya listedeki sürümler dışında Wi-Fi doğrudan başlatılır', async t => {
+  for (const [fw,po,ist] of [...digerSurumler,...istasyonVeyaPil]) {
     const p = await ac(t,{ayar:{fw,po}});
     await giris(p);
     await panelAc(p,'Cihaz','#btnWifi');
