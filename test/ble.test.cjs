@@ -1491,3 +1491,33 @@ test('eski sürüm halka düzeni bildirirse ayar reddedilir', async t => {
   await pin(p);
   await p.waitForFunction(() => /geçersiz/.test(document.getElementById('baglantiNotu').textContent));
 });
+
+test('çubuk ve halka arasında hızlı gidip gelince kaydırıcı, cihaz ve geri okuma aynı kalır', async t => {
+  const p = await ac(t, { ayar: halkaAyar });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  assert.equal(await p.inputValue('#led'), '32');
+  // 250 ms beklemeden iki seçim: halkaya geç ve hemen çubuğa dön.
+  await p.evaluate(() => {
+    const dz = document.getElementById('dz');
+    for (const v of ['4', '0']) { dz.value = v; dz.dispatchEvent(new Event('change')); }
+  });
+  await ayarOkundu(p);
+  await p.waitForFunction(() => document.getElementById('ledDurum').textContent.startsWith('Cihazdan'));
+  const [kaydirici, cihaz, dz] = [await p.inputValue('#led'),
+    ...await p.evaluate(() => [deney.ayar.led, deney.ayar.dz])];
+  const okunan = (await kayit(p)).filter(s => s.startsWith('okundu ')).at(-1);
+  assert.deepEqual([kaydirici, cihaz, okunan, dz], ['32', '32', 'okundu 32', '0']);
+  assert.deepEqual(await dzYazilari(p), ['led=32;dz=0;ym=9']);
+  // Halkaya geçip tekrar dönünce son halka sayısı da korunur.
+  await p.selectOption('#dz', '4');
+  await p.waitForFunction(() => window.deney.ayar.dz === '4');
+  await p.fill('#led', '20');
+  await p.waitForFunction(() => window.deney.ayar.led === '20');
+  await p.selectOption('#dz', '0');
+  await p.waitForFunction(() => window.deney.ayar.dz === '0');
+  assert.equal(await p.inputValue('#led'), '32');
+  await p.selectOption('#dz', '4');
+  await p.waitForFunction(() => window.deney.ayar.dz === '4');
+  assert.deepEqual([await p.inputValue('#led'), await p.evaluate(() => deney.ayar.led)], ['20', '20']);
+});
