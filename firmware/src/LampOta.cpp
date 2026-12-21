@@ -1,10 +1,13 @@
 #include "LampOta.h"
+#include "LocalDns.h"
 #include "Version.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <esp_app_desc.h>
 #include <esp_app_format.h>
 #include <esp_random.h>
+#include <esp_wifi.h>
+#include <lwip/sockets.h>
 #include <new>
 
 namespace lamp {
@@ -38,6 +41,33 @@ String randomText(size_t length) {
 
 bool localHost(WebServer& server) {
   return server.hostHeader() == kHost || server.hostHeader() == "192.168.4.1:80";
+}
+
+// Bu kartın DHCP sunucusu varsayılan olarak AP adresini DNS olarak dağıtır.
+// Yalnızca o adrese bağlan. Wi-Fi kapanırken soket de aynı görevde kapanır.
+int openDns() {
+  sockaddr_in local{};
+  local.sin_family = AF_INET;
+  local.sin_port = htons(53);
+  local.sin_addr.s_addr = htonl(0xc0a80401);  // 192.168.4.1
+  const int fd = lwip_socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  if (fd >= 0 && lwip_bind(fd, reinterpret_cast<sockaddr*>(&local), sizeof(local)) < 0) {
+    lwip_close(fd);
+    return -1;
+  }
+  return fd;
+}
+
+// Her turda en fazla bir paket. DNS trafiği BLE ve OTA'yı bekletmemeli.
+void pollDns(int fd) {
+  DnsPacket packet;
+  sockaddr_in peer{};
+  socklen_t size = sizeof(peer);
+  auto* addr = reinterpret_cast<sockaddr*>(&peer);
+  const auto n = lwip_recvfrom(fd, packet, sizeof(packet), MSG_DONTWAIT, addr, &size);
+  if (n <= 0) return;
+  const size_t length = dnsReply(packet, n);
+  if (length) lwip_sendto(fd, packet, length, MSG_DONTWAIT, addr, size);
 }
 
 const char kPage[] PROGMEM = R"html(<!doctype html>
@@ -238,7 +268,10 @@ void LampOta::tick(bool powered) {
   powered_ = powered;
   if (path_ != Path::Idle && millis() - lastWrite_ >= kIdleMs) fail(kTimeout);
   if (expired()) closeWifi();
-  if (server_ && !ready_) server_->handleClient();
+  if (server_ && !ready_) {
+    pollDns(dns_);
+    server_->handleClient();
+  }
 }
 
 String LampOta::openWifi() {
@@ -248,9 +281,12 @@ String LampOta::openWifi() {
     ssid_ = "Pardon-" + randomText(6);
     password_ = randomText(20);
     session_ = randomText(24);
+    // ESP-IDF güç sınırını ancak esp_wifi_start() sonrasında kabul eder.
+    // AP olayını beklemeden, ilk geçerli anda uygula ve hatada ağı kapat.
     if (ssid_.length() != 13 || password_.length() != 20 || session_.length() != 24 ||
+        !WiFi.mode(WIFI_AP) || esp_wifi_set_max_tx_power(WIFI_POWER_8_5dBm) != ESP_OK ||
         !WiFi.softAP(ssid_.c_str(), password_.c_str(), 1, 0, 1) ||
-        WiFi.softAPIP().toString() != kHost) {
+        WiFi.softAPIP().toString() != kHost || (dns_ = openDns()) < 0) {
       closeWifi();
       return "HATA:WIFI_ACILAMADI";
     }
@@ -263,6 +299,14 @@ String LampOta::openWifi() {
     const char* keys[] = {"X-Lamp-Session", "X-Lamp-Offset", "X-Lamp-Size"};
     server_->collectHeaders(keys, 3);
     server_->on("/", HTTP_GET, [this]() {
+      const String host = server_->hostHeader();
+      if (!expired() && (host.equalsIgnoreCase("pardon.home.arpa") ||
+                         host.equalsIgnoreCase("pardon.home.arpa:80"))) {
+        // Oturum ve yükleme yalnızca sayısal adreste kalsın.
+        server_->sendHeader("Location", "http://192.168.4.1/");
+        server_->send(302, "text/plain", "");
+        return;
+      }
       if (!localHost(*server_) || expired()) {
         server_->send(403, "text/plain", "HATA:ERISIM");
         return;
@@ -284,7 +328,10 @@ void LampOta::closeWifi() {
   if (path_ == Path::Wifi) fail("HATA:WIFI_KAPANDI");
   if (server_) server_->stop();
   server_.reset();
-  if (!WiFi.softAPdisconnect(true)) WiFi.mode(WIFI_OFF);
+  if (dns_ >= 0) lwip_close(dns_);
+  dns_ = -1;
+  // softAPdisconnect() içindeki AP.clear(), başarısız başlangıçta AP'yi tekrar açabilir.
+  WiFi.mode(WIFI_OFF);
   password_ = session_ = ssid_ = "";
 }
 

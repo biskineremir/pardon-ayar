@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <NimBLEDevice.h>
 #include <esp_sleep.h>
+#include <esp_task_wdt.h>
 #include <atomic>
 #include "LampConfig.h"
 #include "LampOta.h"
@@ -346,6 +347,11 @@ void checkBattery(uint32_t now) {
 using namespace lamp;
 void setup() {
     Serial.begin(115200);
+    // Derleme tablosu ve kartta kurulu tablo farklı olabilir. Sadece adres ve uzunluğu yaz.
+    for (const auto* part : {esp_ota_get_running_partition(), esp_ota_get_next_update_partition(nullptr)}) {
+        if (part) Serial.printf("APP %s offset=0x%lx size=%lu\n", part->label,
+            static_cast<unsigned long>(part->address), static_cast<unsigned long>(part->size));
+    }
     if (!stripBegin()) bootFailed("SPI init");
     Rgb off[64]{};
     if (!stripSend(off,64)) bootFailed("SPI output");
@@ -368,6 +374,13 @@ void setup() {
         delay(50);
     } while (millis()-since<3000);
     if (peer==none && !advertising->isAdvertising()) bootFailed("BLE radio");
+    // C3 paketinde TWDT zaten başlatılıyor, boşta çalışan görev izlenmiyor.
+    // Tek turda HTTP başlıkları (10 sn), 32 KiB veri ve flash doğrulaması olabilir.
+    esp_task_wdt_config_t watchdog{};
+    watchdog.timeout_ms=30000;
+    watchdog.trigger_panic=true;
+    if (esp_task_wdt_reconfigure(&watchdog)!=ESP_OK || esp_task_wdt_add(nullptr)!=ESP_OK)
+        bootFailed("Task WDT");
     if (firstBoot() && esp_ota_mark_app_valid_cancel_rollback()!=ESP_OK) bootFailed("OTA confirm");
     Serial.println("Pardon " LAMP_VERSION " hazir");
 }
@@ -385,4 +398,6 @@ void loop() {
     if (now-reported>=1500) { reported=now; state(true); }
     if (now-advertised>=300) { advertised=now; advertise(now); }
     delay(1);
+    // OTA ve KAPAT modunda da yalnızca tamamlanan tur bekçiyi besler.
+    esp_task_wdt_reset();
 }

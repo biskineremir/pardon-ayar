@@ -1,22 +1,25 @@
 from pathlib import Path
-from hashlib import sha256
+from runpy import run_path
 
 Import("env")
 # Arduino SDK varsayılan olarak bağlayıcıda LTO'yu devre dışı bırakır.
 env.Replace(LINKFLAGS=[opt for opt in env["LINKFLAGS"] if opt != "-fno-lto"])
-env.Append(LINKFLAGS=["-flto=auto", "-fuse-linker-plugin"])
+env.Append(LINKFLAGS=["-msave-restore", "-flto=auto", "-fuse-linker-plugin"])
 
 
-def verify_image(source, target, env):
-    # PlatformIO'nun boyut tahminine ek olarak gerçek OTA dosyasını da denetle.
+def check_ota(source, target, env):
+    project = Path(env.subst("$PROJECT_DIR"))
+    check = run_path(str(project / "ota_check.py"))
+    framework = env.PioPlatform().get_package_dir("framework-arduinoespressif32")
+    tool = check["partition_tool"](framework)
+    partitions = Path(env.subst("$BUILD_DIR/partitions.bin")).read_bytes()
+    flash = tool.parse_int(env.GetProjectOption("board_upload.flash_size").removesuffix("B"))
+    capacity = check["ota_capacity"](tool, partitions, flash)
     image = Path(str(target[0])).read_bytes()
-    if len(image) > 0x140000:
-        raise RuntimeError("Uygulama imajı default.csv OTA alanına sığmıyor.")
-    if (image[0] != 0xe9 or int.from_bytes(image[12:14], "little") != 5
-            or image[80:112].split(b"\0")[0] != b"pardon_lamba"
-            or image[23] != 1 or sha256(image[:-32]).digest() != image[-32:]):
-        raise RuntimeError("ESP32-C3 uygulama kimliği veya bütünlük kontrolü başarısız.")
-    print("OTA dosyası doğrulandı. Boş alan", 0x140000 - len(image), "bayt.")
+    check["verify_image"](image, capacity, (project / "include/Version.h").read_bytes())
+    print(f"OTA doğrulandı. {len(image)} / {capacity} bayt. Boş alan {capacity - len(image)} bayt.")
 
 
-env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", verify_image)
+image_path = "$BUILD_DIR/${PROGNAME}.bin"
+env.Depends(image_path, ["$BUILD_DIR/partitions.bin", "$PROJECT_DIR/ota_check.py", "$PROJECT_DIR/optimize.py"])
+env.AddPostAction(image_path, check_ota)

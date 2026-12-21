@@ -1,6 +1,6 @@
-# Pardon Lambası · ESP32-C3 · 5.0.0-rc4
+# Pardon Lambası · ESP32-C3 · 5.0.0-rc5
 
-**Test sürümü.** iPhone ile Bluetooth bağlantısı ve PIN girişi mevcut `4.3.3-idf` sürümünde doğrulandı. Yeni bir kartta ilk denemeyi yapmadan önce kartın tam yedeğini ve kablolu kurtarma yöntemini doğrula.
+**rc5 kartta denenmedi.** Son doğrulanan kart sürümü 5.0.0-rc4. iPhone ile Bluetooth bağlantısı ve PIN girişi mevcut `4.3.3-idf` sürümünde doğrulandı. Yeni bir kartta ilk denemeyi yapmadan önce kartın tam yedeğini ve kablolu kurtarma yöntemini doğrula.
 
 ## İlk prototipte doğrulananlar
 
@@ -21,6 +21,15 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
 
 **Sıradaki donanım kontrolü** · Dördüncü çubuğun yönünü, o çubuğun ilk ve son LED’ini ayrı ayrı yakarak doğrula. Wi-Fi aktarımı ve iPhone üzerinden rc4 güncellemesi bu Bluetooth denemeleriyle doğrulanmış sayılmaz.
 
+## rc5 ile değişenler
+
+4.x'in kaynak kodu ilk geliştirmede mevcut değildi. 5.x, aynı BLE sözleşmesine uyum için PlatformIO üzerinde Arduino-ESP32 ve NimBLE ile yeniden yazıldı. Bu seçim 4.x'ten bir kaynak taşıması gerektirmedi. ESP-IDF'nin OTA, SPI, Wi-Fi güç yönetimi ve görev bekçisi API'leri doğrudan kullanılıyor. rc4 ile rc5 arasında BLE UUID'leri, komutlar ve kayıt düzeni aynıdır.
+
+- **Wi-Fi ve besleme** · Erişim noktası sürücüsü başladıktan hemen sonra `WIFI_POWER_8_5dBm` istenir. Ayar başarısızsa ağ kapatılır. [Espressif güç tablosu](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32c3/api-reference/network/esp_wifi.html#_CPPv425esp_wifi_set_max_tx_power6int8_t) 34 çeyrek dBm isteğini 8 dBm kademesine eşler. Başlangıcın ilk anında bu sınır henüz geçerli değildir. Işık açık ve kapalı durumlarda gerilim ve yeniden başlatma nedeni ölçülmeli. BLE'deki `rst` alanı `esp_reset_reason()` değeridir. ROM açılış günlüğünün sayılarını bu alanla karıştırma.
+- **Yerel DNS** · Erişim noktası açıkken `http://pardon.home.arpa/` yalnızca `http://192.168.4.1/` adresine yönlendirir. Yükleme sayfası, oturum ve aktarım sayısal adresi kullanır. İnternet denetimleri dahil dış adlara `REFUSED` döner. iPhone ağda kalmayı sorarsa [İnternet Olmadan](https://support.apple.com/tr-tr/102554) seçeneğini kullan. DNS tek başına iOS'un davranışını garanti etmez.
+- **Task WDT** · BLE hazır olunca ve ilk OTA onayından önce [görev bekçisi](https://docs.espressif.com/projects/esp-idf/en/v5.5/esp32c3/api-reference/system/wdts.html) ana döngüye bağlanır. Her tamamlanan turda beslenir. 30 saniye tek turun sınırıdır. Uyku ve OTA sırasında izleme sürer. Yavaş bir Wi-Fi istemcisinde son paketi, uyandırmayı ve kontrollü takılma denemesini yedek kartta doğrula.
+- **Telefondan uyku** · rc4'te de olan `KAPAT` ve `AC` komutlarıyla ışık, hareket sensörü ve ses uyutulur veya uyandırılır. BLE açık kalır. Yeniden başlatmada uyku sıfırlanır. Düşük pil korumasının derin uykusu ayrıdır.
+
 ## Derleme
 
 Depo kökünde [PlatformIO](https://platformio.org/) ile çalıştır.
@@ -30,11 +39,19 @@ cd firmware
 pio run -e pardon_c3
 ```
 
-[platformio.ini](platformio.ini) Arduino, NimBLE ve 4 MB DIO flash ile `esp32-c3-devkitm-1` profilini kullanır. Standart çıktı `.pio/build/pardon_c3/firmware.bin` dosyasıdır. [Derleme denetimi](optimize.py) ESP32-C3 hedefini, `pardon_lamba` kimliğini, SHA-256 özetini ve `default.csv` için 1.310.720 baytlık sınırı kontrol eder. Gerçek kartın bölüm tablosunu ayrıca doğrula.
+[platformio.ini](platformio.ini) Arduino, NimBLE ve 4 MB DIO flash ile `esp32-c3-devkitm-1` profilini kullanır. Standart çıktı `.pio/build/pardon_c3/firmware.bin` dosyasıdır. [Derleme denetimi](optimize.py) aynı paketin bölüm aracıyla üretilen `partitions.bin` tablosunu okur. İki OTA yuvasının küçüğünü esas alır. 4 MB sınırı, NVS, OTA seçim kaydı, ESP32-C3 kimliği, `pardon_lamba`, sürüm ve dosyanın SHA-256 özeti denetlenir. RISC-V için `-msave-restore` ortak kayıt saklama ve geri yükleme kodu kullanarak imajı küçültür.
+
+| Yerel OTA imajı | Dosya boyutu | `default.csv` içinde kalan |
+|---|---:|---:|
+| rc2 | 1.307.168 | 3.552 bayt |
+| rc4 | 1.309.488 | 1.232 bayt |
+| rc5 | 1.306.272 | 4.448 bayt |
+
+**Karttaki tablo ayrıca doğrulanmalı.** Derleme tablosu 1.310.720 baytlık iki yuvaya sahip. rc5 çalışınca seri günlük 115200 baud hızında çalışan uygulamanın ve sonraki OTA hedefinin başlangıç adresiyle boyutunu sırasıyla yazar. OTA başlangıcında hedefin gerçek kapasitesi tekrar kontrol edilir. Bir uygulama OTA'sı bölüm tablosunu değiştirmez. Özgün 4.x CSV'si geldikten sonra OTA, NVS, OTA seçim kaydı ve diğer bölüm adreslerini karttan alınan tabloyla karşılaştır. Farkı çözmeden bölüm tablosu veya birleşik imaj yazma.
 
 **PIN ve ayarlar.** [pin.py](pin.py) ilk derlemede bu çalışma kopyasına özel sekiz rakamlı bir PIN üretir. `initial-pin.txt` ve `include/LocalPin.h` yerelde kalır. Aynı imajla kurulan cihazlar aynı başlangıç PIN’ini kullanır. PIN’i içeren derleme çıktılarını ve cihaz yedeklerini paylaşma.
 
-rc4, NVS içinde `pardon_v5/cfg4` kaydını kullanır. Bu kayıt yoksa önce rc3’ün 100 baytlık `cfg3` kaydını, o da yoksa rc1 veya rc2’nin 68 baytlık `cfg` kaydını okur. İlk değişiklikte bütün ayarları tek bir 104 baytlık kayda yazar. Eski kayıtlar olduğu gibi kalır. Eski sürüme dönülürse PIN dahil o sürümdeki son ayarlar geçerli olur. 4.x ayarlarını içe aktarmaz. Geçiş öncesi masa adını, renkleri, parlaklığı, efektleri ve kalibrasyonu kaydet. İlk kurulumda yerel PIN ile girip cihaza özel bir PIN belirle. Sonraki güncellemelerde kayıtlı PIN korunur. Okunamayan NVS kaydında başlatma durur. Bu durumda seri günlüğü incele ve yedeği koru.
+rc4 ve rc5, NVS içinde `pardon_v5/cfg4` kaydını kullanır. Bu kayıt yoksa önce rc3’ün 100 baytlık `cfg3` kaydını, o da yoksa rc1 veya rc2’nin 68 baytlık `cfg` kaydını okur. İlk değişiklikte bütün ayarları tek bir 104 baytlık kayda yazar. Eski kayıtlar olduğu gibi kalır. Eski sürüme dönülürse PIN dahil o sürümdeki son ayarlar geçerli olur. 4.x kayıtları otomatik okunmaz. 4.3.3-idf geçişinden önce [ortak BLE ayarlarını yedekle](../README.md#433-idf-ayarlarını-taşıma). Kalibrasyonu ayrıca kaydet ve geçiş sonrası yeniden yap. İlk kurulumda yerel PIN ile girip cihaza özel bir PIN belirle. Sonraki güncellemelerde kayıtlı PIN korunur. Okunamayan NVS kaydında başlatma durur. Bu durumda seri günlüğü incele ve yedeği koru.
 
 ## Kart üzerinde doğrulanacak bağlantılar
 
@@ -100,7 +117,7 @@ rc4, `px` alanında dört baytı sekiz küçük onaltılık karakterle saklar. �
 3. İlk açılışta seri günlüğü 115200 baud ile izle. [Ayar sayfasında](https://biskineremir.github.io/pardon-ayar/) sürümü ve 32 LED ayarını geri oku. [Yön ve renk testlerini](../README.md#önce-mevcut-cihazı-kontrol-et) uygula. Özellikle 16. ve 17. LED’i karşılaştır. Lambayı ters çevirince kırmızıya, düzeltince seçilen renge döndüğünü kontrol et. İstasyonu, sesi ve yeniden başlatınca ayarların korunduğunu dene. Gerilim ölçüm donanımı olmayan kartlarda pil ölçümünü kapalı tut.
 4. Yükleyici destekliyorsa ve yeni imaj onay bekliyorsa uygulama SPI iletimini, ayar kaydını, BLE kurulumunu ve görünürlüğü kontrol ettikten sonra imajı onaylar. Açılış veya Bluetooth başarısız olursa otomatik geri dönüşe güvenme. FT232 ile yeniden yükleme moduna gir. Aynı karta ait doğrulanmış tam yedeği özgün konumuna geri yükle. Önceki sürümü ve ayarları kontrol et.
 
-## 5.0.0-rc2, rc3 veya rc4 çalışırken güncelleme
+## 5.0.0-rc2 ile rc5 arasında güncelleme
 
 Normal güncellemede lamba istasyonu algılamalı veya açık pil ölçümü en az 3,60 V göstermeli. `0,00 V` ile doluluk bilinmez. Bu koşulu ve aşağıdaki süreleri yeni sürüm uygular. 4.x üzerinden ilk geçişi cihazda çalışan eski yazılım yönetir.
 

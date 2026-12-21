@@ -28,6 +28,7 @@ class LampOta {
   enum class Path { Idle, Ble, Wifi };
   Path path_ = Path::Idle;
   std::unique_ptr<WebServer> server_;
+  int dns_ = -1;
   String error_, ssid_, password_, session_;
   const esp_partition_t* target_ = nullptr;
   esp_ota_handle_t handle_ = 0;
