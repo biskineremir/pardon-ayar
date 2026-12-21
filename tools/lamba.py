@@ -3,10 +3,14 @@ import argparse
 import asyncio
 import getpass
 import logging
+from pathlib import Path
 import re
 import warnings
 
-from bleak import BleakClient, BleakScanner
+if __package__:
+    from . import gecis
+else:
+    import gecis
 
 
 def uuid(n):
@@ -18,6 +22,8 @@ def alanlar(veri):
 
 
 async def bul():
+    from bleak import BleakScanner
+
     bulunan = await BleakScanner.discover(timeout=8, return_adv=True, service_uuids=[uuid(1)])
     aday = [cihaz for cihaz, ilan in bulunan.values()
             if uuid(1) in ilan.service_uuids
@@ -30,6 +36,8 @@ async def bul():
 
 
 async def calistir(sec):
+    from bleak import BleakClient
+
     cihaz = await bul()
     async with BleakClient(cihaz, services=[uuid(1)], timeout=15) as bag:
         servis = bag.services.get_service(uuid(1))
@@ -40,7 +48,7 @@ async def calistir(sec):
             print(ad, ", ".join(kanal.properties) if kanal else "yok")
         bilgi = alanlar(await bag.read_gatt_char(durum)) if durum else {}
         print("Pil", bilgi.get("pil", "—"), "V · Mod", bilgi.get("mod", "—"))
-        if not (sec.ayar or sec.led32 or sec.yon_testi):
+        if not (sec.ayar or sec.led32 or sec.yon_testi or sec.yedek or sec.tasi):
             print("Sürüm", bilgi.get("fw", "için --ayar ile PIN gir."))
             return
         if not ayar or not komut:
@@ -65,12 +73,22 @@ async def calistir(sec):
             raise SystemExit("PIN 4–8 rakam olmalı.")
         await gonder(komut, b"PIN:" + pin.encode(), b"OK:PIN")
         del pin
-        a = alanlar(await bag.read_gatt_char(ayar))
+        async def oku():
+            return alanlar(await bag.read_gatt_char(ayar))
+
+        async def yaz(veri):
+            await gonder(ayar, veri, b"OK:AYAR")
+
+        a = await oku()
+        if sec.yedek:
+            return gecis.yedekle(sec.yedek, cihaz.address, a)
+        if sec.tasi:
+            return await gecis.tasi(sec.tasi, cihaz.address, a, yaz, oku)
         if a.get("led") not in {str(n) for n in range(8, 65, 8)}:
             raise SystemExit("LED ayarı okunamadı.")
         if sec.led32 and a["led"] != "32":
-            await gonder(ayar, b"led=32", b"OK:AYAR")
-            a = alanlar(await bag.read_gatt_char(ayar))
+            await yaz(b"led=32")
+            a = await oku()
             if a.get("led") != "32":
                 raise SystemExit("32 LED doğrulanamadı. Yön testi yapılmadı.")
         print("Sürüm", a.get("fw", "—"), "· LED", a["led"], "· Efekt", a.get("ef", "—"),
@@ -81,16 +99,32 @@ async def calistir(sec):
             print("4 saniye boyunca her çubuğun altı yeşil, üstü kırmızı olmalı.")
 
 
-if __name__ == "__main__":
+def secenekleri_oku(argv=None):
     parser = argparse.ArgumentParser(description="Tek Pardon lambasını bul ve durumunu oku.",
                                      allow_abbrev=False)
     parser.add_argument("--ayar", action="store_true", help="PIN ile ayarları ve sürümü oku")
     parser.add_argument("--led32", action="store_true", help="PIN ile 32 LED ayarla ve doğrula")
     parser.add_argument("--yon-testi", action="store_true", help="PIN ile çubuk yönlerini test et")
-    logging.disable(logging.CRITICAL)  # Bluetooth hata ayıklama kayıtlarına PIN yazılmasın.
-    secenekler, bilinmeyen = parser.parse_known_args()
+    gecis_grubu = parser.add_mutually_exclusive_group()
+    gecis_grubu.add_argument("--yedek", type=Path, metavar="DOSYA",
+                             help="4.3.3-idf ortak ayarlarını yeni bir .pardon.json dosyasına yaz")
+    gecis_grubu.add_argument("--tasi", type=Path, metavar="DOSYA",
+                             help="Aynı lambada rc4/rc5 üzerine onayla taşı (.pardon.json)")
+    secenekler, bilinmeyen = parser.parse_known_args(argv)
     if bilinmeyen:
         parser.error("Bilinmeyen seçenek. PIN yalnızca gizli giriş ekranına yazılabilir.")
+    yol = secenekler.yedek or secenekler.tasi
+    if yol:
+        if secenekler.ayar or secenekler.led32 or secenekler.yon_testi:
+            parser.error("--yedek ve --tasi tek başına kullanılır.")
+        if not yol.name.endswith(".pardon.json"):
+            parser.error("Dosya adı .pardon.json ile bitmeli.")
+    return secenekler
+
+
+if __name__ == "__main__":
+    logging.disable(logging.CRITICAL)  # Bluetooth hata ayıklama kayıtlarına PIN yazılmasın.
+    secenekler = secenekleri_oku()
     try:
         asyncio.run(calistir(secenekler))
     except (KeyboardInterrupt, EOFError, getpass.GetPassWarning):

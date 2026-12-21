@@ -2,7 +2,7 @@
 
 [Ayar sayfasını aç](https://biskineremir.github.io/pardon-ayar/) · [ESP32-C3 kaynak kodu](firmware/) · [Mac ve Linux için denetim aracı](tools/lamba.py)
 
-Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc4 bir test sürümüdür.** Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
+Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc5 kartta denenmemiş bir test sürümüdür.** Son kart kontrolü rc4 üzerinde yapıldı. [Ortak geliştirme kaydı ve BLE komutları](AGENTS.md) iki geliştirici için güncel durumu özetler. Mevcut cihazın 4.x yazılımıyla aynı BLE servislerini ve komutlarını kullanmak üzere sıfırdan yazıldı. Gerçek kart sonuçları ve ilk kurulum koşulları [donanım notlarında](firmware/README.md) yer alır.
 
 | Dizin | İçerik |
 | --- | --- |
@@ -15,7 +15,7 @@ Bu depoda ayar sayfası ve ESP32-C3 için yeni bir yazılım bulunur. **5.0.0-rc
 ## Bağlantı ve ışık ayarları
 
 - **4.3.3-idf** açılış ve çevirme hareketinden sonra 3 dakika görünür. Güncelleme dışında, son Bluetooth yazmasından 10 dakika sonra boş bağlantıyı kesebilir. Arayüz 9. dakikada uyarır.
-- **5.0.0-rc2, rc3 ve rc4** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
+- **5.0.0-rc2, rc3, rc4 ve rc5** açılış, çevirme hareketi ve bağlantı kesilmesinden sonra 15 dakika görünür. İstasyonda veya uyku modunda görünür kalır. Aktif bağlantıya süre sınırı koymaz.
 - **Ambiyans → Işığı yumuşat** yalnızca destekleyen lambalarda görünür. Ayar cihaza özeldir. Sahne bağlantısı, kayıt ve geri alma bu değeri değiştirmez.
 - **Pil ölçümü** yeni kurulumda kapalıdır. Donanımda ölçüm devresi yoksa kapalı tut.
 
@@ -58,10 +58,28 @@ uv run --python 3.12 --with bleak python tools/lamba.py --led32 --yon-testi
 
 İlk komut yalnız durum ve kanal bilgilerini okur. İkincisi PIN doğrulamasıyla ayarları okur. Üçüncüsü gerekirse 32 LED ayarını kalıcı yazar, geri okur ve yön testini ister. Hedef kesin olarak belirlenemiyorsa işlem durur. PIN komut satırına eklenmez.
 
+### 4.3.3-idf ayarlarını taşıma
+
+1. Lamba hâlâ **4.3.3-idf** çalıştırırken yalnız hedef lambayı görünür yap. Aynı bilgisayarda yeni bir kişisel dosyaya yedek al.
+
+   ```sh
+   uv run --python 3.12 --with bleak python tools/lamba.py --yedek ~/masa.pardon.json
+   ```
+
+2. Ayrı bir işlemle rc4 veya rc5 kurulduktan sonra aynı bilgisayarda ve aynı lambada aşağıdaki komutla değişecek değerleri incele. Devam etmek için terminalde `TASI` yaz. Tek ayar yazmasından sonra geri okunan değerler karşılaştırılır.
+
+   ```sh
+   uv run --python 3.12 --with bleak python tools/lamba.py --tasi ~/masa.pardon.json
+   ```
+
+Kapsam masa adı, renk ve parlaklıklar, efekt ve hız, ses, çağrı süreleri, LED sayısı ve eski dizilim seçimidir. Eski dizilime dönmek bağımsız yön seçimini devreden çıkarır. Yeni yön maskesi ve renk kalibrasyonları silinmez. Sonunda çubuk yönlerini kontrol et ve dik, sabit lambada sensörü kalibre et.
+
+PIN, pil ölçümü, pil katsayısı ve sensör ekseni taşınmaz. Bu araç eski NVS'yi okumaz. Geçiş öncesi yedek yoksa eski ayarları geri getiremez. Kimlik değişmişse işlem durur. Bluetooth kimliği özeti yanlış cihaza yazmayı önlemeye yardım eder. Yalnız kendi güvenilir yedeğini kullan ve dosyayı paylaşma. Gerçek 4.3.3-idf → rc5 geçişi henüz denenmedi.
+
 ## Birlikte geliştirme
 
-1. İşe başlamadan önce `git status -sb` ve `git fetch origin` çalıştır. `git log --oneline --decorate --graph -15 --all` ile son değişiklikleri oku. Özellikle panel ile firmware arasındaki komutları etkileyen commit’lerin açıklamalarını incele.
-2. Yeni panel işini güncel `origin/main` üzerinden aç. ESP32 kaynakları henüz ana dala geçmediyse ilgili firmware dalını temel al. Başka birinin açık değişikliklerini koru. Temiz ve yalnız geride kalmış dalı `git pull --ff-only` ile güncelle.
+1. İşe `git fetch origin && git status -sb` ile başla. Çalışma dalını kontrol et ve `git pull --ff-only` ile güncelle. [Ortak notu](AGENTS.md) oku. `git log --oneline --decorate --graph -15 --all` ile son değişiklikleri oku. Özellikle panel ile firmware arasındaki komutları etkileyen commit’lerin açıklamalarını incele.
+2. Yeni panel işini güncel `origin/main` üzerinden aç. PR #1 birleşene kadar firmware değişikliklerini `duzeltme/ble-led` dalında yap. Başka birinin açık değişikliklerini koru.
 3. İlgili testleri çalıştır. Biten her işi ayrı commit’e al. Başlıkta değişen davranışı, açıklamada nedenini, test sonucunu ve varsa kartta kalan işi yaz. Örneğin bir Bluetooth değişikliğinde hangi sürümlerin gerçekten denendiğini belirt.
 4. Göndermeden önce yeniden `git fetch origin` çalıştır. İki tarafta da değişiklik varsa farkları incele, uyumlu değişiklikleri birleştir ve testleri tekrarla. Ortak dalın geçmişini zorla değiştirme. İlgili dalı gönder ve uzak dalda commit’i doğrula.
 
@@ -69,13 +87,17 @@ Bir geliştiricinin paylaştığı dalı görmek için `git fetch origin` sonras
 
 ## Geliştirme ve test
 
-Her işi ayrı bir dalda tut. Canlı arayüz `main` dalından yayımlanır. Üretim için birleştirmeden önce [donanım kontrol listesini](firmware/README.md) tamamla.
+Canlı arayüz `main` dalından yayımlanır. Üretim için birleştirmeden önce [donanım kontrol listesini](firmware/README.md) tamamla.
 
 ```sh
 npm install --no-save --package-lock=false playwright-core@1.66.1
 node --test test/ble.test.cjs
+python3.12 -m unittest discover -s tools
 c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_light/test_main.cpp -o /tmp/pardon-light-test
 /tmp/pardon-light-test
+c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_dns/test_main.cpp -o /tmp/pardon-dns-test
+/tmp/pardon-dns-test
+(cd firmware && pio run -e pardon_c3 && python3 -m unittest discover -s test)
 ```
 
 Chrome kurulu olmalı veya `CHROMIUM_PATH` tanımlanmalı. Tam boyutlu yerel imajı taklit Bluetooth bağlantısında sınamak için `LAMP_OTA_BIN` ortam değişkenine uygulama dosyasının yolunu ver. Test sırasında dosya yerel tarayıcı içinde kalır.
