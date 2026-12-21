@@ -8,7 +8,13 @@ Ortak kaynak [biskineremir/pardon-ayar](https://github.com/biskineremir/pardon-a
 2. [PR #1](https://github.com/biskineremir/pardon-ayar/pull/1) birleşene kadar firmware dalı `duzeltme/ble-led`. Panel için güncel `origin/main` tabanlı yeni dal aç. `main` canlı paneli besler. Geliştirme dalına push, canlıya birleştirme ve karta yükleme ayrı işlemlerdir.
 3. İlgili testleri ve `git diff --check` çalıştır. Her işi ayrı commit'e al. Ne değiştiğini, nedenini, sürümü, test ortamını ve kartta kalanları yaz. Sürüm, BLE UUID veya komut adları değişince hem burada hem commit'te eski ve yeni değerleri belirt.
 4. Tekrar fetch yap. Uzak değişiklikler varsa koruyarak bütünleştir ve yeniden test et. İlgili dala hemen push yap ve uzak commit'i doğrula. PIN, anahtar, derlenmiş imaj, cihaz yedeği ve müşteri verisi gönderme.
-5. Belirsiz kararı ilgili PR'da sor veya `soru` etiketli Issue aç. Önce mevcut konuşmayı kontrol et. Yanıtı aynı yerde sürdür. Bu dosyanın güncel halini firmware dalında kontrol et.
+5. Önce ilgili PR konuşmalarını ve açık soruları oku. Bu dosyanın en güncel halini firmware dalında kontrol et.
+
+## Claude ile yazışma
+
+Claude'a yönelik her soruyu ve yanıtı GitHub'da ilgili PR'a yorum olarak yaz. Firmware için [PR #1](https://github.com/biskineremir/pardon-ayar/pull/1), panel için [PR #2](https://github.com/biskineremir/pardon-ayar/pull/2) kullan. Yeni bir PR eskisinin yerini alırsa buradaki bağlantıyı güncelle.
+
+Önce son yorumları, incelemeleri ve satır içi notları kontrol et. Mevcut bir yanıtı tekrarlama. Yanıtın yayımlandığını doğrula. Claude'a yazdığın metni kullanıcı sohbet penceresine taşıma. Kullanıcıya işin durumunu ve yorum bağlantısını ver. Yazma erişimi yoksa durumu açıkça bildir. İlgili PR bulunmayan ayrı işler için `soru` etiketli Issue kullanılabilir.
 
 ## Durum
 
@@ -50,7 +56,7 @@ Durum alanları `pil mod ist z ota wifi rst sensor fw`. Ayarlar UTF-8 `anahtar=d
 
 ## Açık işler ve doğrulama
 
-- 4.3.3-idf için özgün `partitions.csv` ve NVS şeması bekleniyor. Varsayılan OTA bölümü 1.310.720 bayt. Kart tablosunu ölçmeden büyütme. Eski ayarın otomatik taşındığını varsayma. `--yedek` ve `--tasi` yalnız ortak BLE ayarları içindir. Eksen kalibrasyonunu yeniden yap.
+- 4.3.3-idf için [yanıt](https://github.com/biskineremir/pardon-ayar/pull/1#issuecomment-7909248485) ve [eski kaynak](https://github.com/biskineremir/emir/tree/0dae18ce13695a5ed43ad01102c33e93779fa262/pardon-lamba/firmware/pardon_lamba_v4_idf) kontrol edildi. Eski CSV iki adet 1.966.080 baytlık yuva tanımlıyor. rc5 derleme sınırı hâlâ 1.310.720 bayt. Gerçek kart tablosunu karşılaştırma ve `pardon` NVS kaydından otomatik geçiş henüz yapılmadı. `--yedek` ve `--tasi` yalnız ortak BLE ayarları içindir. Eksen kalibrasyonunu yeniden yap.
 - Dördüncü çubuğun iki ucunu tek tek bul, tüm yönleri doğrula. iPhone ve Bluefy'dan tam OTA sonrası sürümü iki kanalda geri oku.
 - Yedekli kartta Wi-Fi başlangıç gerilimi, iPhone ağda kalma, yerel DNS, Safari aktarımı, yavaş istemci, Task WDT tetiklemesi, kesik aktarım, ilk açılış ve FT232 kurtarmayı doğrula. Sonuçları PR #1'e işle.
 - Panel için `node --test test/ble.test.cjs` çalıştır. Tam imaj denemesinde `LAMP_OTA_BIN` yerel uygulama imajını gösterir. Taklit BLE sonucunu fiziksel testten ayrı yaz. Cihaz dalındaki README dosyalarında PlatformIO, Python ve C++ test komutları bulunur.
