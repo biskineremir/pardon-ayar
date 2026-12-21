@@ -84,10 +84,12 @@ async def calistir(sec):
             return gecis.yedekle(sec.yedek, cihaz.address, a)
         if sec.tasi:
             return await gecis.tasi(sec.tasi, cihaz.address, a, yaz, oku)
-        if a.get("led") not in {str(n) for n in range(8, 65, 8)}:
+        # rc6 halka düzeninde 8-24 arası 4'ün katları da geçerlidir.
+        if a.get("led") not in {str(n) for n in range(8, 65, 4)}:
             raise SystemExit("LED ayarı okunamadı.")
         if sec.led32 and a["led"] != "32":
-            await yaz(b"led=32")
+            # Halkadan çubuğa dönerken düzen ve sayı birlikte gönderilmeli.
+            await yaz(b"led=32;dz=3" if a.get("dz") in {"4", "5"} else b"led=32")
             a = await oku()
             if a.get("led") != "32":
                 raise SystemExit("32 LED doğrulanamadı. Yön testi yapılmadı.")

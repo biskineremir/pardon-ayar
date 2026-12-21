@@ -7,7 +7,7 @@ import re
 import sys
 
 KAYNAK = "4.3.3-idf"
-HEDEFLER = {"5.0.0-rc4", "5.0.0-rc5"}
+HEDEFLER = {"5.0.0-rc4", "5.0.0-rc5", "5.0.0-rc6"}
 
 # firmware/include/LampConfig.h • Config::field. Yeni alanlar kendiliğinden eklenmez.
 ARALIK = {

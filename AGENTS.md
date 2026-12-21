@@ -56,11 +56,14 @@ Durum alanları `pil mod ist z ota wifi rst sensor fw`. Ayarlar UTF-8 `anahtar=d
 |---|---|
 | `sr sg sb sp`, `kp` | RGB ve ambiyans parlaklığı 0–255, çağrı parlaklığı 10–255 |
 | `ses po`, `onay`, `gec` | Ses ve pil ölçümü 0/1, onay 500–5000 ms (100 adım), hızlanma 30–1800 sn (30 adım) |
-| `led ef eh dz ym df` | LED 8–64 (8 adım), efekt 0–6, hız 1–10, dizilim 0–3, yön maskesi 0–255, yumuşatma 0–100 |
+| `led ef eh dz ym df` | Efekt 0–6, hız 1–10, yön maskesi 0–255, yumuşatma 0–100. `dz` 0–3 çubuk, 4 tek halka, 5 iki eş halka (rc6). `led` çubukta 8–64 (8 adım), halkada 8–24 (4 adım). `led` ve `dz` birlikte doğrulanır, halkaya geçişte tek yazmada `led=12;dz=4` gönder. |
+| `gb` | rc6. Yaklaşık LED akım sınırı mA, 120–960 (10 adım), varsayılan 240 (= eski sabit 3072 RGB bütçesi). Eski sürümler alanı göndermez. |
 | `wb bt px` | 48, 16, 8 onaltılık karakter. Sırayla çubuk RGB yüzdeleri, mavi-yeşil aktarım oranı ve tek LED adresi + RGB yüzdeleri |
 | `ad pin fw` | Masa adı 1–20 UTF-8 baytı, ayraç veya kontrol karakteri içermez. PIN yalnız yazılır, 4–8 rakam. Sürüm yalnız okunur. |
 
 ## Açık işler ve doğrulama
+
+- **12'li halka (rc6, Claude, `claude/halka-12` → PR #1 dalı).** `dz=4/5`, `gb` ve `cfg5` ek kaydı eklendi. Halka seçiliyken `cfg4`'e eski sürümlerin kabul ettiği çubuk karşılığı (12 → 16 LED, `dz=0`) yazılır. rc5'e dönüş açılışı durdurmaz. Host testleri ve PlatformIO derlemesi geçti. Kartta denenmedi. Panel desteği ayrı dalda.
 
 - 4.3.3-idf için [yanıt](https://github.com/biskineremir/pardon-ayar/pull/1#issuecomment-7909248485) ve [eski kaynak](https://github.com/biskineremir/emir/tree/0dae18ce13695a5ed43ad01102c33e93779fa262/pardon-lamba/firmware/pardon_lamba_v4_idf) kontrol edildi. Eski CSV iki adet 1.966.080 baytlık yuva tanımlıyor. rc5 derleme sınırı hâlâ 1.310.720 bayt. Gerçek kart tablosunu karşılaştırma ve `pardon` NVS kaydından otomatik geçiş henüz yapılmadı. `--yedek` ve `--tasi` yalnız ortak BLE ayarları içindir. Eksen kalibrasyonunu yeniden yap.
 - Dördüncü çubuğun iki ucunu tek tek bul, tüm yönleri doğrula. iPhone ve Bluefy'dan tam OTA sonrası sürümü iki kanalda geri oku.

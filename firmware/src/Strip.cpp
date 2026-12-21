@@ -22,10 +22,10 @@ bool stripBegin() {
     return spi_bus_add_device(SPI2_HOST, &dev, &strip)==ESP_OK;
 }
 
-bool stripSend(const Rgb* pixels, uint8_t count) {
+bool stripSend(const Rgb* pixels, uint8_t count, unsigned budget) {
     // Sayı azaltılınca önce eski çubuğun kalan kısmını bir kez söndür.
     static uint8_t onceki = 64;
-    size_t n = encode(pixels, count > onceki ? count : onceki, data);
+    size_t n = encode(pixels, count > onceki ? count : onceki, data, budget);
     if (!n) return false;
     spi_transaction_t tx{};
     tx.length = n * 8;

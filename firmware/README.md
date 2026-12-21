@@ -21,6 +21,17 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
 
 **Sıradaki donanım kontrolü** · Dördüncü çubuğun yönünü, o çubuğun ilk ve son LED’ini ayrı ayrı yakarak doğrula. Wi-Fi aktarımı ve iPhone üzerinden rc4 güncellemesi bu Bluetooth denemeleriyle doğrulanmış sayılmaz.
 
+## rc6 adayı: 12'li halka
+
+Ürün tabanda 12'li WS2812 halka kullanacak. Veri hattı yine GPIO10. Halka, ışığı opal tüpün içine verir.
+
+- **Düzen** · `dz=4` tek çevreli halka, `dz=5` aynı deseni yakan iki eş halkadır. Halkada çubuk yönü (`ym`) ve yumuşatma (`df`) saklanır ama uygulanmaz. `led` halkada 8–24 arası 4'ün katıdır. Ayar metni tüm alanlar okunduktan sonra doğrulanır. Bu yüzden düzen değişirken `led` ve `dz` aynı yazmada gönderilir.
+- **Efektler** · Düz, mum, nefes ve pırıltı değişmez. Degrade çevre boyunca kesintisiz sıcak bir geçiştir. Dönen dalga halkanın etrafında döner. Yukarı akış halkada dolaşan dar bir ışık bandıdır. Yön testinde ilk LED yeşil, çevrenin son LED'i kırmızıdır. Yan yana durdukları için dönüş yönü görülür.
+- **Renk dengesi** · Tek halkada bütün LED'ler 1. grubun `wb/bt` değerini kullanır. İki eş halkada her halka bir gruptur. `WB_BUL:1` tek halkanın tamamını yakar. `px` fiziksel adresle aynen çalışır.
+- **Güç sınırı** · `gb` yaklaşık LED akımıdır (mA). Kanal başına tam değer yaklaşık 20 mA kabul edilir: `bütçe = gb × 64 / 5`. Varsayılan 240, eski sabit 3072 bütçesidir. Bu bütçede 12 LED tam beyaz kanal başına 85'te kalır. `gb=720` 12 LED'i sınırlamaz. Değer gerçek akımı ölçmez. Pil, besleme ve ısınma ölçülerek belirlenmeli.
+- **Kayıt ve geri dönüş** · `cfg4` 104 bayt olarak kalır. Halka düzeni, LED sayısı ve `gb` 12 baytlık `cfg5` ek kaydındadır. Halka seçiliyken `cfg4`'e eski sürümlerin kabul ettiği çubuk karşılığı yazılır (12 → 16 LED, `dz=0`). `cfg5`, yazıldığı andaki `cfg4` baytlarının FNV-1a özetini taşır. rc5'e dönülürse lamba 16 LED çubuk ayarıyla açılır. Eski sürüm bir ayar değiştirirse özet tutmaz ve rc6 halka ekini yok sayar.
+- **VARSAYILAN** · LED sayısı, düzen, çubuk yönleri ve `gb` artık donanım ayarı sayılır ve korunur.
+
 ## rc5 ile değişenler
 
 4.x'in kaynak kodu ilk geliştirmede mevcut değildi. 5.x, aynı BLE sözleşmesine uyum için PlatformIO üzerinde Arduino-ESP32 ve NimBLE ile yeniden yazıldı. Bu seçim 4.x'ten bir kaynak taşıması gerektirmedi. ESP-IDF'nin OTA, SPI, Wi-Fi güç yönetimi ve görev bekçisi API'leri doğrudan kullanılıyor. rc4 ile rc5 arasında BLE UUID'leri, komutlar ve kayıt düzeni aynıdır.

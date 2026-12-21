@@ -18,28 +18,44 @@ inline void channel(uint8_t value, uint8_t* out) {
     out[2] = bits;
 }
 
+// Varsayılan toplam RGB bütçesi. Ayardaki gb=240 bu değere karşılık gelir.
 constexpr unsigned kBudget = 32u * 96u;
+
+// Renk dengesi grubu: çubukta 8 LED, tek halkada tümü, eş halkalarda her halka.
+inline unsigned balanceGroup(const LightConfig& c, unsigned i) {
+    if (c.layout == kRingLayout) return 0;
+    if (c.layout == kTwinRingLayout) { const unsigned s = ringSize(c); return s ? i / s : 0; }
+    return i / 8;
+}
+
+inline unsigned balanceGroups(const LightConfig& c) {
+    if (c.layout == kRingLayout) return c.count ? 1 : 0;
+    if (c.layout == kTwinRingLayout) return c.count ? 2 : 0;
+    return c.count / 8;
+}
 
 // Tepe ışığı için izin verilen aralığı kaydırıcının tamamına yay.
 // Degrade için sekiz basamağın ortalama kanal toplamının iki katı 807.
-inline uint8_t sceneLevel(const LightConfig& c) {
+// Halkadaki üçgen degradenin ortalaması da aynı değere çok yakındır.
+inline uint8_t sceneLevel(const LightConfig& c, unsigned budget = kBudget) {
     const unsigned peak = c.count * (c.effect==2 ? 807u : 2u*(c.color.r+c.color.g+c.color.b));
-    if (peak <= 2*kBudget) return c.brightness;
-    return detail::scale(c.brightness, uint8_t(kBudget*510u/peak));
+    if (peak <= 2*budget) return c.brightness;
+    return detail::scale(c.brightness, uint8_t(budget*510u/peak));
 }
 
-inline unsigned frameDivisor(const Rgb* pixels, size_t count) {
+inline unsigned frameDivisor(const Rgb* pixels, size_t count, unsigned budget = kBudget) {
     unsigned sum = 0;
     for (size_t i=0; i<count; ++i) sum += pixels[i].r + pixels[i].g + pixels[i].b;
-    return sum > kBudget ? sum : kBudget;
+    return sum > budget ? sum : budget;
 }
 
 // Sıralama önemlidir. Önce yumuşatma, sonra güç sınırı, mavi ton
 // düzeltmesi ve en son kanal kazançları. Bir çubuk kısıldığında
 // diğerlerine ayrılan güç artmaz.
 inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
-                        uint8_t diffusion, const BarBalance& wb, uint8_t test) {
-    if (mode == Mode::Normal) light.brightness = sceneLevel(light);
+                        uint8_t diffusion, const BarBalance& wb, uint8_t test,
+                        unsigned budget = kBudget) {
+    if (mode == Mode::Normal) light.brightness = sceneLevel(light, budget);
     render(frame, light, mode, now);
     if (mode != Mode::Normal) return;
     const unsigned n = light.count > 64 ? 64 : light.count;
@@ -52,23 +68,24 @@ inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
         return;
     } else if (test <= 8) {
         for (unsigned i=0; i<n; ++i)
-            frame[i] = i/8+1 == test ? Rgb{0,0,32} : Rgb{0,0,0};
+            frame[i] = balanceGroup(light,i)+1 == test ? Rgb{0,0,32} : Rgb{0,0,0};
         return;
     } else {
         const Rgb color = test == kRawBlue || test == kBalancedBlue ? Rgb{0,0,32} : Rgb{24,24,24};
         for (unsigned i=0; i<n; ++i) frame[i] = color;
         if (test == kNeutralWhite || test == kRawBlue) return;
     }
-    const unsigned divisor = frameDivisor(frame, n);
+    const unsigned divisor = frameDivisor(frame, n, budget);
     auto corrected = [](unsigned value, unsigned gain) -> uint8_t {
         return (value*gain+50)/100;
     };
     for (unsigned i=0; i<n; ++i) {
-        const uint8_t* gain = wb.gain + (i/8)*3;
+        const unsigned group = balanceGroup(light, i);
+        const uint8_t* gain = wb.gain + group*3;
         Rgb& p = frame[i];
-        const unsigned r=p.r*kBudget/divisor, g=p.g*kBudget/divisor, b=p.b*kBudget/divisor;
+        const unsigned r=p.r*budget/divisor, g=p.g*budget/divisor, b=p.b*budget/divisor;
         // Yalnız yeşile sığan miktarı maviden düş. Toplam değişmesin.
-        unsigned transfer=(b*wb.blueToGreen[i/8]+50)/100;
+        unsigned transfer=(b*wb.blueToGreen[group]+50)/100;
         if (transfer > 255-g) transfer = 255-g;
         p = {corrected(r,gain[0]), corrected(g+transfer,gain[1]), corrected(b-transfer,gain[2])};
     }
@@ -83,10 +100,10 @@ inline void renderScene(Rgb* frame, LightConfig light, Mode mode, uint32_t now,
 
 // Bir karenin tüm noktaları için aynı ölçeği uygula. Başlangıçta toplam yükü sınırla.
 // Bu yazılımsal sınır besleme devresinin akım korumasının yerini tutmaz.
-inline size_t encode(const Rgb* pixels, size_t count, uint8_t (&data)[kFrameSize]) {
+inline size_t encode(const Rgb* pixels, size_t count, uint8_t (&data)[kFrameSize],
+                     unsigned budget = kBudget) {
     if (!count || count > 64) return 0;
-    constexpr unsigned budget = kBudget;
-    const unsigned divisor = frameDivisor(pixels, count);
+    const unsigned divisor = frameDivisor(pixels, count, budget);
     memset(data, 0, kResetBytes);
     size_t offset = kResetBytes;
     for (size_t i=0; i<count; ++i) {

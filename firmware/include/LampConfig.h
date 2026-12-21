@@ -20,9 +20,23 @@ struct Config {
     float batteryFactor = 1.0f;
     Vector axis{0,0,1};
     BarBalance balance;
+    // cfg4 kaydının dışında, cfg5 ek kaydında saklanır. Eski sürümler bu
+    // alanı görmez. 240, önceki sabit RGB bütçesine (32*96) karşılık gelir.
+    uint16_t power = 240;
+
+    static constexpr uint16_t kPowerDefault = 240, kPowerMin = 120, kPowerMax = 960;
+
+    // Yaklaşık LED akımı mA cinsinden. Kanal başına tam değer ~20 mA kabul edilir.
+    unsigned budget() const { return unsigned(power) * 64u / 5u; }
+
+    bool valid() const {
+        return validLight(light.count, light.layout) && power >= kPowerMin && power <= kPowerMax;
+    }
 
     String settings() const {
-        char buffer[241]; // En uzun yanıt 222 bayt. GATT sınırı 240 bayt.
+        // Gerçek en uzun yanıt 229 bayt, GATT sınırı 240. Tampon, derleyicinin
+        // alan genişliği üst sınırı hesabına yer bırakır.
+        char buffer[256];
         char wb[BarBalance::hexLength+1];
         char bt[BarBalance::tintLength+1];
         char px[BarBalance::pixelLength+1];
@@ -30,9 +44,9 @@ struct Config {
         BarBalance::format(balance.blueToGreen,bt);
         BarBalance::format(balance.pixel,px);
         snprintf(buffer, sizeof(buffer),
-            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s;wb=%s;bt=%s;px=%s",
+            "sr=%u;sg=%u;sb=%u;sp=%u;kp=%u;ses=%u;onay=%u;gec=%u;led=%u;po=%u;ef=%u;eh=%u;dz=%u;ym=%u;df=%u;ad=%s;fw=%s;wb=%s;bt=%s;px=%s;gb=%u",
             light.color.r,light.color.g,light.color.b,light.brightness,light.callBrightness,
-            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION,wb,bt,px);
+            sound,confirmMs,fastSeconds,light.count,measure,light.effect,light.speed,light.layout,light.reversed,diffusion,name,LAMP_VERSION,wb,bt,px,power);
         return String(buffer);
     }
 
@@ -46,7 +60,9 @@ struct Config {
             if (end < 0) break;
             start = end+1;
         }
-        return true;
+        // LED sayısı ve düzen birbirine bağlı. Tüm alanlar okunduktan sonra
+        // birlikte doğrula: halkaya geçerken led=12;dz=4 tek yazmada gelmeli.
+        return valid();
     }
 
     bool field(const String& key, const String& val) {
@@ -69,33 +85,53 @@ struct Config {
         else if (key == "sb" && v<=255) light.color.b=v;
         else if (key == "sp" && v<=255) light.brightness=v;
         else if (key == "kp" && v>=10 && v<=255) light.callBrightness=v;
-        else if (key == "led" && v>=8 && v<=64 && v%8==0) light.count=v;
+        else if (key == "led" && v>=8 && v<=64 && v%4==0) light.count=v;
         else if (key == "ef" && v<=6) light.effect=v;
         else if (key == "eh" && v>=1 && v<=10) light.speed=v;
-        else if (key == "dz" && v<=3) light.layout=v;
+        else if (key == "dz" && v<=kTwinRingLayout) light.layout=v;
         else if (key == "ym" && v<=255) light.reversed=v;
         else if (key == "df" && v<=100) diffusion=v;
         else if (key == "onay" && v>=500 && v<=5000 && v%100==0) confirmMs=v;
         else if (key == "gec" && v>=30 && v<=1800 && v%30==0) fastSeconds=v;
         else if (key == "ses" && v<=1) sound=v;
         else if (key == "po" && v<=1) measure=v;
+        else if (key == "gb" && v>=kPowerMin && v<=kPowerMax && v%10==0) power=v;
         else return false;
         return true;
     }
 };
 
-// Geri dönüş için cfg ve cfg3 korunur. Tüm yeni ayarlar cfg4'e yazılır.
+// Geri dönüş için cfg ve cfg3 korunur. Ortak ayarlar cfg4'e yazılır.
+// Halka düzeni ve güç bütçesi rc5 ve öncesinin tanımadığı cfg5 ek kaydındadır.
+// Halka seçiliyken cfg4'e eski sürümlerin kabul ettiği çubuk karşılığı
+// yazılır. cfg5, yazıldığı andaki cfg4 baytlarının özetini taşır. Eski bir
+// sürüm cfg4'ü değiştirirse özet tutmaz ve cfg5 yok sayılır.
+struct ConfigExtra {
+    uint8_t version = 1, layout = 0, count = 0, reserved = 0;
+    uint16_t power = Config::kPowerDefault, reserved2 = 0;
+    uint32_t link = 0;
+};
+static_assert(sizeof(ConfigExtra) == 12, "cfg5 layout");
+
 class Storage {
     Preferences nvs;
+    static constexpr size_t kStored = 104;  // cfg4 yalnız power alanından önceki baytlardır.
+
+    static uint32_t digest(const Config& c) {
+        const uint8_t* p = reinterpret_cast<const uint8_t*>(&c);
+        uint32_t h = 2166136261u;
+        for (size_t i=0; i<kStored; ++i) { h ^= p[i]; h *= 16777619u; }
+        return h;
+    }
 public:
     bool load(Config& c) {
         if (!nvs.begin("pardon_v5",false)) return false;
         constexpr size_t v2 = offsetof(Config,balance);
         constexpr size_t v3 = v2 + offsetof(BarBalance,pixel);
         static_assert(offsetof(Config,batteryFactor)==52 && v2==68 && v3==100 &&
-                      sizeof(Config)==104, "NVS layout");
+                      offsetof(Config,power)==kStored, "NVS layout");
         const char* key = "cfg4";
-        size_t size = sizeof(c);
+        size_t size = kStored;
         if (!nvs.isKey(key)) {
             if (nvs.isKey("cfg3")) { key="cfg3"; size=v3; }
             else if (nvs.isKey("cfg")) { key="cfg"; size=v2; }
@@ -103,6 +139,7 @@ public:
         }
         // Eksik ya da bozuk yeni kayıtta eski PIN'e sessizce dönme.
         if (nvs.getBytesLength(key)!=size || nvs.getBytes(key,&c,size)!=size) return false;
+        const uint32_t loaded = size==kStored ? digest(c) : 0;
         if (size==v2) {
             if (c.schema!=1 && c.schema!=2) return false;
             if (c.schema==1) c.diffusion=0;
@@ -114,9 +151,34 @@ public:
             memcpy(c.balance.pixel,neutral.pixel,sizeof(neutral.pixel));
             c.schema=4;
         }
-        return c.schema==4 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 && c.light.count &&
-               c.light.count<=64 && c.light.count%8==0 && c.light.layout<=3;
+        c.power = Config::kPowerDefault;
+        if (!(c.schema==4 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 &&
+              c.light.layout<=3 && c.valid())) return false;
+        ConfigExtra extra;
+        if (size==kStored && nvs.isKey("cfg5") && nvs.getBytesLength("cfg5")==sizeof(extra) &&
+            nvs.getBytes("cfg5",&extra,sizeof(extra))==sizeof(extra) && extra.version==1 &&
+            extra.link==loaded) {
+            Config next = c;
+            next.light.layout = extra.layout;
+            next.light.count = extra.count;
+            next.power = extra.power;
+            if (next.valid()) c = next;  // Geçersiz ek kayıt ortak ayarları bozmaz.
+        }
+        return true;
     }
-    bool save(const Config& c) { return nvs.putBytes("cfg4",&c,sizeof(c)) == sizeof(c); }
+    bool save(const Config& c) {
+        Config common = c;
+        if (ringLayout(c.light.layout)) {
+            common.light.layout = 0;
+            common.light.count = uint8_t((c.light.count + 7u) / 8u * 8u);
+        }
+        ConfigExtra extra;
+        extra.layout = c.light.layout;
+        extra.count = c.light.count;
+        extra.power = c.power;
+        extra.link = digest(common);
+        return nvs.putBytes("cfg4",&common,kStored) == kStored &&
+               nvs.putBytes("cfg5",&extra,sizeof(extra)) == sizeof(extra);
+    }
 };
 } // namespace lamp

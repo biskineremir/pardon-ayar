@@ -44,7 +44,27 @@ inline uint8_t flicker(uint32_t ticks) {
 
 }  // namespace detail
 
+// Düzen 4 tek çevreli halka, 5 aynı deseni yakan iki eş halkadır.
+// Halkalarda çubuk, yön ve yükseklik kavramı yoktur.
+constexpr uint8_t kRingLayout = 4, kTwinRingLayout = 5;
+
+inline bool ringLayout(uint8_t layout) { return layout >= kRingLayout; }
+
+// LED sayısı ile düzen birlikte doğrulanır. Çubuklarda 8'in katları,
+// halkalarda 8-24 arası 4'ün katları kabul edilir.
+inline bool validLight(uint8_t count, uint8_t layout) {
+    if (layout <= 3) return count >= 8 && count <= 64 && count % 8 == 0;
+    if (layout <= kTwinRingLayout) return count >= 8 && count <= 24 && count % 4 == 0;
+    return false;
+}
+
+// Bir halkadaki LED sayısı. İki eş halkada her biri toplamın yarısıdır.
+inline unsigned ringSize(const LightConfig& cfg) {
+    return cfg.layout == kTwinRingLayout ? cfg.count / 2u : cfg.count;
+}
+
 inline bool reversedBar(const LightConfig& cfg, unsigned bar) {
+    if (ringLayout(cfg.layout)) return false;
     return cfg.layout==2 || (cfg.layout==1 && bar%2) ||
         (cfg.layout==3 && ((cfg.reversed>>bar)&1u));
 }
@@ -53,7 +73,7 @@ inline bool reversedBar(const LightConfig& cfg, unsigned bar) {
 // Karşılıklı ışık farklarını azalt. Uçları aşırı sürmeden ortayı hafifçe kıs.
 // Düz bir renkte yatay bir boşluğu yalnız yazılımla doldurmak mümkün değildir.
 inline void soften(Rgb* frame, const LightConfig& cfg, uint8_t amount) {
-    if (!amount || !cfg.count || cfg.count>64 || cfg.count%8) return;
+    if (!amount || !cfg.count || cfg.count>64 || cfg.count%8 || ringLayout(cfg.layout)) return;
     const unsigned bars=cfg.count/8;
     const unsigned strength=amount>100 ? 100 : amount;
     const uint8_t taper[8]={0,7,14,18,18,14,7,0};
@@ -77,6 +97,48 @@ inline void soften(Rgb* frame, const LightConfig& cfg, uint8_t amount) {
         }
     }
 }
+
+namespace detail {
+// Halkada 0-255 arası açısal konum. Degrade çevrede kesintisiz olsun diye
+// üçgen biçimli bir sıcaklık eğrisi kullanır.
+inline uint8_t triangle(unsigned angle) {
+    angle &= 255u;
+    return static_cast<uint8_t>(angle < 128 ? angle * 2u : (255u - angle) * 2u);
+}
+
+inline Rgb ringPixel(const LightConfig& cfg, Mode mode, Rgb base, unsigned i,
+                     uint32_t phase, uint32_t ticks) {
+    const unsigned size = ringSize(cfg);
+    const unsigned k = size ? i % size : 0;
+    const unsigned angle = size ? k * 256u / size : 0;
+    if (mode == Mode::LayoutTest) {
+        // Veri girişindeki ilk LED yeşil, çevrenin son LED'i kırmızı. Yan yana
+        // durdukları için dönüş yönü tek bakışta görülür.
+        if (k == 0) return {0, 48, 0};
+        if (k + 1 == size) return {48, 0, 0};
+        return base;
+    }
+    if (mode != Mode::Normal) return base;
+    switch (cfg.effect) {
+        case 2:  // Degrade: çevre boyunca sıcak renk geçişi
+            return dim({255, static_cast<uint8_t>(68 + triangle(angle) * 161u / 254u), 0},
+                       cfg.brightness);
+        case 4:  // Dönen dalga: halka çevresinde tek dalga
+            return dim(base, 48 + scale(wave(phase - angle), 207));
+        case 5: {  // Dolaşan bant: dar bir ışık bandı halkada döner
+            const unsigned d = (angle - phase) & 255u;
+            const unsigned dist = d < 128 ? d : 256u - d;
+            const unsigned level = dist < 48 ? (48u - dist) * 255u / 48u : 0;
+            return dim(base, 32 + scale(static_cast<uint8_t>(level), 223));
+        }
+        case 6: {
+            const uint8_t v = flicker(ticks + i * 7919u);
+            return dim(base, 52 + scale(scale(v, v), 203));
+        }
+        default: return base;
+    }
+}
+}  // namespace detail
 
 // out her zaman 64 RGB piksel içerir. Zaman, bütün çubuklar için bir kez alınır.
 inline void render(Rgb* out, const LightConfig& cfg, Mode mode, uint32_t nowMs) {
@@ -104,6 +166,11 @@ inline void render(Rgb* out, const LightConfig& cfg, Mode mode, uint32_t nowMs) 
         case Mode::LayoutTest: break;
     }
 
+    if (ringLayout(cfg.layout)) {
+        for (unsigned i = 0; i < count; ++i) out[i] = detail::ringPixel(cfg, mode, base, i, phase, ticks);
+        for (unsigned i = count; i < 64; ++i) out[i] = off;
+        return;
+    }
     for (unsigned i = 0; i < count; ++i) {
         const unsigned bar = i / 8;
         // Özel düzende her bit bir çubuğa ait. En düşük bit veri girişindeki çubuktur.

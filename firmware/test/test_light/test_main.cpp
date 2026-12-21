@@ -457,6 +457,127 @@ static void pixelBalance() {
     }
 }
 
+static void ringLayouts() {
+    // Düzen ve LED sayısı birlikte doğrulanır.
+    assert(validLight(32, 3) && validLight(8, 0) && !validLight(12, 3));
+    assert(validLight(12, kRingLayout) && validLight(24, kTwinRingLayout));
+    assert(!validLight(28, kRingLayout) && !validLight(10, kRingLayout) && !validLight(12, 6));
+
+    LightConfig c = {{255, 98, 17}, 200, 96, 12, 0, 5, kRingLayout, 0};
+    Rgb frame[64];
+    // Düz renk, mum ve nefes halkada da tüm LED'lerde aynıdır.
+    for (uint8_t e : {0, 1, 3}) {
+        c.effect = e;
+        render(frame, c, Mode::Normal, 1234);
+        for (unsigned i = 1; i < 12; ++i) assert(same(frame[i], frame[0]));
+        for (unsigned i = 12; i < 64; ++i) assert(same(frame[i], off));
+    }
+    // Degrade çevrede kesintisiz: komşular arası fark küçük, ilk ve son LED de komşu.
+    c.effect = 2;
+    render(frame, c, Mode::Normal, 0);
+    for (unsigned i = 0; i < 12; ++i) {
+        const Rgb a = frame[i], b = frame[(i + 1) % 12];
+        assert(a.b == 0 && (a.g > b.g ? a.g - b.g : b.g - a.g) <= 40);
+    }
+    // Dönen dalga halkada döner: zamanla bir LED'in konumu bir sonrakine geçer.
+    c.effect = 4;
+    Rgb later[64];
+    render(frame, c, Mode::Normal, 0);
+    // phase = now*speed/64. Bir LED adımı 256/12 faz birimi, 12 LED'de ~21,3.
+    // 21,33 faz = 21,33*64/5 ms. Tamsayı açıyla tam 21 faz için 268,8 ms.
+    const unsigned step = 256 / 12;
+    render(later, c, Mode::Normal, step * 64 / 5);
+    unsigned close = 0;
+    for (unsigned i = 0; i < 12; ++i) {
+        const Rgb a = frame[i], b = later[(i + 1) % 12];
+        if ((a.r > b.r ? a.r - b.r : b.r - a.r) <= 12) ++close;
+    }
+    assert(close >= 10);
+    // Dolaşan bant dar: LED'lerin çoğu taban ışığında, en az biri parlak.
+    c.effect = 5;
+    for (uint32_t t : {0u, 777u, 5000u}) {
+        render(frame, c, Mode::Normal, t);
+        unsigned dimCount = 0, bright = 0;
+        const Rgb floor = detail::dim(detail::dim(c.color, c.brightness), 32);
+        for (unsigned i = 0; i < 12; ++i) {
+            if (same(frame[i], floor)) ++dimCount;
+            if (frame[i].r > 150) ++bright;
+        }
+        assert(dimCount >= 6 && bright >= 1);
+    }
+    // Yön testi: ilk LED yeşil, çevrenin son LED'i kırmızı.
+    render(frame, c, Mode::LayoutTest, 0);
+    assert(same(frame[0], {0, 48, 0}) && same(frame[11], {48, 0, 0}));
+    for (unsigned i = 1; i < 11; ++i) assert(same(frame[i], off));
+
+    // İki eş halka aynı deseni yakar.
+    c.layout = kTwinRingLayout;
+    c.count = 24;
+    for (uint8_t e : {2, 4, 5}) {
+        c.effect = e;
+        render(frame, c, Mode::Normal, 999);
+        for (unsigned i = 0; i < 12; ++i) assert(same(frame[i], frame[i + 12]));
+    }
+    render(frame, c, Mode::LayoutTest, 0);
+    assert(same(frame[0], {0, 48, 0}) && same(frame[12], {0, 48, 0}));
+    assert(same(frame[11], {48, 0, 0}) && same(frame[23], {48, 0, 0}));
+
+    // Yumuşatma ve yön maskesi halkada uygulanmaz.
+    c = {{255, 98, 17}, 200, 96, 16, 4, 5, kRingLayout, 0xff};
+    Rgb soft[64];
+    render(frame, c, Mode::Normal, 300);
+    memcpy(soft, frame, sizeof(frame));
+    soften(soft, c, 100);
+    assert(!memcmp(soft, frame, sizeof(frame)));
+}
+
+static void ringBalance() {
+    LightConfig c = {{24, 24, 24}, 255, 96, 12, 0, 5, kRingLayout, 0};
+    BarBalance wb;
+    wb.gain[0] = 50;    // Grup 1 kırmızısı yarıya
+    wb.gain[3] = 0;     // Grup 2 kullanılmamalı
+    assert(balanceGroups(c) == 1);
+    Rgb frame[64];
+    renderScene(frame, c, Mode::Normal, 0, 0, wb, 0);
+    for (unsigned i = 0; i < 12; ++i) assert(same(frame[i], {12, 24, 24}));
+    // WB_BUL:1 halkanın tamamını mavi yakar.
+    renderScene(frame, c, Mode::Normal, 0, 0, wb, 1);
+    for (unsigned i = 0; i < 12; ++i) assert(same(frame[i], {0, 0, 32}));
+
+    c.layout = kTwinRingLayout;
+    c.count = 24;
+    assert(balanceGroups(c) == 2);
+    renderScene(frame, c, Mode::Normal, 0, 0, wb, 0);
+    for (unsigned i = 0; i < 12; ++i) assert(same(frame[i], {12, 24, 24}));
+    for (unsigned i = 12; i < 24; ++i) assert(same(frame[i], {0, 24, 24}));
+    renderScene(frame, c, Mode::Normal, 0, 0, wb, 2);
+    for (unsigned i = 0; i < 24; ++i) assert(same(frame[i], i < 12 ? Rgb{0, 0, 0} : Rgb{0, 0, 32}));
+}
+
+static void ringBudget() {
+    // Varsayılan bütçede 12 LED beyaz kanal başına 85'te kalır. Daha yüksek
+    // bütçe daha parlak, ama hiçbir zaman sınırı aşmaz.
+    LightConfig c = {{255, 255, 255}, 255, 96, 12, 0, 5, kRingLayout, 0};
+    BarBalance wb;
+    uint8_t bytes[kFrameSize];
+    unsigned previous = 0;
+    for (unsigned budget : {kBudget, 6144u, 9216u}) {
+        Rgb frame[64];
+        renderScene(frame, c, Mode::Normal, 0, 0, wb, 0, budget);
+        assert(encode(frame, 12, bytes, budget) > 0);
+        unsigned sum = 0;
+        for (unsigned i = 0; i < 12; ++i) {
+            const uint8_t* p = bytes + kResetBytes + 9*i;
+            sum += decode(p) + decode(p+3) + decode(p+6);
+        }
+        assert(sum <= budget && sum > previous);
+        previous = sum;
+        if (budget == kBudget) assert(frame[0].r == 85);
+    }
+    // 9216 bütçe (gb=720) 12 LED tam beyazı sınırlamaz.
+    assert(previous == 12u * 765u);
+}
+
 int main() {
     balanceFields();
     perBarBalance();
@@ -469,5 +590,8 @@ int main() {
     animation();
     softLight();
     sceneBrightness();
+    ringLayouts();
+    ringBalance();
+    ringBudget();
     std::puts("LightFrame OK");
 }

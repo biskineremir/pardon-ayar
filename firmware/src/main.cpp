@@ -27,7 +27,7 @@ static bool firstBoot() {
 
 namespace lamp {
 bool stripBegin();
-bool stripSend(const Rgb*, uint8_t);
+bool stripSend(const Rgb*, uint8_t, unsigned budget = kBudget);
 namespace {
 constexpr char serviceId[] = "7a6b0001-5c1e-4b8e-9f3a-2d1c0e7f9a10";
 constexpr char settingId[] = "7a6b0002-5c1e-4b8e-9f3a-2d1c0e7f9a10";
@@ -229,6 +229,11 @@ String command(const Packet& msg) {
         memcpy(next.name,cfg.name,sizeof(next.name));
         next.axis=cfg.axis;
         next.batteryFactor=cfg.batteryFactor;
+        // LED sayısı, düzen, çubuk yönleri ve güç sınırı donanıma aittir.
+        next.light.count=cfg.light.count;
+        next.light.layout=cfg.light.layout;
+        next.light.reversed=cfg.light.reversed;
+        next.power=cfg.power;
         return commit(next);
     }
     if (cmd.startsWith("WB_")) {
@@ -238,7 +243,7 @@ String command(const Packet& msg) {
         else if (cmd=="WB_HAM") balanceTest=kRawBlue;
         else if (cmd=="WB_MAVI") balanceTest=kBalancedBlue;
         else if (cmd.startsWith("WB_BUL:") && cmd.length()==8 &&
-                 cmd[7]>='1' && cmd[7]<='0'+cfg.light.count/8) balanceTest=cmd[7]-'0';
+                 cmd[7]>='1' && unsigned(cmd[7]-'0')<=balanceGroups(cfg.light)) balanceTest=cmd[7]-'0';
         else if (cmd.startsWith("WB_LED:")) {
             const uint8_t led=pixelTest(cmd.c_str()+7,cmd.length()-7,cfg.light.count);
             if (!led) return "HATA:AYAR";
@@ -317,10 +322,10 @@ void lights(uint32_t now) {
         const size_t progress=ota.total() ? ota.received()*light.count/ota.total() : 0;
         for (size_t i=0; i<progress && i<light.count; ++i) frame[i].b=24;
     } else {
-        renderScene(frame,light,mode,now,cfg.diffusion,cfg.balance,balanceTest);
+        renderScene(frame,light,mode,now,cfg.diffusion,cfg.balance,balanceTest,cfg.budget());
     }
     if (now-sentAt<1000 && !memcmp(previous,frame,sizeof(frame))) return;
-    if (stripSend(frame,light.count)) {
+    if (stripSend(frame,light.count,cfg.budget())) {
         memcpy(previous,frame,sizeof(frame));
         sentAt=now;
     }
