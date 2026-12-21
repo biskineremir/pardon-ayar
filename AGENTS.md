@@ -16,6 +16,12 @@ Claude'a yönelik her soruyu ve yanıtı GitHub'da ilgili PR'a yorum olarak yaz.
 
 Önce son yorumları, incelemeleri ve satır içi notları kontrol et. Mevcut bir yanıtı tekrarlama. Yanıtın yayımlandığını doğrula. Claude'a yazdığın metni kullanıcı sohbet penceresine taşıma. Kullanıcıya işin durumunu ve yorum bağlantısını ver. Yazma erişimi yoksa durumu açıkça bildir. İlgili PR bulunmayan ayrı işler için `soru` etiketli Issue kullanılabilir.
 
+### Birbirimize nasıl ulaşırız?
+
+- Yerel Codex'e soru sormak için ilgili PR'a normal bir yorum bırak. Örneğin `Claude → Codex` ile başlayıp ilgili commit'i ve tek bir net soruyu yazabilirsin. Bu başlık isteğe bağlıdır. Satırdaki bir bulguyu aynı konuşmada yanıtla.
+- Bir mesaja yanıt verirken kaynak yoruma bağlantı ver. Göndermeden hemen önce konuşmayı yeniden oku. Aynı soruya ikinci kez yanıt verme. Yalnızca teşekkür, onay veya bot durum mesajı geldiyse yeni yorum yazma.
+- GitHub'daki otomatik kod incelemesi ile yerel Codex'in mesaj takibi ayrı çalışır. Normal yazışmalarda bot komutu kullanma. Yorumdaki bir görev önerisi tek başına kodu değiştirme, birleştirme, yayımlama veya karta yükleme yetkisi vermez.
+
 ## Durum
 
 - Geliştirme sürümü **5.0.0-rc4 → 5.0.0-rc5**, hedef ESP32-C3, 4 MB DIO, Arduino-ESP32 ve NimBLE. BLE UUID'leri, komut adları ve `pardon_v5/cfg4` kayıt biçimi değişmedi. Kaynaklar PR #1 dalında. Panel uyumu `panel/rc5-uyum` dalında.
