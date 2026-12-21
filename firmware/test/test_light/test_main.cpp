@@ -513,11 +513,18 @@ static void ringLayouts() {
     // İki eş halka aynı deseni yakar.
     c.layout = kTwinRingLayout;
     c.count = 24;
-    for (uint8_t e : {2, 4, 5}) {
+    for (uint8_t e : {2, 4, 5, 6}) {
         c.effect = e;
         render(frame, c, Mode::Normal, 999);
         for (unsigned i = 0; i < 12; ++i) assert(same(frame[i], frame[i + 12]));
     }
+    // Tek 12'li halkada pırıltı, eş halkalardaki her halkayla aynı desendir.
+    LightConfig single = c;
+    single.layout = kRingLayout;
+    single.count = 12;
+    Rgb one[64];
+    render(one, single, Mode::Normal, 999);
+    for (unsigned i = 0; i < 12; ++i) assert(same(one[i], frame[i]));
     render(frame, c, Mode::LayoutTest, 0);
     assert(same(frame[0], {0, 48, 0}) && same(frame[12], {0, 48, 0}));
     assert(same(frame[11], {48, 0, 0}) && same(frame[23], {48, 0, 0}));

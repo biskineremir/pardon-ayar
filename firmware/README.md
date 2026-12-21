@@ -29,7 +29,10 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
 - **Efektler** · Düz, mum, nefes ve pırıltı değişmez. Degrade çevre boyunca kesintisiz sıcak bir geçiştir. Dönen dalga halkanın etrafında döner. Yukarı akış halkada dolaşan dar bir ışık bandıdır. Yön testinde ilk LED yeşil, çevrenin son LED'i kırmızıdır. Yan yana durdukları için dönüş yönü görülür.
 - **Renk dengesi** · Tek halkada bütün LED'ler 1. grubun `wb/bt` değerini kullanır. İki eş halkada her halka bir gruptur. `WB_BUL:1` tek halkanın tamamını yakar. `px` fiziksel adresle aynen çalışır.
 - **Güç sınırı** · `gb` yaklaşık LED akımıdır (mA). Kanal başına tam değer yaklaşık 20 mA kabul edilir: `bütçe = gb × 64 / 5`. Varsayılan 240, eski sabit 3072 bütçesidir. Bu bütçede 12 LED tam beyaz kanal başına 85'te kalır. `gb=720` 12 LED'i sınırlamaz. Değer gerçek akımı ölçmez. Pil, besleme ve ısınma ölçülerek belirlenmeli.
-- **Kayıt ve geri dönüş** · `cfg4` 104 bayt olarak kalır. Halka düzeni, LED sayısı ve `gb` 12 baytlık `cfg5` ek kaydındadır. Halka seçiliyken `cfg4`'e eski sürümlerin kabul ettiği çubuk karşılığı yazılır (12 → 16 LED, `dz=0`). `cfg5`, yazıldığı andaki `cfg4` baytlarının FNV-1a özetini taşır. rc5'e dönülürse lamba 16 LED çubuk ayarıyla açılır. Eski sürüm bir ayar değiştirirse özet tutmaz ve rc6 halka ekini yok sayar.
+- **Kayıt ve geri dönüş** · `cfg4` 104 bayt olarak kalır. Halka düzeni, LED sayısı ve `gb` 20 baytlık `cfg5` ek kaydındadır. Halka seçiliyken `cfg4`'e eski sürümlerin kabul ettiği çubuk karşılığı yazılır (12 → 16 LED, `dz=0`). rc5'e dönülürse lamba 16 LED çubuk ayarıyla açılır.
+  - **Yazma sırası:** Önce `cfg5`, sonra `cfg4` yazılır. `cfg5` yeni ek ayarları ve diskteki `cfg4` ile eşleşen önceki ek ayarları taşır. Her biri ilgili `cfg4` baytlarının FNV-1a özetiyle saklanır.
+  - **Açılışta seçim:** `cfg4` yeni özetle eşleşirse yeni ek ayarlar kullanılır. Önceki özetle eşleşirse (`cfg4` yazılamadan kesildi) önceki ek ayarlar kullanılır. Hiçbiriyle eşleşmezse eski bir sürüm `cfg4`'ü bilerek değiştirmiştir ve ek kayıt yok sayılır.
+  - **Kesinti güvenliği:** NVS tek anahtarı atomik yazar. Bu yüzden iki yazmanın arasında kesinti olsa da son tam ayar geri gelir.
 - **VARSAYILAN** · LED sayısı, düzen, çubuk yönleri ve `gb` artık donanım ayarı sayılır ve korunur.
 
 ## rc5 ile değişenler

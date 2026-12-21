@@ -5,8 +5,12 @@
 #include <string>
 #include <vector>
 
-struct FakeNvs { static std::map<std::string, std::vector<unsigned char>>& data() {
-    static std::map<std::string, std::vector<unsigned char>> d; return d; } };
+struct FakeNvs {
+    static std::map<std::string, std::vector<unsigned char>>& data() {
+        static std::map<std::string, std::vector<unsigned char>> d; return d; }
+    // Bu anahtara yapılan bir sonraki yazma başarısız olur, eski değer kalır.
+    static std::string& failNext() { static std::string k; return k; }
+};
 
 class Preferences {
 public:
@@ -21,6 +25,7 @@ public:
         return v.size();
     }
     size_t putBytes(const char* k, const void* in, size_t n) {
+        if (FakeNvs::failNext() == k) { FakeNvs::failNext().clear(); return 0; }
         const unsigned char* p = static_cast<const unsigned char*>(in);
         FakeNvs::data()[k] = std::vector<unsigned char>(p, p + n);
         return n;

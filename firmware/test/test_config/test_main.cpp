@@ -47,6 +47,69 @@ static void fields() {
     assert(strstr(text.c_str(), ";gb=960"));
 }
 
+// Kayıt iki anahtara yazılır. Hangisi yazılamazsa ya da arada güç kesilirse
+// açılışta son tam ayar geri gelir.
+static void interrupted() {
+    reset();
+    Config c;
+    assert(Storage().load(c));
+    Storage store;
+    Config live;
+    assert(store.load(live));
+    Config ring = live;
+    assert(ring.apply("led=12;dz=4;gb=120;sp=50"));
+    assert(store.save(ring));
+
+    // İkinci yazma (cfg4) başarısız: iki yazma arasında yeniden başlatma ile aynı durum.
+    Config brighter = ring;
+    assert(brighter.apply("sp=200"));
+    FakeNvs::failNext() = "cfg4";
+    assert(!store.save(brighter));
+    Config after;
+    assert(Storage().load(after));
+    assert(after.light.count == 12 && after.light.layout == 4 && after.power == 120 &&
+           after.light.brightness == 50);
+
+    // Aynı oturumda sonraki kayıt doğru "önceki" bilgisini taşır.
+    assert(brighter.apply("gb=300"));
+    FakeNvs::failNext() = "cfg4";
+    assert(!store.save(brighter));
+    assert(Storage().load(after) && after.power == 120 && after.light.layout == 4);
+    assert(store.save(brighter));
+    assert(Storage().load(after) && after.power == 300 && after.light.brightness == 200 &&
+           after.light.count == 12);
+
+    // İlk yazma (cfg5) başarısız: hiçbir şey değişmez.
+    Config dimmer = brighter;
+    assert(dimmer.apply("sp=10;led=16"));
+    FakeNvs::failNext() = "cfg5";
+    assert(!store.save(dimmer));
+    assert(Storage().load(after) && after.light.brightness == 200 && after.light.count == 12);
+
+    // Yarım kalan kayıttan sonra açılan yeni oturum da doğru devam eder.
+    FakeNvs::failNext() = "cfg4";
+    assert(!store.save(dimmer));
+    Storage reopened;
+    Config again;
+    assert(reopened.load(again) && again.light.count == 12 && again.power == 300);
+    assert(again.apply("led=24"));
+    assert(reopened.save(again));
+    assert(Storage().load(after) && after.light.count == 24 && after.light.layout == 4);
+
+    // Halkadan çubuğa geçiş yarıda kalırsa halka korunur.
+    Config bars = again;
+    assert(bars.apply("led=32;dz=3"));
+    FakeNvs::failNext() = "cfg4";
+    assert(!reopened.save(bars));
+    assert(Storage().load(after) && after.light.layout == 4 && after.light.count == 24);
+
+    // rc5'in bilerek yaptığı değişiklik (cfg4 başka bir içerikle) yine korunur.
+    assert(reopened.save(again));
+    FakeNvs::data()["cfg4"][offsetof(Config, light) + offsetof(LightConfig, brightness)] = 77;
+    assert(Storage().load(after) && after.light.layout == 0 && after.light.count == 24 &&
+           after.light.brightness == 77 && after.power == 240);
+}
+
 static void storage() {
     reset();
     Storage store;
@@ -77,7 +140,8 @@ static void storage() {
 
     // Bozuk ek kayıt ortak ayarı bozmaz.
     assert(store.save(ring));
-    FakeNvs::data()["cfg5"][1] = 9;       // Geçersiz düzen
+    FakeNvs::data()["cfg5"][4] = 9;       // Geçersiz düzen (current.layout)
+    FakeNvs::data()["cfg5"][12] = 9;      // Geçersiz düzen (previous.layout)
     Config broken;
     assert(Storage().load(broken) && broken.light.layout == 0 && broken.light.count == 16);
 
@@ -88,6 +152,8 @@ static void storage() {
     Config barsBack;
     assert(Storage().load(barsBack) && barsBack.power == 300 && barsBack.light.count == 32);
 
+    interrupted();
+
     // cfg3'ten geçişte cfg5 kullanılmaz.
     reset();
     Config v3 = c;
@@ -95,7 +161,7 @@ static void storage() {
     FakeNvs::data()["cfg3"] = std::vector<unsigned char>(
         reinterpret_cast<unsigned char*>(&v3), reinterpret_cast<unsigned char*>(&v3) + 100);
     ConfigExtra stray;
-    stray.layout = 4; stray.count = 12;
+    stray.current.layout = 4; stray.current.count = 12;
     FakeNvs::data()["cfg5"] = std::vector<unsigned char>(
         reinterpret_cast<unsigned char*>(&stray), reinterpret_cast<unsigned char*>(&stray) + sizeof(stray));
     Config migrated;

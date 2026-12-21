@@ -131,8 +131,8 @@ inline Rgb ringPixel(const LightConfig& cfg, Mode mode, Rgb base, unsigned i,
             const unsigned level = dist < 48 ? (48u - dist) * 255u / 48u : 0;
             return dim(base, 32 + scale(static_cast<uint8_t>(level), 223));
         }
-        case 6: {
-            const uint8_t v = flicker(ticks + i * 7919u);
+        case 6: {  // Eş halkalar aynı deseni yaksın diye halka içi sıra kullanılır.
+            const uint8_t v = flicker(ticks + k * 7919u);
             return dim(base, 52 + scale(scale(v, v), 203));
         }
         default: return base;

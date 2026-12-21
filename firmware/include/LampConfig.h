@@ -103,25 +103,46 @@ struct Config {
 
 // Geri dönüş için cfg ve cfg3 korunur. Ortak ayarlar cfg4'e yazılır.
 // Halka düzeni ve güç bütçesi rc5 ve öncesinin tanımadığı cfg5 ek kaydındadır.
-// Halka seçiliyken cfg4'e eski sürümlerin kabul ettiği çubuk karşılığı
-// yazılır. cfg5, yazıldığı andaki cfg4 baytlarının özetini taşır. Eski bir
-// sürüm cfg4'ü değiştirirse özet tutmaz ve cfg5 yok sayılır.
-struct ConfigExtra {
-    uint8_t version = 1, layout = 0, count = 0, reserved = 0;
-    uint16_t power = Config::kPowerDefault, reserved2 = 0;
+// Halka seçiliyken cfg4'e eski sürümlerin kabul ettiği çubuk karşılığı yazılır.
+//
+// Yazma sırası önce cfg5, sonra cfg4'tür. cfg5 hem yeni ek ayarları hem de
+// diskteki cfg4 ile eşleşen önceki ek ayarları, her biri ilgili cfg4
+// baytlarının özetiyle taşır. Açılışta:
+//  - cfg4 yeni özetle eşleşirse yeni ek ayarlar,
+//  - önceki özetle eşleşirse (cfg4 yazılamadan kesildi) önceki ek ayarlar,
+//  - hiçbiriyle eşleşmezse (eski sürüm cfg4'ü değiştirdi) ek kayıt yok sayılır.
+// NVS tek anahtarı atomik yazar. Böylece her kesintide son tam ayar kalır.
+struct ExtraState {
+    uint8_t layout = 0, count = 0;
+    uint16_t power = Config::kPowerDefault;
     uint32_t link = 0;
 };
-static_assert(sizeof(ConfigExtra) == 12, "cfg5 layout");
+struct ConfigExtra {
+    uint8_t version = 2, reserved[3] = {};
+    ExtraState current, previous;
+};
+static_assert(sizeof(ExtraState) == 8 && sizeof(ConfigExtra) == 20, "cfg5 layout");
 
 class Storage {
     Preferences nvs;
     static constexpr size_t kStored = 104;  // cfg4 yalnız power alanından önceki baytlardır.
+    // Diskteki cfg4 ile eşleşen ek ayarlar. Bir sonraki kayıtta "önceki" olur.
+    ExtraState saved_;
 
     static uint32_t digest(const Config& c) {
         const uint8_t* p = reinterpret_cast<const uint8_t*>(&c);
         uint32_t h = 2166136261u;
         for (size_t i=0; i<kStored; ++i) { h ^= p[i]; h *= 16777619u; }
         return h;
+    }
+    static bool use(Config& c, const ExtraState& e) {
+        Config next = c;
+        next.light.layout = e.layout;
+        next.light.count = e.count;
+        next.power = e.power;
+        if (!next.valid()) return false;  // Geçersiz ek kayıt ortak ayarları bozmaz.
+        c = next;
+        return true;
     }
 public:
     bool load(Config& c) {
@@ -154,15 +175,16 @@ public:
         c.power = Config::kPowerDefault;
         if (!(c.schema==4 && c.balance.valid() && c.diffusion<=100 && c.pin[8]==0 && c.name[20]==0 &&
               c.light.layout<=3 && c.valid())) return false;
+        saved_ = ExtraState{};
+        saved_.layout = c.light.layout;
+        saved_.count = c.light.count;
+        saved_.link = loaded;
         ConfigExtra extra;
         if (size==kStored && nvs.isKey("cfg5") && nvs.getBytesLength("cfg5")==sizeof(extra) &&
-            nvs.getBytes("cfg5",&extra,sizeof(extra))==sizeof(extra) && extra.version==1 &&
-            extra.link==loaded) {
-            Config next = c;
-            next.light.layout = extra.layout;
-            next.light.count = extra.count;
-            next.power = extra.power;
-            if (next.valid()) c = next;  // Geçersiz ek kayıt ortak ayarları bozmaz.
+            nvs.getBytes("cfg5",&extra,sizeof(extra))==sizeof(extra) && extra.version==2) {
+            const ExtraState* match = extra.current.link==loaded ? &extra.current :
+                                      extra.previous.link==loaded ? &extra.previous : nullptr;
+            if (match && use(c,*match)) saved_ = *match;
         }
         return true;
     }
@@ -173,12 +195,15 @@ public:
             common.light.count = uint8_t((c.light.count + 7u) / 8u * 8u);
         }
         ConfigExtra extra;
-        extra.layout = c.light.layout;
-        extra.count = c.light.count;
-        extra.power = c.power;
-        extra.link = digest(common);
-        return nvs.putBytes("cfg4",&common,kStored) == kStored &&
-               nvs.putBytes("cfg5",&extra,sizeof(extra)) == sizeof(extra);
+        extra.current.layout = c.light.layout;
+        extra.current.count = c.light.count;
+        extra.current.power = c.power;
+        extra.current.link = digest(common);
+        extra.previous = saved_;
+        if (nvs.putBytes("cfg5",&extra,sizeof(extra)) != sizeof(extra)) return false;
+        if (nvs.putBytes("cfg4",&common,kStored) != kStored) return false;
+        saved_ = extra.current;
+        return true;
     }
 };
 } // namespace lamp
