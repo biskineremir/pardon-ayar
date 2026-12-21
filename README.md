@@ -58,6 +58,15 @@ uv run --python 3.12 --with bleak python tools/lamba.py --led32 --yon-testi
 
 İlk komut yalnız durum ve kanal bilgilerini okur. İkincisi PIN doğrulamasıyla ayarları okur. Üçüncüsü gerekirse 32 LED ayarını kalıcı yazar, geri okur ve yön testini ister. Hedef kesin olarak belirlenemiyorsa işlem durur. PIN komut satırına eklenmez.
 
+## Birlikte geliştirme
+
+1. İşe başlamadan önce `git status -sb` ve `git fetch origin` çalıştır. `git log --oneline --decorate --graph -15 --all` ile son değişiklikleri oku. Özellikle panel ile firmware arasındaki komutları etkileyen commit’lerin açıklamalarını incele.
+2. Yeni panel işini güncel `origin/main` üzerinden aç. ESP32 kaynakları henüz ana dala geçmediyse ilgili firmware dalını temel al. Başka birinin açık değişikliklerini koru. Temiz ve yalnız geride kalmış dalı `git pull --ff-only` ile güncelle.
+3. İlgili testleri çalıştır. Biten her işi ayrı commit’e al. Başlıkta değişen davranışı, açıklamada nedenini, test sonucunu ve varsa kartta kalan işi yaz. Örneğin bir Bluetooth değişikliğinde hangi sürümlerin gerçekten denendiğini belirt.
+4. Göndermeden önce yeniden `git fetch origin` çalıştır. İki tarafta da değişiklik varsa farkları incele, uyumlu değişiklikleri birleştir ve testleri tekrarla. Ortak dalın geçmişini zorla değiştirme. İlgili dalı gönder ve uzak dalda commit’i doğrula.
+
+Bir geliştiricinin paylaştığı dalı görmek için `git fetch origin` sonrasında `git branch -r` kullan. Örneğin `git log origin/main..origin/duzeltme/ble-led --no-merges` ile açık cihaz çalışmasındaki commit açıklamalarını okuyabilirsin. Panelin ana dala geçmesiyle ESP32’ye yazılım yüklemek ayrı işlemlerdir.
+
 ## Geliştirme ve test
 
 Her işi ayrı bir dalda tut. Canlı arayüz `main` dalından yayımlanır. Üretim için birleştirmeden önce [donanım kontrol listesini](firmware/README.md) tamamla.
