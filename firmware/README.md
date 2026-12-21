@@ -10,6 +10,17 @@ Denemede Degrade açıkken Wi-Fi başlatıldığında kart besleme gerilimi dü�
 
 Işık kapalıyken aynı deneyde erişim noktası çalıştı ve ağ taramada görüldü. İstemcinin ağa katılımı ve Wi-Fi aktarımı doğrulanmadı. İstasyon dışındayken pil ölçümü kapalı olan bu sürümde arayüz önce uyku adımını gösterir. İşlem bittikten sonra erişim noktasını kapat ve lambayı uyandır.
 
+### Sonraki Bluetooth denemeleri
+
+| Geçiş | Aktarım | Kart yeniden açılınca |
+|---|---|---|
+| rc2 → rc3 | 186 saniye | Durum ve ayar kanallarında rc3 okundu. Geçiş öncesi karşılaştırılan ayarlar korundu. |
+| rc3 → rc4 | 173 saniye | İki kanalda da rc4 okundu. Çubuk ve ambiyans ayarları korundu. |
+
+Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğun üst ucundaki renk farkı için yalnız 17. LED’e ek düzeltme uygulandı. Aynı yüzdeleri tüm LED’lere uygulama denemesi geri alındı. Geri okunan ayarlar önceki profille eşleşti. Başka bir kartta konumu ve renkleri yeniden kontrol et.
+
+**Sıradaki donanım kontrolü** · Dördüncü çubuğun yönünü, o çubuğun ilk ve son LED’ini ayrı ayrı yakarak doğrula. Wi-Fi aktarımı ve iPhone üzerinden rc4 güncellemesi bu Bluetooth denemeleriyle doğrulanmış sayılmaz.
+
 ## Derleme
 
 Depo kökünde [PlatformIO](https://platformio.org/) ile çalıştır.
