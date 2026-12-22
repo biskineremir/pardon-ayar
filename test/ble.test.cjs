@@ -44,7 +44,10 @@ function sahteLamba(secenek) {
     kanal.stopNotifications = async () => { kanal.acik = false; return kanal; };
   }
   const ayarlar = kanallar[uuid(2)], durum = kanallar[uuid(3)], komut = kanallar[uuid(4)];
+  let istasyonda = false;
   window.deney.durum = metin => {
+    const ist = /(?:^|;)ist=(\d)/.exec(metin);
+    if (ist) istasyonda = ist[1] === '1';
     durum.value = veri(metin);
     durum.dispatchEvent(new Event('characteristicvaluechanged'));
   };
@@ -101,7 +104,13 @@ function sahteLamba(secenek) {
     iz.push(s);
     if (s.startsWith('PIN:')) bildir(s === 'PIN:2746' ? 'OK:PIN' : 'HATA:PIN');
     else if (s === 'WIFI') bildir('WIFI:Pardon-Test|deneme8342|http://192.168.4.1');
-    else if (/^OTA(?:_HARICI)?:\d+$/.test(s)) { aktarimlar.push([]); bildir('OTA_HAZIR'); }
+    else if (/^OTA(?:_HARICI)?:\d+$/.test(s)) {
+      // Cihaz kuralı: 5.0.0-rc2'den beri istasyon ve pil ölçümü yoksa düz OTA reddedilir.
+      const kuralli = parseInt(ayar.fw,10) >= 5 && ayar.fw !== '5.0.0-rc1';
+      if (kuralli && s.startsWith('OTA:') && !istasyonda && String(ayar.po) === '0') return bildir('HATA:PIL DUSUK');
+      if (kuralli && s.startsWith('OTA_HARICI:') && String(ayar.po) === '1') return bildir('HATA:GUC');
+      aktarimlar.push([]); bildir('OTA_HAZIR');
+    }
     else if (s === 'OTA_BITIR') bildir('OTA_TAMAM');
     else if (s === 'OTA_IPTAL') bildir('OK:OTA_IPTAL');
     else if (/^WB_LED:(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(s)) {
@@ -1338,8 +1347,8 @@ test('tek LED taslağı yeni cihaza taşınmaz ve uzaktan güncellemede kontroll
   assert.deepEqual((await kayit(p)).filter(s => /^(px=|WB_LED)/.test(s)),['WB_LED:3']);
 });
 
-const hariciGucSurumleri = ['5.0.0-rc2', '5.0.0-rc3', '5.0.0-rc4', '5.0.0-rc5'];
-const digerSurumler = ['4.3.3-idf', '5.0.0-rc1', '5.0.0-rc6', '5.0.0-rc50'].map(fw => [fw,0,0]);
+const hariciGucSurumleri = ['5.0.0-rc2', '5.0.0-rc3', '5.0.0-rc4', '5.0.0-rc5', '5.0.0-rc6', '5.0.0-rc50', '5.0.0', '6.1.0'];
+const digerSurumler = ['4.3.3-idf', '5.0.0-rc1'].map(fw => [fw,0,0]);
 const istasyonVeyaPil = hariciGucSurumleri.flatMap(fw => [[fw,1,0],[fw,0,1]]);
 for (const fw of hariciGucSurumleri)
 test(fw+' istasyon ve pil ölçümü yoksa her Bluetooth yüklemesinde ayrı güç onayı ister', async t => {
@@ -1363,6 +1372,7 @@ test(fw+' istasyon ve pil ölçümü yoksa her Bluetooth yüklemesinde ayrı gü
   await p.click('#btnOta');
   await bekle(p,'OK:OTA_IPTAL');
   assert.ok((await kayit(p)).includes('OTA_HARICI:592'));
+  await p.waitForFunction(() => document.getElementById('otaYazi').textContent.includes('Bluetooth ile tekrar dene'));
   assert.equal(sorular.length,4);
   hariciOnay=false;
   await p.click('#btnOta');
@@ -1412,7 +1422,7 @@ test(fw+' ışık açık, istasyon ve pil ölçümü yoksa Wi-Fi isteğinde yaln
   assert.deepEqual(await yazilanlar(p),[]);
 });
 
-test('istasyon, açık ölçüm veya listedeki sürümler dışında Wi-Fi doğrudan başlatılır', async t => {
+test('istasyon, açık ölçüm veya eski sürümde Wi-Fi doğrudan başlatılır', async t => {
   for (const [fw,po,ist] of [...digerSurumler,...istasyonVeyaPil]) {
     const p = await ac(t,{ayar:{fw,po}});
     await giris(p);
