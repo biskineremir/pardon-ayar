@@ -105,7 +105,7 @@ struct Config {
 // Halka düzeni ve güç bütçesi rc5 ve öncesinin tanımadığı cfg5 ek kaydındadır.
 // Halka seçiliyken cfg4'e eski sürümlerin kabul ettiği çubuk karşılığı yazılır.
 //
-// Yazma sırası önce cfg5, sonra cfg4'tür. cfg5 hem yeni ek ayarları hem de
+// Yazma sırası önce cfg5, sonra cfg4'tür. cfg4 değişmediyse yeniden yazılmaz. cfg5 hem yeni ek ayarları hem de
 // diskteki cfg4 ile eşleşen önceki ek ayarları, her biri ilgili cfg4
 // baytlarının özetiyle taşır. Açılışta:
 //  - cfg4 yeni özetle eşleşirse yeni ek ayarlar,
@@ -134,6 +134,11 @@ class Storage {
         uint32_t h = 2166136261u;
         for (size_t i=0; i<kStored; ++i) { h ^= p[i]; h *= 16777619u; }
         return h;
+    }
+    bool stored(const Config& c) {
+        uint8_t disk[kStored];
+        return nvs.isKey("cfg4") && nvs.getBytesLength("cfg4")==kStored &&
+               nvs.getBytes("cfg4",disk,kStored)==kStored && !memcmp(disk,&c,kStored);
     }
     static bool use(Config& c, const ExtraState& e) {
         Config next = c;
@@ -201,7 +206,10 @@ public:
         extra.current.link = digest(common);
         extra.previous = saved_;
         if (nvs.putBytes("cfg5",&extra,sizeof(extra)) != sizeof(extra)) return false;
-        if (nvs.putBytes("cfg4",&common,kStored) != kStored) return false;
+        // Yalnız ek ayar değiştiyse cfg4 aynıdır ve iki özet de eşleşir. Kayıt
+        // cfg5 ile tamamlandı. Gereksiz ikinci yazma başarısız olursa yeni ayar
+        // hata bildirildiği halde açılışta geçerli olurdu.
+        if (!stored(common) && nvs.putBytes("cfg4",&common,kStored) != kStored) return false;
         saved_ = extra.current;
         return true;
     }

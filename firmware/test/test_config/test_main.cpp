@@ -110,6 +110,69 @@ static void interrupted() {
            after.light.brightness == 77 && after.power == 240);
 }
 
+static size_t writes(const char* key) { return FakeNvs::writes()[key]; }
+
+// Yalnız ek ayar değişince cfg4 baytları aynı kalır. Kayıt tek yazmayla
+// tamamlanır ve bildirilen sonuç açılışta görülen ayarla aynıdır.
+static void extraOnly() {
+    reset();
+    Storage store;
+    Config c, after;
+    assert(store.load(c));
+    assert(FakeNvs::data().count("cfg4") && FakeNvs::data().count("cfg5"));  // İlk kayıt ikisini de yazar.
+    assert(c.apply("led=16;dz=0"));
+    assert(store.save(c));
+
+    // Güç sınırı, çubuk 16 → halka 16 ve halka 16 → 12 aynı cfg4'ü üretir.
+    for (const char* change : {"gb=120", "gb=300", "dz=4", "led=12", "dz=5"}) {
+        Config next = c;
+        assert(next.apply(change));
+
+        FakeNvs::failNext() = "cfg5";      // Yazılamazsa eski ayar kalır.
+        assert(!store.save(next));
+        assert(Storage().load(after) && after.settings() == c.settings());
+
+        const size_t before = writes("cfg4");
+        FakeNvs::failNext() = "cfg4";      // cfg4'e hiç dokunulmaz.
+        const bool ok = store.save(next);
+        FakeNvs::failNext().clear();
+        assert(Storage().load(after));
+        assert(after.settings() == (ok ? next : c).settings());
+        assert(ok && writes("cfg4") == before);
+        c = next;
+    }
+
+    // Sonraki ortak ayar değişikliği yarıda kalırsa son ek ayar korunur.
+    Config bright = c;
+    assert(bright.apply("sp=222;gb=500"));
+    FakeNvs::failNext() = "cfg4";
+    assert(!store.save(bright));
+    assert(Storage().load(after) && after.settings() == c.settings());
+}
+
+// Eski kayıttan geçişte cfg4 henüz yoktur. İlk kayıt onu mutlaka oluşturur.
+static void migration() {
+    for (const char* key : {"cfg", "cfg3"}) {
+        reset();
+        Config old;
+        const size_t size = !strcmp(key,"cfg") ? 68 : 100;
+        old.schema = size == 68 ? 2 : 3;
+        const unsigned char* p = reinterpret_cast<unsigned char*>(&old);
+        FakeNvs::data()[key] = std::vector<unsigned char>(p, p + size);
+        Storage store;
+        Config c, after;
+        assert(store.load(c) && !FakeNvs::data().count("cfg4"));
+        Config next = c;
+        assert(next.apply("gb=300"));
+        FakeNvs::failNext() = "cfg4";
+        assert(!store.save(next));
+        assert(Storage().load(after) && after.settings() == c.settings());
+        assert(store.save(next) && FakeNvs::data()["cfg4"].size() == 104);
+        assert(Storage().load(after) && after.power == 300);
+        assert(FakeNvs::data()[key].size() == size);  // Geri dönüş kaydı durur.
+    }
+}
+
 static void storage() {
     reset();
     Storage store;
@@ -171,5 +234,7 @@ static void storage() {
 int main() {
     fields();
     storage();
+    extraOnly();
+    migration();
     std::puts("Config OK");
 }

@@ -33,6 +33,7 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
   - **Yazma sırası:** Önce `cfg5`, sonra `cfg4` yazılır. `cfg5` yeni ek ayarları ve diskteki `cfg4` ile eşleşen önceki ek ayarları taşır. Her biri ilgili `cfg4` baytlarının FNV-1a özetiyle saklanır.
   - **Açılışta seçim:** `cfg4` yeni özetle eşleşirse yeni ek ayarlar kullanılır. Önceki özetle eşleşirse (`cfg4` yazılamadan kesildi) önceki ek ayarlar kullanılır. Hiçbiriyle eşleşmezse eski bir sürüm `cfg4`'ü bilerek değiştirmiştir ve ek kayıt yok sayılır.
   - **Kesinti güvenliği:** NVS tek anahtarı atomik yazar. Bu yüzden iki yazmanın arasında kesinti olsa da son tam ayar geri gelir.
+  - **Yalnız ek ayar değişirse:** `cfg4` baytları aynı kalır ve yeniden yazılmaz. Kayıt `cfg5` yazılınca tamamlanır.
 - **VARSAYILAN** · LED sayısı, düzen, çubuk yönleri ve `gb` artık donanım ayarı sayılır ve korunur.
 
 ## rc5 ile değişenler
