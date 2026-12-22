@@ -99,6 +99,8 @@ c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/include firmware/test/test_dns/t
 /tmp/pardon-dns-test
 c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/test/test_config/stub -Ifirmware/include firmware/test/test_config/test_main.cpp -o /tmp/pardon-config-test
 /tmp/pardon-config-test
+c++ -std=c++11 -Wall -Wextra -Werror -Ifirmware/test/test_hardware/stub -Ifirmware/include firmware/test/test_hardware/test_main.cpp firmware/src/Hardware.cpp -o /tmp/pardon-hardware-test
+/tmp/pardon-hardware-test
 (cd firmware && pio run -e pardon_c3 && python3 -m unittest discover -s test)
 ```
 

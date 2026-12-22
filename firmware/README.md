@@ -35,6 +35,8 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
   - **Kesinti güvenliği:** NVS tek anahtarı atomik yazar. Bu yüzden iki yazmanın arasında kesinti olsa da son tam ayar geri gelir.
   - **Yalnız ek ayar değişirse:** `cfg4` baytları aynı kalır ve yeniden yazılmaz. Kayıt `cfg5` yazılınca tamamlanır.
 - **VARSAYILAN** · LED sayısı, düzen, çubuk yönleri ve `gb` artık donanım ayarı sayılır ve korunur.
+- **Süreler** · Özel ışık modunun ve PIN beklemesinin bitiş zamanı dolunca sıfırlanır. Önceden 24,9 gün sonra yeniden etkinleşip çağrı ışığını örtebiliyordu.
+- **Sensör toparlanması** · Kendi başına sıfırlanan MPU6050 I²C'ye yanıt verir ama üç ekseni de tam 0 okur. Art arda beş böyle örnekten sonra `sensor=0` bildirilir ve sensör bir saniye sonra yeniden başlatılır. Masaüstünde taklit sensörle denendi, kartta denenmedi.
 
 ## rc5 ile değişenler
 

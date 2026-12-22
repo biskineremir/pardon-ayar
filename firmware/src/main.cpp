@@ -3,6 +3,7 @@
 #include <esp_sleep.h>
 #include <esp_task_wdt.h>
 #include <atomic>
+#include "Deadline.h"
 #include "LampConfig.h"
 #include "LampOta.h"
 #include "StripFrame.h"
@@ -55,7 +56,6 @@ uint8_t balanceTest = 0;
 Mode special = Mode::Normal;
 uint8_t failures = 0;
 uint32_t blockedUntil = 0;
-bool pending(uint32_t until, uint32_t now) { return until && int32_t(until-now)>0; }
 
 // BLE geri çağrıları yalnızca veriyi kopyalar. Flash, I²C ve Wi-Fi tek görevde çalışır.
 struct Packet {
@@ -395,6 +395,9 @@ void loop() {
     handleBle();
     ota.tick(hw.station || (cfg.measure && batteryV>=3.60f));
     uint32_t now=millis();
+    // Süre yalnız sorulduğunda sıfırlanır. PIN ve özel mod uzun süre sorulmayabilir.
+    pending(blockedUntil,now);
+    pending(specialUntil,now);
     if (ota.reboot() || (restartAt && !pending(restartAt,now))) ESP.restart();
     hw.tick(now,cfg.confirmMs,cfg.sound && !ota.busy(),asleep);
     if (hw.takeGesture()) { visibleSince=now; showMode(Mode::Find,1500); }

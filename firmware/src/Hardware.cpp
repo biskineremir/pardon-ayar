@@ -11,6 +11,7 @@ namespace {
 constexpr uint8_t kMpu = 0x68;
 constexpr uint8_t kStation = 1, kBattery = 3, kBuzzer = 4;
 constexpr uint32_t kSampleMs = 50;
+constexpr uint8_t kZeroLimit = 5;
 
 bool writeRegister(uint8_t reg, uint8_t value) {
     Wire.beginTransmission(kMpu);
@@ -52,6 +53,7 @@ void Hardware::begin() {
 
 void Hardware::initSensor(uint32_t now) {
     lastInit_ = now;
+    zeros_ = 0;
     if (!wireReady_) {
         wireReady_ = Wire.begin(6, 7, 100000);
         if (wireReady_) Wire.setTimeOut(15);
@@ -102,7 +104,14 @@ void Hardware::tick(uint32_t now, uint16_t confirmMs, bool sound, bool asleep) {
         return;
     }
     Vector v;
-    if (!acceleration(v)) {
+    bool ok = acceleration(v);
+    // Kendi başına sıfırlanan MPU6050 uyku kipinde açılır. I²C'ye yanıt verir ama
+    // üç ekseni de tam 0 okur. Çalışan sensörde art arda beş tam sıfır beklenmez.
+    if (ok) {
+        zeros_ = v.x == 0 && v.y == 0 && v.z == 0 ? zeros_ + 1 : 0;
+        ok = zeros_ < kZeroLimit;
+    }
+    if (!ok) {
         sensor = false;
         lastInit_ = now;
         z = 0;

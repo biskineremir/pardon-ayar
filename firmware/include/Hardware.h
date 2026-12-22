@@ -30,6 +30,7 @@ private:
     bool stationCandidate_ = false;
     uint32_t stationSince_ = 0, poseSince_ = 0;
     int8_t candidate_ = 0, lastPose_ = 0;
+    uint8_t zeros_ = 0;
     bool gesture_ = false;
     uint8_t edges_ = 0;
     uint32_t gestureStart_ = 0;
