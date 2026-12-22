@@ -1502,6 +1502,13 @@ test('eski sürüm halka düzeni bildirirse ayar reddedilir', async t => {
   await p.waitForFunction(() => /geçersiz/.test(document.getElementById('baglantiNotu').textContent));
 });
 
+// Önceki kaydın yanıtını saymamak için onayı ve okumayı bu yazmadan sonra ara.
+const yazmaBitti = (p, yazma, okuma) => p.waitForFunction(([y, o]) => {
+  const iz = window.deney.iz, n = iz.lastIndexOf(y);
+  const onay = n < 0 ? -1 : iz.indexOf('OK:AYAR', n + 1);
+  return onay > 0 && iz.indexOf(o, onay + 1) > 0;
+}, [yazma, okuma]);
+
 test('halkadan ayrı yön seçimine dönünce bütün çubukların kutuları gelir', async t => {
   for (const hizli of [true, false]) {
     const p = await ac(t, { ayar: { ...halkaAyar, dz:3 } });
@@ -1517,13 +1524,14 @@ test('halkadan ayrı yön seçimine dönünce bütün çubukların kutuları gel
       assert.equal(await p.locator('#cubuklar input').count(), 0);
       await p.selectOption('#dz', '3');
     }
-    await p.waitForFunction(() => window.deney.iz.includes('led=32;dz=3;ym=9'));
-    await ayarOkundu(p);
+    await yazmaBitti(p, 'led=32;dz=3;ym=9', 'okundu 32');
     assert.equal(await p.inputValue('#led'), '32');
     assert.deepEqual(await p.locator('#cubuklar input').evaluateAll(e => e.map(k => k.checked)), [true,false,false,true]);
     // Dördüncü çubuğun yönü gerçekten değiştirilebilir.
     await p.locator('#cubuklar input').nth(3).uncheck();
-    await p.waitForFunction(() => window.deney.iz.includes('led=32;dz=3;ym=1'));
+    await yazmaBitti(p, 'led=32;dz=3;ym=1', 'okundu 32');
+    assert.deepEqual(await p.evaluate(() => [deney.ayar.led, deney.ayar.dz, deney.ayar.ym].map(String)), ['32','3','1']);
+    assert.deepEqual(await p.locator('#cubuklar input').evaluateAll(e => e.map(k => k.checked)), [true,false,false,false]);
   }
 });
 
