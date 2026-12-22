@@ -33,7 +33,7 @@ Bir adam garsona seslenir. Tam o anda kahve makinesinin buharı sesini bastırı
 
 | Önce | Dönüş | Çağrı | Servisten sonra |
 | --- | --- | --- | --- |
-| İki metal kapak arasında düz, buzlu bir silindir. Masada seçili ambiyans renginde yanar. | El gövdeyi kavrar, kaldırır, yataydan geçirir ve **180°** ters çevirir. Üst ve alt kapak yer değiştirir. | Lamba ters konumda kırmızı yanar. Masa da kırmızı ışığı yansıtır. Garson bunu görüp gelir. | Lamba tekrar düz konuma çevrildiğinde önceki ambiyans rengine döner. |
+| İki metal kapak arasında düz, buzlu bir silindir. Masada seçili ambiyans renginde yanar. | El gövdeyi kavrar, kaldırır, yataydan geçirir ve **180°** ters çevirir. Üst ve alt kapak yer değiştirir. | Lamba ters konumda kırmızı yanar. Masa da kırmızı ışığı yansıtır. Garson bunu görüp gelir. | Sahneye uyuyorsa garson masaya gelince lambayı düz çevirsin. Kırmızı ışığın yerini önceki ambiyans renginin aldığını aynı planda göster. |
 
 En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağı da kadrajda tut. Ürün dönerken kapaklar gövdeden ayrılmasın. Masaya temasın sesini kullanabilirsin. Çağrı için elektronik uyarı, telefon bildirimi veya ekranda beliren sipariş çizme.
 
@@ -43,7 +43,7 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 - **Doku** · Karakterler ifadeli, üç boyutlu animasyon. Fırçalanmış metal, buzlu gövde, porselen, parmakların teması ve gölgeler gerçekçi. Ürün fotoğrafında gerçek lambanın oranlarını koru.
 - **Renk** · Web paletinden koyu yeşil `#002F29`, açık zemin `#FFFCF4` ve altın `#F9D38E`. [Şeffaf logo](gorseller/sefim-logo.svg) kendi altın rengini taşır. Servis anında kırmızı lambayla yarışacak parlak kırmızı dekoru kadrajdan çıkar.
 - **Yazı** · İki Kahve’de seslenişler DM Serif Display Italic, kısa altyazılar Manrope. Türkçe karakterleri telefonda kontrol et. Metni, yüzleri ve lambayı kapatmayacak şekilde son kurguda yerleştir.
-- **İmza** · Garsonun elindeki tepsi, üzerindeki lamba ve “Şefim!” yazısı birlikte okunmalı. Hazır logoyu kullan. Hesap kabının üstü gibi hikâyeye ait bir yüzey bul.
+- **İmza** · Garsonun elindeki tepsi, üzerindeki lamba ve “Şefim!” yazısı birlikte okunmalı. Hazır logoyu kullan. Hesap kabının üstü gibi hikâyeye ait bir yüzey bul. Bi’ Peçete’de peçete teslimini ve lambanın dönüşünü Three.js ile canlandırdık. Son karelerde lambayı logodaki tepsiyle hizaladık. Lamba tepsiye oturunca slogan ve site adresi belirdi.
 
 ## Yeni bir film nasıl hazırlanır?
 
@@ -61,6 +61,7 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 | [Site tanıtımı](https://www.instagram.com/sefimlambasi/reel/DhIgslRvQ71/) · 16 sn | Çiftin masasından sitenin etkileşimli lambasına geçiş. 120 BPM, elektrikli piyano, bas ve kısa telli sesler. | Ürünü deneyen izleyiciye tek bir hareket göster. |
 | [İki Masa](https://www.instagram.com/sefimlambasi/reel/DhM8RkZPj0W/) · 15 sn | Gerçekçi restoran planında iki kırmızı ışığı bulma oyunu. 96 BPM. | İlk filmle benzer çalgılar kullandık. Tempo değişse bile müzik tanıdık geldi. Yeni bir ses kaynağı seç. |
 | [İki Kahve](https://www.instagram.com/sefimlambasi/reel/DhNihbqPmUh/) · 17 sn | Seslenişi örten buhar, lamba masaya oturunca kısa sessizlik, iki fincan sesi. | Komedinin ritmini mekânın sesleri de kurabilir. Yakın planda ağız ve mimik için çekim öncesinde ses provası yap. |
+| [Bi’ Peçete](https://www.instagram.com/sefimlambasi/reel/DhPuegcPWhv/) · 15 sn | “Garsooon!” biterken görüntü lambaya geçiyor ve [Alex-Productions’ın Brazilian Phonk kaydı](https://onsound.eu/track/brazilian-phonk/) başlıyor. Peçete masaya gelirken bas yeniden giriyor. | Garson lambayı düz çevirirken masaya temas sesini renk değişimiyle eşleştir. Sesi kapatıp çağrının bittiğinin anlaşıldığını kontrol et. |
 
 ### Instagram’da teslim
 
