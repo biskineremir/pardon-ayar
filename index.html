@@ -2073,7 +2073,11 @@ for (const [id, key] of Object.entries({kirmiziParlak:'kp',led:'led',onay:'onay'
     beklet(key,key+'='+$(id).value);
   };
 }
-$('dz').onchange = () => { yonleriGoster(); yonuKaydet(); };
+$('dz').onchange = () => {
+  ledAraligi();  // Kutular, geri getirilen LED sayısına göre çizilsin.
+  yonleriGoster();
+  yonuKaydet();
+};
 $('gb').oninput = () => {
   if (!aktif?.hazir || aktif.sonOkunan?.gb == null || $('gb').disabled) return;
   degerleriYaz();

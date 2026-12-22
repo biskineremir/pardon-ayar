@@ -1502,6 +1502,31 @@ test('eski sürüm halka düzeni bildirirse ayar reddedilir', async t => {
   await p.waitForFunction(() => /geçersiz/.test(document.getElementById('baglantiNotu').textContent));
 });
 
+test('halkadan ayrı yön seçimine dönünce bütün çubukların kutuları gelir', async t => {
+  for (const hizli of [true, false]) {
+    const p = await ac(t, { ayar: { ...halkaAyar, dz:3 } });
+    await giris(p);
+    await panelAc(p, 'Cihaz', '#btnDizilim');
+    if (hizli) await p.evaluate(() => {
+      const dz = document.getElementById('dz');
+      for (const v of ['4', '3']) { dz.value = v; dz.dispatchEvent(new Event('change')); }
+    });
+    else {
+      await p.selectOption('#dz', '4');
+      await p.waitForFunction(() => window.deney.ayar.dz === '4');
+      assert.equal(await p.locator('#cubuklar input').count(), 0);
+      await p.selectOption('#dz', '3');
+    }
+    await p.waitForFunction(() => window.deney.iz.includes('led=32;dz=3;ym=9'));
+    await ayarOkundu(p);
+    assert.equal(await p.inputValue('#led'), '32');
+    assert.deepEqual(await p.locator('#cubuklar input').evaluateAll(e => e.map(k => k.checked)), [true,false,false,true]);
+    // Dördüncü çubuğun yönü gerçekten değiştirilebilir.
+    await p.locator('#cubuklar input').nth(3).uncheck();
+    await p.waitForFunction(() => window.deney.iz.includes('led=32;dz=3;ym=1'));
+  }
+});
+
 test('çubuk ve halka arasında hızlı gidip gelince kaydırıcı, cihaz ve geri okuma aynı kalır', async t => {
   const p = await ac(t, { ayar: halkaAyar });
   await giris(p);
