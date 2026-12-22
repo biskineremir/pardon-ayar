@@ -140,6 +140,16 @@ class Storage {
         return nvs.isKey("cfg4") && nvs.getBytesLength("cfg4")==kStored &&
                nvs.getBytes("cfg4",disk,kStored)==kStored && !memcmp(disk,&c,kStored);
     }
+    // Kayıt tamamlanınca önceki ek ayara gerek kalmaz. Silinmezse rc5'te yapılan
+    // bir değişiklik cfg4'ü eski içeriğine eşitlediğinde o ayar geri gelirdi.
+    // Ek ayarlar aynıysa yazma. Başarısız olursa sonraki açılış yeniden dener.
+    void settle(ConfigExtra& e) {
+        const bool same = e.previous.layout==saved_.layout && e.previous.count==saved_.count &&
+                          e.previous.power==saved_.power;
+        if (same && !memcmp(&e.current,&saved_,sizeof(saved_))) return;
+        e.current = e.previous = saved_;
+        nvs.putBytes("cfg5",&e,sizeof(e));
+    }
     static bool use(Config& c, const ExtraState& e) {
         Config next = c;
         next.light.layout = e.layout;
@@ -190,6 +200,7 @@ public:
             const ExtraState* match = extra.current.link==loaded ? &extra.current :
                                       extra.previous.link==loaded ? &extra.previous : nullptr;
             if (match && use(c,*match)) saved_ = *match;
+            settle(extra);
         }
         return true;
     }
@@ -211,6 +222,7 @@ public:
         // hata bildirildiği halde açılışta geçerli olurdu.
         if (!stored(common) && nvs.putBytes("cfg4",&common,kStored) != kStored) return false;
         saved_ = extra.current;
+        settle(extra);
         return true;
     }
 };

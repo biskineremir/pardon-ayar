@@ -12,6 +12,8 @@ struct FakeNvs {
         static std::map<std::string, size_t> w; return w; }
     // Bu anahtara yapılan bir sonraki yazma başarısız olur, eski değer kalır.
     static std::string& failNext() { static std::string k; return k; }
+    // Hatadan önce aynı anahtara yapılacak başarılı yazma sayısı.
+    static unsigned& skip() { static unsigned n = 0; return n; }
 };
 
 class Preferences {
@@ -27,7 +29,8 @@ public:
         return v.size();
     }
     size_t putBytes(const char* k, const void* in, size_t n) {
-        if (FakeNvs::failNext() == k) { FakeNvs::failNext().clear(); return 0; }
+        if (FakeNvs::failNext() == k && FakeNvs::skip()) --FakeNvs::skip();
+        else if (FakeNvs::failNext() == k) { FakeNvs::failNext().clear(); return 0; }
         ++FakeNvs::writes()[k];
         const unsigned char* p = static_cast<const unsigned char*>(in);
         FakeNvs::data()[k] = std::vector<unsigned char>(p, p + n);

@@ -231,10 +231,103 @@ static void storage() {
     assert(Storage().load(migrated) && migrated.light.layout == 3 && migrated.light.count == 32);
 }
 
+// rc5'in yaptığı kayıt: cfg4'ü ortak alanlarla yazar, cfg5'i bilmez.
+static void oldEdit(const char* change) {
+    Config c;
+    memcpy(static_cast<void*>(&c), FakeNvs::data()["cfg4"].data(), 104);
+    assert(c.apply(change));
+    const unsigned char* p = reinterpret_cast<unsigned char*>(&c);
+    FakeNvs::data()["cfg4"] = std::vector<unsigned char>(p, p + 104);
+}
+
+// rc5'te yapılan değişiklik, cfg4'ü bir önceki halka ayarının karşılığına
+// rastgele eşitlese bile eski düzeni ve güç sınırını geri getirmez.
+static void downgrade() {
+    reset();
+    Storage store;
+    Config c, after;
+    assert(store.load(c));
+    assert(c.apply("led=12;dz=4;gb=120;sp=50") && store.save(c));
+    const Config ring = c;
+    assert(c.apply("led=16;dz=0;gb=240;sp=100") && store.save(c));
+    oldEdit("sp=50");
+    assert(Storage().load(after));
+    assert(after.light.layout == 0 && after.light.count == 16 && after.power == 240 &&
+           after.light.brightness == 50);
+
+    // Yarım kalan kayıttan sonra rc6 bir kez açıldıysa, yazılamamış ayar da geri gelmez.
+    Storage again;
+    assert(again.load(c) && c.apply("sp=100") && again.save(c));
+    FakeNvs::failNext() = "cfg4";
+    assert(!again.save(ring));
+    assert(Storage().load(after) && after.light.layout == 0 && after.light.brightness == 100);
+    oldEdit("sp=50");
+    assert(Storage().load(after) && after.light.layout == 0 && after.power == 240);
+
+    // Temizlik yazması başarısız olursa kayıt yine tamamdır, sonraki açılış temizler.
+    Storage third;
+    assert(third.load(c));
+    FakeNvs::failNext() = "cfg5";
+    FakeNvs::skip() = 1;
+    assert(third.save(ring) && FakeNvs::failNext().empty());
+    assert(Storage().load(after) && after.settings() == ring.settings());
+
+    // Ek ayar değişmeyen olağan kayıtta fazladan yazma yoktur.
+    Config dim = ring;
+    assert(dim.apply("sp=60"));
+    const size_t before = writes("cfg5");
+    assert(third.save(dim) && writes("cfg5") == before + 1);
+}
+
+// Kayıt, yarım kalan kayıt, yeniden açılış ve rc5 değişikliğini karışık sırada dene.
+// rc5 değişikliğinden sonra ek ayar ya varsayılana döner ya da son kayıttaki
+// haliyle kalır. Daha eski bir ek ayar hiçbir sırada geri gelmez.
+static void sequences() {
+    reset();
+    uint32_t seed = 1;
+    auto pick = [&](unsigned n) { seed = seed * 1103515245u + 12345u; return (seed >> 16) % n; };
+    const char* changes[] = {"sp=50", "sp=100", "gb=120", "gb=240", "led=12;dz=4", "led=16;dz=4",
+                             "led=16;dz=0", "led=24;dz=5", "led=32;dz=3"};
+    const char* oldChanges[] = {"sp=50", "sp=100", "led=16;dz=0", "led=24", "led=32;dz=3"};
+    Storage store;
+    Config live, after;
+    assert(store.load(live));
+    for (unsigned i = 0; i < 20000; ++i) {
+        if (pick(5)) {
+            Config next = live;
+            if (!next.apply(changes[pick(9)])) continue;
+            const unsigned fail = pick(3);
+            FakeNvs::failNext() = fail == 1 ? "cfg4" : fail == 2 ? "cfg5" : "";
+            const bool ok = store.save(next);
+            FakeNvs::failNext().clear();
+            if (ok) live = next;
+        } else {
+            const std::vector<unsigned char> disk = FakeNvs::data()["cfg4"];
+            oldEdit(oldChanges[pick(5)]);
+            if (disk != FakeNvs::data()["cfg4"]) {
+                Config common;
+                memcpy(static_cast<void*>(&common), FakeNvs::data()["cfg4"].data(), 104);
+                store = Storage();
+                assert(store.load(after));
+                Config kept = common;
+                kept.light.layout = live.light.layout;
+                kept.light.count = live.light.count;
+                kept.power = live.power;
+                assert(after.settings() == common.settings() || after.settings() == kept.settings());
+                live = after;
+            }
+        }
+        store = Storage();
+        assert(store.load(after) && after.settings() == live.settings());
+    }
+}
+
 int main() {
     fields();
     storage();
     extraOnly();
     migration();
+    downgrade();
+    sequences();
     std::puts("Config OK");
 }

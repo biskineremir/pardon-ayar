@@ -6,6 +6,7 @@
 #include "Deadline.h"
 #include "LampConfig.h"
 #include "LampOta.h"
+#include "StatusTimer.h"
 #include "StripFrame.h"
 
 #if CONFIG_APP_ROLLBACK_ENABLE
@@ -391,7 +392,8 @@ void setup() {
 }
 
 void loop() {
-    static uint32_t rendered=0, reported=0, advertised=0;
+    static uint32_t rendered=0, advertised=0;
+    static StatusTimer report;
     handleBle();
     ota.tick(hw.station || (cfg.measure && batteryV>=3.60f));
     uint32_t now=millis();
@@ -403,7 +405,7 @@ void loop() {
     if (hw.takeGesture()) { visibleSince=now; showMode(Mode::Find,1500); }
     checkBattery(now);
     if (now-rendered>=20) { rendered=now; lights(now); }
-    if (now-reported>=1500) { reported=now; state(true); }
+    if (report.due(now,hw.sensor)) state(true);
     if (now-advertised>=300) { advertised=now; advertise(now); }
     delay(1);
     // OTA ve KAPAT modunda da yalnızca tamamlanan tur bekçiyi besler.

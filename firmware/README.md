@@ -34,9 +34,11 @@ Bu süreler aynı prototipteki tekil denemelere ait. rc4’te üçüncü çubuğ
   - **Açılışta seçim:** `cfg4` yeni özetle eşleşirse yeni ek ayarlar kullanılır. Önceki özetle eşleşirse (`cfg4` yazılamadan kesildi) önceki ek ayarlar kullanılır. Hiçbiriyle eşleşmezse eski bir sürüm `cfg4`'ü bilerek değiştirmiştir ve ek kayıt yok sayılır.
   - **Kesinti güvenliği:** NVS tek anahtarı atomik yazar. Bu yüzden iki yazmanın arasında kesinti olsa da son tam ayar geri gelir.
   - **Yalnız ek ayar değişirse:** `cfg4` baytları aynı kalır ve yeniden yazılmaz. Kayıt `cfg5` yazılınca tamamlanır.
+  - **Eski sürümde değişiklik:** Düzen, LED sayısı veya `gb` değiştiren bir kayıt tamamlanınca `cfg5`'teki önceki ek ayar silinir. Böylece rc5'te yapılan değişiklik `cfg4`'ü eski içeriğine eşitlese bile eski halka ayarı geri gelmez.
+  - **Sınırı:** Silme yazması yarım kalırsa ya da kayıt yarıda kesilirse bir sonraki rc6 açılışı temizler. rc6 hiç açılmadan rc5'e dönülür ve `cfg4` tam olarak o ara içeriğe getirilirse, bu durum kesintiden ayırt edilemez.
 - **VARSAYILAN** · LED sayısı, düzen, çubuk yönleri ve `gb` artık donanım ayarı sayılır ve korunur.
 - **Süreler** · Özel ışık modunun ve PIN beklemesinin bitiş zamanı dolunca sıfırlanır. Önceden 24,9 gün sonra yeniden etkinleşip çağrı ışığını örtebiliyordu.
-- **Sensör toparlanması** · Kendi başına sıfırlanan MPU6050 I²C'ye yanıt verir ama üç ekseni de tam 0 okur. Art arda beş böyle örnekten sonra `sensor=0` bildirilir ve sensör bir saniye sonra yeniden başlatılır. Masaüstünde taklit sensörle denendi, kartta denenmedi.
+- **Sensör toparlanması** · Kendi başına sıfırlanan MPU6050 I²C'ye yanıt verir ama üç ekseni de tam 0 okur. Art arda beş böyle örnekten sonra `sensor=0` bildirilir ve sensör bir saniye sonra yeniden başlatılır. Bağlı telefona durum, sensör değişince 1,5 saniyelik aralık beklenmeden bildirilir. Masaüstünde taklit sensörle denendi, kartta denenmedi.
 
 ## rc5 ile değişenler
 

@@ -1,6 +1,7 @@
 // Çevirme, çağrı ve sensör toparlanması. Gerçek Hardware.cpp taklit MPU6050 ile çalışır.
 #include "Deadline.h"
 #include "Hardware.h"
+#include "StatusTimer.h"
 #include "Wire.h"
 #include <Arduino.h>
 #include <cassert>
@@ -98,6 +99,32 @@ static void sensorLost() {
     assert(hw.call);
 }
 
+// Kısa sensör arızası bildirim aralığının neresine denk gelirse gelsin görülür.
+static void sensorReport() {
+    for (uint32_t offset = 0; offset < StatusTimer::kPeriodMs; offset += 10) {
+        Hardware hw;
+        StatusTimer report;
+        start(hw);
+        unsigned sent = 0, lost = 0, back = 0;
+        auto watch = [&](uint32_t ms) {
+            for (uint32_t t = 0; t < ms; t += 10) {
+                run(hw, 10);
+                if (!report.due(FakeBoard::now(), hw.sensor)) continue;
+                ++sent;
+                if (!hw.sensor) ++lost;
+                else if (lost) ++back;
+            }
+        };
+        watch(3000 + offset);
+        Wire.resetSensor();
+        watch(1400);                  // Yeni dönem gelmeden toparlanmış olur.
+        assert(hw.sensor && lost >= 1 && back >= 1);
+        sent = 0;
+        watch(15000);
+        assert(sent >= 9 && sent <= 11);  // Olağan durumda sıklık değişmez.
+    }
+}
+
 static void deadlines() {
     const uint32_t day = 24UL * 60 * 60 * 1000;
     // Sayaç sarmasına yakın başlangıç da aynı sonucu verir.
@@ -115,6 +142,7 @@ int main() {
     flip();
     sensorReset();
     sensorLost();
+    sensorReport();
     deadlines();
     std::puts("Hardware OK");
 }
