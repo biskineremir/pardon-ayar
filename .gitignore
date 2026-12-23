@@ -10,3 +10,4 @@ firmware/include/LocalPin.h
 firmware/initial-pin.txt
 __pycache__/
 .env
+*.pardon.json
