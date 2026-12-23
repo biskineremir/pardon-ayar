@@ -1556,7 +1556,9 @@ test('tek halkadan çift halkaya geçince 2 × 12 LED yazılır ve iki renk grub
   await p.selectOption('#dz', '4');
   await yazmaBitti(p, 'led=12;dz=4', 'okundu 12');
   await p.selectOption('#dz', '5');
+  // Aynı komut yukarıda da yazıldı. Önce yeni yazmanın cihaza ulaşmasını bekle.
   await p.waitForFunction(() => window.deney.ayar.dz === '5');
+  await yazmaBitti(p, 'led=16;dz=5', 'okundu 16');
   assert.deepEqual([await p.inputValue('#led'), await p.evaluate(() => deney.ayar.led)], ['16', '16']);
 });
 
