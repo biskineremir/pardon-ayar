@@ -1535,6 +1535,31 @@ test('halkadan ayrı yön seçimine dönünce bütün çubukların kutuları gel
   }
 });
 
+test('tek halkadan çift halkaya geçince 2 × 12 LED yazılır ve iki renk grubu gelir', async t => {
+  const p = await ac(t, { ayar: { ...halkaAyar, led:12, dz:4 } });
+  await giris(p);
+  await panelAc(p, 'Cihaz', '#btnDizilim');
+  await p.selectOption('#dz', '5');
+  await yazmaBitti(p, 'led=24;dz=5', 'okundu 24');
+  await p.waitForFunction(() => document.getElementById('ledDurum').textContent.includes('iki halka × 12'));
+  assert.deepEqual(await dzYazilari(p), ['led=24;dz=5']);
+  assert.deepEqual(await p.evaluate(() => [deney.ayar.led, deney.ayar.dz].map(String)), ['24', '5']);
+  assert.equal(await p.inputValue('#led'), '24');
+  await panelAc(p, 'Cihaz', '#wbCubuklar');
+  const gruplar = p.locator('#wbCubuklar button');
+  assert.equal(await gruplar.count(), 2);
+  await gruplar.nth(1).click();
+  assert.equal(await p.textContent('#wbEtiket'), '2. halka');
+  // Her düzen kendi son sayısını korur.
+  await p.fill('#led', '16');
+  await yazmaBitti(p, 'led=16;dz=5', 'okundu 16');
+  await p.selectOption('#dz', '4');
+  await yazmaBitti(p, 'led=12;dz=4', 'okundu 12');
+  await p.selectOption('#dz', '5');
+  await p.waitForFunction(() => window.deney.ayar.dz === '5');
+  assert.deepEqual([await p.inputValue('#led'), await p.evaluate(() => deney.ayar.led)], ['16', '16']);
+});
+
 test('çubuk ve halka arasında hızlı gidip gelince kaydırıcı, cihaz ve geri okuma aynı kalır', async t => {
   const p = await ac(t, { ayar: halkaAyar });
   await giris(p);

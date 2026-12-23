@@ -1573,18 +1573,17 @@ function grupAdi(a, i) {
 }
 // Kaydırıcı aralığı seçili düzene uyar. Geçersiz kalan sayı en yakın geçerli değere çekilir.
 function ledAraligi() {
-  const halka = halkaMi($('dz').value), led = $('led');
-  const oncekiHalka = led.dataset.duzen === 'halka';
+  const dz = $('dz').value, halka = halkaMi(dz), led = $('led');
+  const duzen = dz === '4' ? 'tek' : dz === '5' ? 'cift' : 'cubuk', onceki = led.dataset.duzen;
   // Sınırı değiştirmeden önce hedefi hesapla. Tarayıcı aralık dışındaki değeri kendisi kırpar.
   let n = +led.value;
-  // Düzen değişince diğer düzenin son sayısını sakla, dönüşte geri getir.
-  if (led.dataset.duzen && oncekiHalka !== halka) {
-    led.dataset[oncekiHalka ? 'halkaLed' : 'cubukLed'] = led.value;
-    const geri = led.dataset[halka ? 'halkaLed' : 'cubukLed'];
-    if (geri) n = +geri;
+  // Düzen değişince eski düzenin son sayısını sakla, dönüşte geri getir. Halka başına ilk değer 12 LED.
+  if (onceki && onceki !== duzen) {
+    led.dataset[onceki + 'Led'] = led.value;
+    n = +(led.dataset[duzen + 'Led'] || (halka ? (duzen === 'cift' ? 24 : 12) : n));
   }
-  led.dataset.duzen = halka ? 'halka' : 'cubuk';
-  if (halka && (n > 24 || n % 4)) n = 12;
+  led.dataset.duzen = duzen;
+  if (halka && (n > 24 || n % 4)) n = duzen === 'cift' ? 24 : 12;
   else if (!halka && n % 8) n = Math.max(8, Math.ceil(n / 8) * 8);
   led.min = '8'; led.max = halka ? '24' : '64'; led.step = halka ? '4' : '8';
   led.value = String(n);
@@ -1949,7 +1948,7 @@ function ekranaYaz(a) {
   $('gb').value = a.gb ?? '240';
   $('ef').value = a.ef || '0'; $('eh').value = a.eh || '5'; $('dz').value = a.dz || '0';
   // Cihazdan okunan değer esastır. Başka lambanın sakladığı sayıları taşıma.
-  for (const k of ['duzen', 'halkaLed', 'cubukLed']) delete $('led').dataset[k];
+  for (const k of ['duzen', 'tekLed', 'ciftLed', 'cubukLed']) delete $('led').dataset[k];
   ledAraligi();
   $('led').value = a.led; $('ses').checked = a.ses === '1'; $('po').checked = a.po === '1';
   $('pilSecenek').hidden=!['1','0'].includes(a.po);
