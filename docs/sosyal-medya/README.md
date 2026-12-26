@@ -2,7 +2,7 @@
 
 **Sesini yükseltme, ışığını değiştir.**
 
-[Instagram](https://www.instagram.com/sefimlambasi/) · [Lambayı dene](https://sefimlambasi.com/) · [İki Kahve nasıl çekildi?](iki-kahve.md) · [Yeni çekim şablonu](cekim-sablonu.md)
+[Instagram](https://www.instagram.com/sefimlambasi/) · [TikTok](https://www.tiktok.com/@sefimlambasi) · [Lambayı dene](https://sefimlambasi.com/) · [İki Kahve nasıl çekildi?](iki-kahve.md) · [Yeni çekim şablonu](cekim-sablonu.md)
 
 ![Boğaz panoraması. Solda üç ambiyans rengi, ortada kırmızı lambayı gösteren garson, sağda sohbete dalmış çift.](gorseller/bogaz.png)
 
@@ -73,6 +73,20 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 | Öne çıkanlar | Kullanım, Renkler, Mekânlar, Sorular. Kullanım dizisinde ters çevirme, kırmızı çağrı ve geri çevirme ayrı karelerde okunmalı. |
 
 **Açıklama örneği** · “İki kahve geldi. Bir de hesap, şefim! ☕️”
+
+### TikTok profili
+
+<img src="gorseller/profil-1080.png" alt="Koyu yeşil zeminde altın tepsi, lamba ve Şefim! Lambası yazısı" width="108" align="left">
+
+**Şefim! Lambası** · [@sefimlambasi](https://www.tiktok.com/@sefimlambasi)
+
+Sesini yükseltme, ışığını değiştir.<br>
+Ters çevir, garsonu çağır.<br>
+sefimlambasi.com
+
+<br clear="left">
+
+[Profil görselini](gorseller/profil-1080.png) 1080 × 1080 piksel olarak, yakınlaştırmadan yükle. Dairesel önizlemede üstteki yıldız ve alttaki “LAMBASI” yazısı tam görünmeli. Biyografi iki satır sonuyla birlikte 79 karakter. Site adresi bu profilde düz metin olarak görünüyor.
 
 ## Ekip ve kayıt düzeni
 
