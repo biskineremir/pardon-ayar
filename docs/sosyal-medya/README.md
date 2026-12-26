@@ -62,6 +62,7 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 | [İki Masa](https://www.instagram.com/sefimlambasi/reel/DhM8RkZPj0W/) · 15 sn | Gerçekçi restoran planında iki kırmızı ışığı bulma oyunu. 96 BPM. | İlk filmle benzer çalgılar kullandık. Tempo değişse bile müzik tanıdık geldi. Yeni bir ses kaynağı seç. |
 | [İki Kahve](https://www.instagram.com/sefimlambasi/reel/DhNihbqPmUh/) · 17 sn | Seslenişi örten buhar, lamba masaya oturunca kısa sessizlik, iki fincan sesi. | Komedinin ritmini mekânın sesleri de kurabilir. Yakın planda ağız ve mimik için çekim öncesinde ses provası yap. |
 | [Bi’ Peçete](https://www.instagram.com/sefimlambasi/reel/DhPuegcPWhv/) · 15 sn | “Garsooon!” biterken görüntü lambaya geçiyor ve [Alex-Productions’ın Brazilian Phonk kaydı](https://onsound.eu/track/brazilian-phonk/) başlıyor. Peçete masaya gelirken bas yeniden giriyor. | Garson lambayı düz çevirirken masaya temas sesini renk değişimiyle eşleştir. Sesi kapatıp çağrının bittiğinin anlaşıldığını kontrol et. |
+| [Garsona El Sallamaya Son](https://www.instagram.com/sefimlambasi/reel/DhXyP7SPxAr/) · 22 sn | Tek lamba ve “Garsona el sallamaya son.” yazısıyla açılır. Kırmızı ışığı önce yakından, sonra salonun öbür ucundan görürüz. | Işığın uzaktan nasıl göründüğünü göstermek için yakın plandan geniş plana geç. Renk seçimini çağrıdan ayrı bir planda anlat. |
 
 ### Instagram’da teslim
 
@@ -87,6 +88,20 @@ sefimlambasi.com
 <br clear="left">
 
 [Profil görselini](gorseller/profil-1080.png) 1080 × 1080 piksel olarak, yakınlaştırmadan yükle. Dairesel önizlemede üstteki yıldız ve alttaki “LAMBASI” yazısı tam görünmeli. Biyografi iki satır sonuyla birlikte 79 karakter. Site adresi bu profilde düz metin olarak görünüyor.
+
+### TikTok’ta yayımlanan videolar
+
+26 Aralık 2026’da beş filmi Instagram’daki açıklamalarıyla, en eskiden en yeniye yükledik. TikTok Studio’da her gönderi için **Markanız** ve **AI ile oluşturulmuş içerik** seçeneklerini işaretledik. Müzik kontrolünde beş videoda da sorun bildirilmedi.
+
+| TikTok videosu | Kapakta neye bakmalı? |
+| --- | --- |
+| [Garsona El Sallamaya Son](https://www.tiktok.com/@sefimlambasi/video/7723579982601096466) | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
+| [Bi’ Peçete](https://www.tiktok.com/@sefimlambasi/video/7723579892708756754) | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
+| [İki Kahve](https://www.tiktok.com/@sefimlambasi/video/7723579743177624850) | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
+| [İki Masa](https://www.tiktok.com/@sefimlambasi/video/7723579633911745800) | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
+| [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7723579378008919314) | Site adresi üstte, lamba çiftin arasında kalıyor. |
+
+**Yayın kontrolü.** TikTok Studio inceleme sırasında geçici olarak “Sadece ben” gösterebiliyor. Bu sırada aynı dosyayı yeniden yükleme. “Herkes” göründüğünde profilin ziyaretçi görünümünü aç ve gönderi bağlantısını kontrol et.
 
 ## Ekip ve kayıt düzeni
 
