@@ -63,6 +63,7 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 | [İki Kahve](https://www.instagram.com/sefimlambasi/reel/DhNihbqPmUh/) · 17 sn | Seslenişi örten buhar, lamba masaya oturunca kısa sessizlik, iki fincan sesi. | Komedinin ritmini mekânın sesleri de kurabilir. Yakın planda ağız ve mimik için çekim öncesinde ses provası yap. |
 | [Bi’ Peçete](https://www.instagram.com/sefimlambasi/reel/DhPuegcPWhv/) · 15 sn | “Garsooon!” biterken görüntü lambaya geçiyor ve [Alex-Productions’ın Brazilian Phonk kaydı](https://onsound.eu/track/brazilian-phonk/) başlıyor. Peçete masaya gelirken bas yeniden giriyor. | Garson lambayı düz çevirirken masaya temas sesini renk değişimiyle eşleştir. Sesi kapatıp çağrının bittiğinin anlaşıldığını kontrol et. |
 | [Garsona El Sallamaya Son](https://www.instagram.com/sefimlambasi/reel/DhXyP7SPxAr/) · 22 sn | Tek lamba ve “Garsona el sallamaya son.” yazısıyla açılır. Kırmızı ışığı önce yakından, sonra salonun öbür ucundan görürüz. | Işığın uzaktan nasıl göründüğünü göstermek için yakın plandan geniş plana geç. Renk seçimini çağrıdan ayrı bir planda anlat. |
+| [Duydunuz mu?](https://www.instagram.com/sefimlambasi/reel/DhfUJZ4vTVQ/) · 20 sn | Garsonun iç sesiyle açılır. “Ben de duymadım. Gördüm.” dediğinde kırmızı ışık görünür. | Sloganı müziksiz de dinle. Bu filmde son cümlede ses boğuklaştı. Marka adını ve sloganı Akif’le ayrıca kaydedip iki vurgunun arasına kısa bir durak koyduk. |
 
 ### Instagram’da teslim
 
@@ -95,11 +96,14 @@ sefimlambasi.com
 
 | TikTok videosu | Kapakta neye bakmalı? |
 | --- | --- |
+| [Duydunuz mu?](https://www.tiktok.com/@sefimlambasi/video/7724304086639676680) | Garsonun kulağına götürdüğü parmağı ve iki satırlık soruyu kapakta birlikte göster. Küçük görünümde de jest seçilsin. |
 | [Garsona El Sallamaya Son](https://www.tiktok.com/@sefimlambasi/video/7723579982601096466) | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
 | [Bi’ Peçete](https://www.tiktok.com/@sefimlambasi/video/7723579892708756754) | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
 | [İki Kahve](https://www.tiktok.com/@sefimlambasi/video/7723579743177624850) | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
 | [İki Masa](https://www.tiktok.com/@sefimlambasi/video/7723579633911745800) | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
 | [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7723579378008919314) | Site adresi üstte, lamba çiftin arasında kalıyor. |
+
+28 Aralık 2026’da “Duydunuz mu?” için etiketleri ilk yoruma ekledik. TikTok Studio bu ticari gönderinin açıklamasını yalnızca mobil uygulamada düzenlemeye izin verdi. Etiketleri açıklamada göstermek için paylaşmadan önce metnin sonuna ekle.
 
 **Yayın kontrolü.** TikTok Studio inceleme sırasında geçici olarak “Sadece ben” gösterebiliyor. Bu sırada aynı dosyayı yeniden yükleme. “Herkes” göründüğünde profilin ziyaretçi görünümünü aç ve gönderi bağlantısını kontrol et.
 
