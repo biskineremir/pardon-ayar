@@ -98,7 +98,7 @@ TikTok Studio’da başlığı, etiketleri ve kapağı birlikte kontrol et. Kend
 | --- | --- |
 | Duydunuz mu? | Garsonun kulağına götürdüğü parmağı ve iki satırlık soruyu kapakta birlikte göster. Küçük görünümde de jest seçilsin. |
 | Garsona El Sallamaya Son | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
-| Bi’ Peçete | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
+| [Bi’ Peçete](https://www.tiktok.com/@sefimlambasi/video/7724314190705380614) | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
 | [İki Kahve](https://www.tiktok.com/@sefimlambasi/video/7724313640366624008) | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
 | [İki Masa](https://www.tiktok.com/@sefimlambasi/video/7724309350969347329) | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
 | [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7724308727788047634) | Site adresi üstte, lamba çiftin arasında kalıyor. |
