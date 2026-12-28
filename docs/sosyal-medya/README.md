@@ -48,7 +48,7 @@ En sık yapılan hata, gövde henüz yatayken kırmızıyı yakmak. İki kapağ�
 ## Yeni bir film nasıl hazırlanır?
 
 1. **İlk iki saniyeyi yaz.** Masada ne ters gidiyor? Bir ses, yarıda kalan jest veya beklenmedik bakış seç. Son iki filmin açılışıyla yan yana kontrol et.
-2. **Önce repliği duy.** Türkçe kaydı normal konuşma hızında dinle. Vurguyu, nefesi ve karşı tarafın tepkisini [çekim şablonuna](cekim-sablonu.md) işle. Üç karakterin sesini ayrı tut.
+2. **Önce repliği duy.** Yeni Türkçe kayıtları doğrudan ElevenLabs MCP üzerinden al. İki Kahve’deki sesleri koru. Lacivert ceketli misafiri Adil, yeşil elbiseli misafiri Dora, garsonu Akif seslendiriyor. Kayıttan önce katalogdaki ses kimliğini önceki çekimle karşılaştır. Aynı sesi bulamazsan üretimi durdur. Kredi tahmininde kaç farklı yorumun fiyatlandırıldığını kontrol et. Seçtiğin kaydı normal hızda dinleyip vurguyu, nefesi ve karşı tarafın tepkisini [çekim şablonuna](cekim-sablonu.md) işle.
 3. **Runway’de kadrajı sabitle.** Codex, Runway araçlarına MCP üzerinden erişiyor. Önce bağlı çalışma alanını kontrol et ve mevcut çekimleri ara. Yeni üretim gerekiyorsa süreyi, görüntü oranını ve kredi tahminini kaydet. Yüzler ve ürün tek karede doğru görünene kadar hareketli çekime geçme.
 4. **Her planda tek hareket seç.** Örneğin bir planda lambayı çevir, sonraki planda garsonun kırmızıyı fark edişini göster. [Örnek çekim metni ve zaman çizelgesi](iki-kahve.md) bu ayrımı gösteriyor.
 5. **Ses ve görüntüyü birleştir.** İki Kahve’de Runway üzerinden ElevenLabs ile Türkçe sesler ve ortam üretildi. Mac’te renk düzeltmesi, kurgu, ses miksajı ve altyazı tamamlandı. Üç kontrol yap. Sessizken olay anlaşılıyor mu? Yarı hızda dudaklar söze uyuyor mu? Normal hızda espriden sonra gülümsemeye vakit kalıyor mu?
