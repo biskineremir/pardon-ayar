@@ -90,20 +90,20 @@ sefimlambasi.com
 
 [Profil görselini](gorseller/profil-1080.png) 1080 × 1080 piksel olarak, yakınlaştırmadan yükle. Dairesel önizlemede üstteki yıldız ve alttaki “LAMBASI” yazısı tam görünmeli. Biyografi iki satır sonuyla birlikte 79 karakter. Site adresi bu profilde düz metin olarak görünüyor.
 
-### TikTok’ta yayımlanan videolar
+### TikTok kapakları ve yayın kontrolü
 
-26 Aralık 2026’da beş filmi Instagram’daki açıklamalarıyla, en eskiden en yeniye yükledik. TikTok Studio’da her gönderi için **Markanız** ve **AI ile oluşturulmuş içerik** seçeneklerini işaretledik. Müzik kontrolünde beş videoda da sorun bildirilmedi.
+TikTok Studio’da başlığı, etiketleri ve kapağı birlikte kontrol et. Kendi ürünümüzü tanıtırken **Markanız** seçeneğini işaretle. Yapay zekâyla üretilen videolarda **AI ile oluşturulmuş içerik** etiketini aç.
 
 | TikTok videosu | Kapakta neye bakmalı? |
 | --- | --- |
-| [Duydunuz mu?](https://www.tiktok.com/@sefimlambasi/video/7724304086639676680) | Garsonun kulağına götürdüğü parmağı ve iki satırlık soruyu kapakta birlikte göster. Küçük görünümde de jest seçilsin. |
-| [Garsona El Sallamaya Son](https://www.tiktok.com/@sefimlambasi/video/7723579982601096466) | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
-| [Bi’ Peçete](https://www.tiktok.com/@sefimlambasi/video/7723579892708756754) | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
-| [İki Kahve](https://www.tiktok.com/@sefimlambasi/video/7723579743177624850) | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
-| [İki Masa](https://www.tiktok.com/@sefimlambasi/video/7723579633911745800) | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
-| [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7723579378008919314) | Site adresi üstte, lamba çiftin arasında kalıyor. |
+| Duydunuz mu? | Garsonun kulağına götürdüğü parmağı ve iki satırlık soruyu kapakta birlikte göster. Küçük görünümde de jest seçilsin. |
+| Garsona El Sallamaya Son | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
+| Bi’ Peçete | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
+| İki Kahve | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
+| İki Masa | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
+| Site tanıtımı | Site adresi üstte, lamba çiftin arasında kalıyor. |
 
-28 Aralık 2026’da “Duydunuz mu?” için etiketleri ilk yoruma ekledik. TikTok Studio bu ticari gönderinin açıklamasını yalnızca mobil uygulamada düzenlemeye izin verdi. Etiketleri açıklamada göstermek için paylaşmadan önce metnin sonuna ekle.
+“Duydunuz mu?” videosunda TikTok Studio, ticari gönderinin açıklamasını sonradan düzenlemek için mobil uygulamaya yönlendirdi. Etiketleri paylaşmadan önce açıklamanın sonuna ekle ve önizlemede kontrol et.
 
 **Yayın kontrolü.** TikTok Studio inceleme sırasında geçici olarak “Sadece ben” gösterebiliyor. Bu sırada aynı dosyayı yeniden yükleme. “Herkes” göründüğünde profilin ziyaretçi görünümünü aç ve gönderi bağlantısını kontrol et.
 
