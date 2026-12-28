@@ -101,9 +101,9 @@ TikTok Studio’da başlığı, etiketleri ve kapağı birlikte kontrol et. Kend
 | Bi’ Peçete | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
 | İki Kahve | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
 | İki Masa | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
-| Site tanıtımı | Site adresi üstte, lamba çiftin arasında kalıyor. |
+| [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7724308727788047634) | Site adresi üstte, lamba çiftin arasında kalıyor. |
 
-“Duydunuz mu?” videosunda TikTok Studio, ticari gönderinin açıklamasını sonradan düzenlemek için mobil uygulamaya yönlendirdi. Etiketleri paylaşmadan önce açıklamanın sonuna ekle ve önizlemede kontrol et.
+“Duydunuz mu?” videosunda TikTok Studio, ticari gönderinin açıklamasını sonradan düzenlemek için mobil uygulamaya yönlendirdi. Etiketleri paylaşmadan önce açıklamanın sonuna ekle ve önizlemede kontrol et. Site tanıtımında yan yana gelen iki etiket ayrı bağlantılara dönüştü ama birinin son harfi eksikti. Her etiketin yazımını ve aradaki boşluğu kontrol et.
 
 **Yayın kontrolü.** TikTok Studio inceleme sırasında geçici olarak “Sadece ben” gösterebiliyor. Bu sırada aynı dosyayı yeniden yükleme. “Herkes” göründüğünde profilin ziyaretçi görünümünü aç ve gönderi bağlantısını kontrol et.
 
