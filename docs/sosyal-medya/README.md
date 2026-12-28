@@ -100,7 +100,7 @@ TikTok Studio’da başlığı, etiketleri ve kapağı birlikte kontrol et. Kend
 | Garsona El Sallamaya Son | Açılıştan 1,5 saniye sonra başlığın iki satırı da okunuyor ve lamba tam görünüyor. |
 | Bi’ Peçete | Kıvrık bıyıklı garsonun bakışı ve kısa replik aynı karede. |
 | İki Kahve | Adamın seslenişiyle kadının gülümsemesi birlikte seçiliyor. |
-| İki Masa | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
+| [İki Masa](https://www.tiktok.com/@sefimlambasi/video/7724309350969347329) | Soru üstte, restoran ve kırmızı ışıklar altta kalıyor. |
 | [Site tanıtımı](https://www.tiktok.com/@sefimlambasi/video/7724308727788047634) | Site adresi üstte, lamba çiftin arasında kalıyor. |
 
 “Duydunuz mu?” videosunda TikTok Studio, ticari gönderinin açıklamasını sonradan düzenlemek için mobil uygulamaya yönlendirdi. Etiketleri paylaşmadan önce açıklamanın sonuna ekle ve önizlemede kontrol et. Site tanıtımında yan yana gelen iki etiket ayrı bağlantılara dönüştü ama birinin son harfi eksikti. Her etiketin yazımını ve aradaki boşluğu kontrol et.
