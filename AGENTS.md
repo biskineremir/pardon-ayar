@@ -25,8 +25,14 @@ Claude'a yönelik her soruyu ve yanıtı GitHub'da ilgili PR'a yorum olarak yaz.
 ## Durum
 
 - Geliştirme sürümü **5.0.0-rc4 → 5.0.0-rc5**, hedef ESP32-C3, 4 MB DIO, Arduino-ESP32 ve NimBLE. BLE UUID'leri, komut adları ve `pardon_v5/cfg4` kayıt biçimi değişmedi. Kaynaklar PR #1 dalında. Panel uyumu `panel/rc5-uyum` dalında.
-- Son kart doğrulaması **5.0.0-rc4**. Mac'ten Bluetooth ile 4.3.3-idf → rc2 → rc3 → rc4 geçildi. 32 LED, üçüncü çubukta 17 üst ve 24 alt, prototipte `ym=13`. Genel varsayılan `ym=9`. Pil ölçüm devresi yoksa `po=0` kalsın.
+- **32 LED'li çubuk prototipi, 5.0.0-rc4.** Mac'ten Bluetooth ile 4.3.3-idf → rc2 → rc3 → rc4 geçildi. Üçüncü çubukta 17 üst ve 24 alt, prototipte `ym=13`. Genel varsayılan `ym=9`. Pil ölçüm devresi yoksa `po=0` kalsın.
 - **rc5 kartta denenmedi.** Wi-Fi başladıktan sonra 8,5 dBm güç isteği, yerel `pardon.home.arpa` DNS yanıtı ve ana döngü için 30 saniyelik Task WDT eklendi. Kartta gerilim düşüşünün bittiği veya iPhone'un ağda kaldığı doğrulanmadı.
+
+### Çift halka için ayrı kart denemesi · 2 Ocak 2027
+
+- [5.0.0-rc6 adayı](https://github.com/biskineremir/pardon-ayar/commit/5ea10164fc034cd102015e2e2e7b82e463288dba) `claude/halka-12` dalından alındı. Bu dalın (`duzeltme/ble-led`) kaynak sürümü hâlâ rc5. Yalnızca USB'ye bağlı yeni ESP32-C3 (rev. 0.4, 4 MB) üzerinde ilk kurulum yapıldı. Önyükleyici, bölüm tablosu, OTA başlangıç verisi ve uygulama bellekte doğrulandı.
+- Mac üzerinden BLE ile rc6 ve ilk ayarlar (`led=32`, `dz=3`) okundu. Tek yazmada `led=24;dz=5` gönderildi ve `OK:AYAR` alındı. `YENIDEN` sonrasında aynı karta tekrar bağlanıldı. İki eş halka profili (2 × 12), varsayılan LED akım sınırı (`gb=240`) ve kapalı pil ölçümü (`po=0`) dahil tüm ayarlar geri okumayla eşleşti.
+- Sensör takılı değildi ve durum `sensor=0` döndü. MPU6050 bağlantısı ve kalibrasyonu, halkaların yönü ve eşzamanlı çalışması, yük altında besleme ve pil henüz denenmedi. Aşağıdaki BLE tablosu rc5 içindir.
 
 ## BLE sözleşmesi
 
