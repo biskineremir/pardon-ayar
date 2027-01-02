@@ -32,7 +32,8 @@ Claude'a yönelik her soruyu ve yanıtı GitHub'da ilgili PR'a yorum olarak yaz.
 
 - [5.0.0-rc6 adayı](https://github.com/biskineremir/pardon-ayar/commit/5ea10164fc034cd102015e2e2e7b82e463288dba) `claude/halka-12` dalından alındı. Bu dalın (`duzeltme/ble-led`) kaynak sürümü hâlâ rc5. Yalnızca USB'ye bağlı yeni ESP32-C3 (rev. 0.4, 4 MB) üzerinde ilk kurulum yapıldı. Önyükleyici, bölüm tablosu, OTA başlangıç verisi ve uygulama bellekte doğrulandı.
 - Mac üzerinden BLE ile rc6 ve ilk ayarlar (`led=32`, `dz=3`) okundu. Tek yazmada `led=24;dz=5` gönderildi ve `OK:AYAR` alındı. `YENIDEN` sonrasında aynı karta tekrar bağlanıldı. İki eş halka profili (2 × 12), varsayılan LED akım sınırı (`gb=240`) ve kapalı pil ölçümü (`po=0`) dahil tüm ayarlar geri okumayla eşleşti.
-- Sensör takılı değildi ve durum `sensor=0` döndü. MPU6050 bağlantısı ve kalibrasyonu, halkaların yönü ve eşzamanlı çalışması, yük altında besleme ve pil henüz denenmedi. Aşağıdaki BLE tablosu rc5 içindir.
+- İlk açılışta sensör yokken `sensor=0` okundu. GY-521 (MPU6050) bağlandıktan sonra 52 saniyelik BLE yön testinde 37 örneğin tamamında `sensor=1` ve `ist=0` görüldü. Başlangıçta `NORMAL` (z ≈ +0,97), ters konumda `CAGRI` (z ≈ −1,03), geri çevrilince `NORMAL` (z ≈ +1,00) okundu. Onay ayarı 1.500 ms idi. LED halkalar takılı değildi.
+- Sensörü gövdeye sabitledikten sonra dik konumda kalibre et. Halkaların yönü, eşzamanlı çalışması, çağrı rengi, yük altında besleme ve pil testi bekliyor. Aşağıdaki BLE tablosu rc5 içindir.
 
 ## BLE sözleşmesi
 
